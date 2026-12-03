@@ -42,9 +42,13 @@
     .chrow label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; white-space: nowrap; cursor: pointer; }
     .chrow input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--sinople); }
     .stickybar { position: sticky; bottom: 0; background: linear-gradient(transparent, rgba(12,9,7,.95) 35%); padding: 24px 0 12px; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
-    .code-big { font-size: 92px; font-weight: 700; letter-spacing: 12px; color: var(--vermilion); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+    .codeplate { text-align: center; padding: 22px 46px 26px; color: var(--ink); background: radial-gradient(ellipse at center, transparent 55%, rgba(110,72,28,.32) 100%), var(--vellum);
+      border: 1px solid #7d5f36; outline: 3px double rgba(143,35,20,.6); outline-offset: -10px; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+    .codeplate-how { font-size: 22px; color: var(--ink-soft); font-style: italic; margin-bottom: 8px; }
+    .codeplate-how b { color: var(--ink); font-style: normal; }
+    .code-big { font-size: 104px; font-weight: 700; letter-spacing: 14px; color: var(--ink); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
     .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 640px) { .settings { grid-template-columns: 1fr; } .code-big { font-size: 56px; } }
+    @media (max-width: 640px) { .settings { grid-template-columns: 1fr; } .code-big { font-size: 60px; } .codeplate { padding: 18px 20px; } }
     .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .switch input { width: 22px; height: 22px; accent-color: var(--vermilion); }
     .modelist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
@@ -274,8 +278,11 @@
 
 <!-- Salle d'attente -->
 <section id="hlobby" class="screen hidden">
-  <div class="muted" style="font-size:20px">Rejoignez sur <b id="joinUrl" style="color:var(--text)"></b> avec le code</div>
-  <div class="code-big" id="bigCode">000000</div>
+  <!-- cartouche de vélin : le code doit se lire de loin, projeté au fond de la classe -->
+  <div class="codeplate">
+    <div class="codeplate-how">Rejoignez sur <b id="joinUrl"></b> avec le code</div>
+    <div class="code-big" id="bigCode">000000</div>
+  </div>
   <div class="muted" id="hlobbyQuiz" style="margin:10px 0 20px"></div>
   <div class="card" style="width:min(900px,100%)">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">

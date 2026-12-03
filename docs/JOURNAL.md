@@ -32,6 +32,8 @@ Les plus récentes en haut.
   étourdissements. Icônes `camera` et `map`.
 - Pseudos au-dessus des joueurs PvP : cachés par les murs et obstacles côté élèves (demande de Tirtho : on ne
   doit pas pouvoir repérer les autres à travers les murs) ; toujours visibles dans la régie du prof.
+- Salle d'attente du prof : le code de la partie (rouge sur le mur de pierre, illisible projeté) est maintenant
+  sur un cartouche de vélin, à l'encre, plus grand.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 

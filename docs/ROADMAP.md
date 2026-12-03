@@ -23,6 +23,8 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 5. [ ] Performances du FPS sur les PC de l'école : pas urgent (ça tournait bien en classe, PC proches du sien) ;
    plus tard, réglage de qualité + images/s des élèves visibles côté prof
 
+- [x] **[fait]** Code de la partie illisible dans la salle d'attente (rouge sur le mur) → cartouche de vélin (session 13)
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la
