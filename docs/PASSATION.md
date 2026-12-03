@@ -30,7 +30,7 @@ compte ou ajout du dépôt à la session).
   élèves jouent sur leur PC, les questions donnent des pouvoirs / munitions, être « étourdi » = répondre pour
   revenir. Les quiz sont indépendants des jeux.
 - **En ligne** : https://quiz.tirtho.ch (élèves) et https://quiz.tirtho.ch/prof (profs). Version actuelle
-  **v0.14.0** (`/api/status` donne la version qui tourne).
+  **v0.15.0** (`/api/status` donne la version qui tourne).
 - **Hébergement** : Infomaniak, site Node.js. Le dépôt GitHub est **public**.
 
 ---
@@ -133,7 +133,6 @@ Les fichiers côté navigateur des jeux s'appellent **`jeu.js`** (pas `client.js
 - **Performances** du FPS médiéval (décor, 4 lumières réservées) sur les PC de l'école : pas mesurées en vrai.
 - Pas encore testé avec 20+ élèves (réseau : PvP envoie la position de tous ~15 fois/s).
 - Réglages à juger en vrai : vitesse de l'épée, taille de la boule de feu, durées de l'anti-hasard.
-- L'Arène garde son dessin d'origine (violet) : pas encore dans le thème médiéval.
 - Mes scripts de test navigateur de la session précédente (connexion par `#pwInput`) sont obsolètes depuis
   les comptes : la connexion prof se fait maintenant par e-mail + mot de passe, ou par API
   (`/api/auth/setup`, `/api/auth/login` → jeton `Authorization: Bearer`, et `token` dans `host:create`).

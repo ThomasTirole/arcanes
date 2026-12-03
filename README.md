@@ -131,7 +131,9 @@ brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rou
   « Continuer ».
 - Les joueurs sont représentés par un écu à leur couleur. Icônes SVG maison (`sword`, `shield`, `castle`, `scroll`,
   `potion`, `camera`, `map`, `expand`…). Le fond de pierre (`public/img/pierre.webp`) vient du pack Quaternius (CC0).
-- Le dessin du jeu « Arène » (canvas) garde encore ses couleurs d'origine.
+- **Arène** (v0.15) : même HUD sans cadres que le FPS (sorts avec touche, charges et barre fine, le sort choisi
+  entre deux filets d'or ; étourdis en haut à droite ; rappel des touches discret), dalles de pierre chaudes,
+  blocs en pierre de taille, cercle de runes doré, bordure de pierre sombre avec filet d'or, mini-carte assortie.
 - Maquettes de référence (validées le 3 déc. 2026) : canevas « Arcanes — overhaul graphique (maquettes) » sur
   claude.ai.
 

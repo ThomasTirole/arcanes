@@ -28,7 +28,7 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 
 - [x] **[fait]** Code de la partie illisible dans la salle d'attente (rouge sur le mur) → cartouche de vélin (session 13)
 
-- [ ] **Arène dans la nouvelle DA** (canvas encore violet, HUD de l'Arène) — reste de l'overhaul
+- [x] **[fait]** (session 13) **Arène dans la nouvelle DA** (canvas, HUD, mini-carte, vue prof)
 - [ ] Overhaul : menu du FPS (feuillet « La place du village »), salle d'attente élève, éditeur de quiz à revoir
   dans le même esprit si besoin
 

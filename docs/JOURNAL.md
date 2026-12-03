@@ -55,11 +55,15 @@ Les plus récentes en haut.
   - Pages : boutons en bandeaux entre deux filets d'or (principal vermillon, opaque), pierre plus sombre, podium
     en socles de pierre (métal sur l'arête et le chiffre), horloge de la partie sans cadre.
   v0.14.0.
+- **Arène dans la nouvelle DA** (demandé par Tirtho) : HUD sans cadres comme le FPS (sorts, étourdis, fil,
+  rappel des touches), plus aucun violet : dalles chaudes, blocs de pierre de taille, runes dorées, bordure
+  sombre à filet d'or, mini-carte et fond de la vue prof assortis, noms en Alegreya. Le canvas occupe tout
+  l'écran (plus de barre d'aide en bas). v0.15.0.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 
 **Reste ouvert**
-- Overhaul : Arène (canvas violet, HUD), micro-animations (gain de munitions qui vole vers le HUD), menu du FPS.
+- Overhaul : micro-animations (gain de munitions qui vole vers le HUD), menu du FPS.
 - Le flou derrière les questions (backdrop-filter) coûte un peu sur les PC lents : à vérifier en classe.
 - Arbalète à juger en vrai : cadence, taille à l'écran, son.
 - Voir en classe ce que remonte le rapport d'erreurs (page Comptes) et corriger la vraie cause du « got '<' ».

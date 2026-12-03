@@ -63,8 +63,8 @@
       const T = 50;
       for (let y = 0; y < map.h; y += T) {
         for (let x = 0; x < map.w; x += T) {
-          const v = 38 + rnd() * 14;
-          g.fillStyle = `rgb(${v - 4},${v + 6},${v + 2})`;
+          const v = 58 + rnd() * 16;
+          g.fillStyle = `rgb(${v + 12},${v + 4},${v - 8})`;
           g.fillRect(x, y, T, T);
           g.fillStyle = 'rgba(255,255,255,0.05)';
           g.fillRect(x + 2, y + 2, T - 4, 3);
@@ -86,19 +86,19 @@
       for (let i = 0; i < 70; i++) {
         const x = rnd() * map.w, y = rnd() * map.h, r = 10 + rnd() * 40;
         const grd = g.createRadialGradient(x, y, 0, x, y, r);
-        grd.addColorStop(0, 'rgba(90,150,70,0.22)');
-        grd.addColorStop(1, 'rgba(90,150,70,0)');
+        grd.addColorStop(0, 'rgba(84,110,52,0.22)');
+        grd.addColorStop(1, 'rgba(84,110,52,0)');
         g.fillStyle = grd;
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
       }
       // cercle de runes central
       const cx = map.w / 2, cy = map.h / 2;
-      g.strokeStyle = 'rgba(196,181,253,0.22)';
+      g.strokeStyle = 'rgba(176,131,42,0.3)';
       g.lineWidth = 6;
       g.beginPath(); g.arc(cx, cy, 250, 0, TAU); g.stroke();
       g.lineWidth = 2;
       g.beginPath(); g.arc(cx, cy, 226, 0, TAU); g.stroke();
-      g.fillStyle = 'rgba(196,181,253,0.22)';
+      g.fillStyle = 'rgba(176,131,42,0.34)';
       g.font = 'bold 22px serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const runes = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗ';
@@ -113,7 +113,7 @@
       // vignette
       const vg = g.createRadialGradient(cx, cy, map.h * 0.35, cx, cy, map.w * 0.75);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+      vg.addColorStop(1, 'rgba(8,5,3,0.55)');
       g.fillStyle = vg;
       g.fillRect(0, 0, map.w, map.h);
       // blocs de pierre (vue 3/4 : dessus clair, face avant sombre)
@@ -121,12 +121,12 @@
         const H = Math.min(26, o.h * 0.45);
         g.fillStyle = 'rgba(0,0,0,0.35)';
         g.beginPath(); g.ellipse(o.x + o.w / 2 + 6, o.y + o.h + 4, o.w / 2 + 8, 12, 0, 0, TAU); g.fill();
-        g.fillStyle = '#4a4e63';
-        rr(g, o.x, o.y + H * 0.3, o.w, o.h, 10); g.fill();
-        g.fillStyle = '#6b7090';
-        rr(g, o.x, o.y, o.w, o.h - H, 10); g.fill();
-        g.fillStyle = 'rgba(255,255,255,0.12)';
-        rr(g, o.x + 5, o.y + 4, o.w - 10, 6, 3); g.fill();
+        g.fillStyle = '#4e4033';
+        rr(g, o.x, o.y + H * 0.3, o.w, o.h, 4); g.fill();
+        g.fillStyle = '#8c7a62';
+        rr(g, o.x, o.y, o.w, o.h - H, 4); g.fill();
+        g.fillStyle = 'rgba(255,240,210,0.12)';
+        rr(g, o.x + 5, o.y + 4, o.w - 10, 5, 2); g.fill();
         g.strokeStyle = 'rgba(0,0,0,0.25)';
         g.lineWidth = 2;
         for (let k = 1; k < Math.floor(o.w / 40) + 1; k++) {
@@ -135,9 +135,12 @@
         }
       }
       // bordure
-      g.strokeStyle = '#a78bfa';
-      g.lineWidth = 8;
-      g.strokeRect(4, 4, map.w - 8, map.h - 8);
+      g.strokeStyle = '#2a2119';
+      g.lineWidth = 12;
+      g.strokeRect(6, 6, map.w - 12, map.h - 12);
+      g.strokeStyle = 'rgba(227,201,143,0.55)';
+      g.lineWidth = 2;
+      g.strokeRect(13, 13, map.w - 26, map.h - 26);
       g.strokeStyle = 'rgba(0,0,0,0.5)';
       g.lineWidth = 2;
       g.strokeRect(9, 9, map.w - 18, map.h - 18);
@@ -382,12 +385,12 @@
       const x0 = canvas.width - mw - 12 * dpr, y0 = canvas.height - mh - 12 * dpr;
       const k = mw / map.w;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = 'rgba(12,8,26,0.75)';
-      ctx.strokeStyle = 'rgba(167,139,250,0.8)';
+      ctx.fillStyle = 'rgba(12,9,7,0.78)';
+      ctx.strokeStyle = 'rgba(227,201,143,0.6)';
       ctx.lineWidth = 2 * dpr;
       ctx.fillRect(x0, y0, mw, mh);
       ctx.strokeRect(x0, y0, mw, mh);
-      ctx.fillStyle = 'rgba(148,153,184,0.6)';
+      ctx.fillStyle = 'rgba(176,155,120,0.6)';
       for (const o of map.obstacles) ctx.fillRect(x0 + o.x * k, y0 + o.y * k, o.w * k, o.h * k);
       // zone visible
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
@@ -476,13 +479,13 @@
       ctx.beginPath(); ctx.arc(x, by - R * 0.55, R * 0.5, 0, TAU); ctx.fill();
       // yeux (regardent vers la visée)
       if (!o.stunned) {
-        ctx.fillStyle = '#1f1235';
+        ctx.fillStyle = '#2b1d12';
         const ex = ax * 3.5, ey = Math.max(-1, ay * 2.5);
         for (const s of [-1, 1]) {
           ctx.beginPath(); ctx.arc(x + ex + s * 4.5, by - R * 0.55 + ey, 2.1, 0, TAU); ctx.fill();
         }
       } else {
-        ctx.strokeStyle = '#1f1235'; ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 1.8;
         for (const s of [-1, 1]) {
           const cx = x + s * 4.5, cy = by - R * 0.55;
           ctx.beginPath(); ctx.moveTo(cx - 2.5, cy - 2.5); ctx.lineTo(cx + 2.5, cy + 2.5);
@@ -545,7 +548,7 @@
 
     function drawLabel(x, y, name, hp, isMe) {
       const top = y - playerR * 2.25;
-      ctx.font = `600 ${isMe ? 17 : 15}px Fredoka, system-ui, sans-serif`;
+      ctx.font = `600 ${isMe ? 17 : 15}px Alegreya, Georgia, serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       ctx.strokeText(name, x, top - 9);
@@ -670,7 +673,7 @@
         const y = m.y - t * 40;
         const s = m.big ? 30 : 20;
         ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
-        ctx.font = `700 ${Math.round(s * (t < 0.12 ? 0.6 + t * 3.3 : 1))}px Fredoka, system-ui, sans-serif`;
+        ctx.font = `700 ${Math.round(s * (t < 0.12 ? 0.6 + t * 3.3 : 1))}px Alegreya, Georgia, serif`;
         ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
         ctx.strokeText(m.text, m.x, y);
         ctx.fillStyle = m.color;
@@ -741,7 +744,7 @@
       shakeAmp *= Math.exp(-dt * 9);
       const sx = (Math.random() - 0.5) * shakeAmp * 2, sy = (Math.random() - 0.5) * shakeAmp * 2;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#0b0818';
+      ctx.fillStyle = '#0e0a07';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale);
 
