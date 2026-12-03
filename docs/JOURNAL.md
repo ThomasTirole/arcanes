@@ -30,6 +30,8 @@ Les plus récentes en haut.
   anti-mur, 1re personne), suivi manuel (clic dans la vue, sur la mini-carte ou sur le nom), boutons de vue,
   carte en grand, bandeau du plan (nom, énergie). Le serveur ajoute les identifiants dans le fil des
   étourdissements. Icônes `camera` et `map`.
+- Pseudos au-dessus des joueurs PvP : cachés par les murs et obstacles côté élèves (demande de Tirtho : on ne
+  doit pas pouvoir repérer les autres à travers les murs) ; toujours visibles dans la régie du prof.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 

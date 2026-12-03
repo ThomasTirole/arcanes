@@ -94,6 +94,7 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
     - [x] **[fait]** **Sortie de la carte avec des sauts muraux** (session 7 : murs invisibles jusqu'au ciel + limite de position) : murs d'enceinte trop bas ou collision ratée ;
           plafond invisible + le serveur ramène dans l'arène
   - [ ] Coop : toute la classe contre des vagues de robots dans la même arène
+  - [x] **[fait]** Pseudos des autres joueurs cachés par les murs et obstacles (plus de vision à travers les murs) ; la régie du prof les voit partout (session 13)
   - [x] **[fait]** Spectateur PvP : régie e-sport, cliquer un joueur pour le suivre en 3e / 1re personne (session 13)
   - [ ] **[idée]** Régie : ralenti / « replay » du dernier étourdissement, plan sur le leader du classement
   - [ ] **[idée]** PvP par équipes (deux couleurs) et carte plus grande selon le nombre de joueurs

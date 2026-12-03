@@ -187,7 +187,8 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   ne change pas, et si les modèles ne chargent pas, le jeu reste jouable avec les boîtes colorées.
   Décor fusionné en quelques maillages (peu d'appels de dessin) et matériaux sans reflets, pour les PC de l'école.
 - Les autres joueurs (PvP) sont des personnages du pack (guerrier, magicien, voleur, rôdeur, clerc, moine)
-  avec un anneau à leur couleur ; animations course / attaque / chute
+  avec un anneau à leur couleur et leur pseudo au-dessus de la tête (caché par les murs : pas de vision à
+  travers les obstacles ; visible partout dans la régie du prof) ; animations course / attaque / chute
 
 Tous les chiffres de déplacement sont en haut de `modes/fps/public/game.js` (objet `P`).
 

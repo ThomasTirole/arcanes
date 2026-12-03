@@ -1437,6 +1437,8 @@ const remotes = new Map();   // id → avatar
 let roster = new Map(), myId = 0, lastPosSent = 0;
 const INTERP_MS = 110;
 
+// pseudo au-dessus de la tête : caché par les murs pour les élèves (pas de « vision à travers les murs »),
+// visible partout dans la régie du prof
 function nameSprite(text, color) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 64;
@@ -1445,7 +1447,7 @@ function nameSprite(text, color) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, 128, 32);
   g.fillStyle = color; g.fillText(text, 128, 32);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: SPEC, depthWrite: false, transparent: true }));
   sp.scale.set(2.8, 0.7, 1);
   sp.renderOrder = 10;
   return sp;
