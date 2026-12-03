@@ -4,7 +4,7 @@
   const { $, el } = window.UI;
 
   const DEFAULT_REASONS = {
-    burst: ['Quiz !', '#fde68a'],
+    burst: ['Quiz', '#fde68a'],
     revive: ['Réponds pour revenir dans le jeu', '#fca5a5'],
     reload: ['Recharge', '#93c5fd'],
   };
@@ -42,23 +42,26 @@
       const [title] = reasons[data.reason] || reasons.burst;
       $('#quizTitle').textContent = title;
       $('#quizTitle').dataset.reason = data.reason;   // couleur choisie par la feuille de style (encre du feuillet)
-      $('#quizProgress').textContent = `${data.progress.index}/${data.progress.total}`;
+      $('#quizProgress').textContent = `Question ${data.progress.index} sur ${data.progress.total}`;
+      $('#qGloss').classList.add('hidden');
+      document.querySelector('#quiz .quiz-box').classList.remove('done');
       // lettrine enluminée sur la première lettre (si la question commence par une lettre)
       const first = /^\p{L}/u.test(data.text) ? data.text[0] : '';
       $('#qText').replaceChildren(...(first ? [el('span', { class: 'initial' }, first), data.text.slice(1)] : [data.text]));
       $('#qHint').classList.toggle('hidden', !data.multi);
-      $('#qFoot').replaceChildren();
-      if (data.multi) {
-        $('#qFoot').append(el('button', { class: 'btn primary big', id: 'qValidate', onclick: submit, disabled: true }, 'Valider'));
-      }
+      $('#qFoot').replaceChildren(data.multi
+        ? el('div', { class: 'qrow' }, el('button', { class: 'qbtn', id: 'qValidate', onclick: submit, disabled: true }, 'Valider ', el('small', null, '· Entrée')))
+        : el('div', { class: 'qkeys' }, `Touches 1 à ${data.choices.length} ou clic`));
       const box = $('#qChoices');
       box.classList.remove('locked');
+      box.classList.toggle('multi', !!data.multi);
       if (performance.now() < guardUntil) {
         box.classList.add('waiting');
         setTimeout(() => box.classList.remove('waiting'), guardUntil - performance.now());
       }
       box.replaceChildren(...data.choices.map((c, i) =>
-        el('button', { class: 'choice', onclick: () => pick(i) }, el('span', { class: 'n' }, String(i + 1)), c)));
+        el('button', { class: 'choice', type: 'button', onclick: () => pick(i) },
+          el('span', { class: 'n' }, String(i + 1)), el('span', { class: 'txt' }, c), el('span', { class: 'mark' }))));
       refreshHeader();
       const end = performance.now() + data.timeLeft;
       cancelAnimationFrame(timerRaf);
@@ -114,18 +117,24 @@
       if (mode().onQuizResult) mode().onQuizResult(res);
       $('#qChoices').classList.add('locked');
       const buttons = [...$('#qChoices').children];
+      document.querySelector('#quiz .quiz-box').classList.add('done');
+      const tag = (b, text) => b.append(el('em', { class: 'tag' }, text));
       if (res.correctChoices) {
         const good = new Set(res.correctChoices);
         buttons.forEach((b, i) => {
-          if (good.has(i)) b.classList.add('right');
-          else if (selected.has(i)) b.classList.add('wrong');
+          if (good.has(i)) {
+            b.classList.add('right');
+            // bonne réponse que l'élève n'a pas choisie
+            if (!res.correct && !selected.has(i)) tag(b, q && q.multi ? 'oubliée' : 'la bonne réponse');
+          }
+          else if (selected.has(i)) { b.classList.add('wrong'); tag(b, 'ton choix'); }
         });
       } else {
         buttons.forEach((b, i) => { if (selected.has(i)) b.classList.add(res.correct ? 'right' : 'wrong'); });
       }
-      const msg = res.timeout ? 'Temps écoulé !' : res.correct ? 'Bonne réponse !' : 'Mauvaise réponse';
-      $('#qFoot').replaceChildren(el('div', { class: 'qresult ' + (res.correct ? 'good' : 'bad') },
-        msg, mode().renderReward ? mode().renderReward(res) : (res.reward ? `   ${res.reward}` : '')));
+      const msg = res.timeout ? 'Temps écoulé' : res.correct ? 'Bonne réponse' : 'Manqué';
+      $('#qFoot').replaceChildren(el('div', { class: 'qrow' }, el('div', { class: 'qresult ' + (res.correct ? 'good' : 'bad') },
+        msg, mode().renderReward ? mode().renderReward(res) : (res.reward ? ` · ${res.reward}` : ''))));
       if (res.penalty) {
         // anti-hasard : compte à rebours avant la question suivante
         const left = el('b', null, '');
@@ -142,9 +151,10 @@
       }
       if (res.explanation) {
         canSkip = !!res.canSkip;
-        $('#qFoot').append(
-          el('div', { class: 'qexplain' }, window.Icons.icon('bulb', { size: 20, color: '#e3b04b' }), el('span', null, res.explanation)),
-          canSkip ? el('button', { class: 'btn primary', onclick: skip }, 'Continuer (Entrée)') : '');
+        // l'explication s'écrit sur le feuillet, comme une glose
+        $('#qGlossText').textContent = res.explanation;
+        $('#qGloss').classList.remove('hidden');
+        if (canSkip) $('#qFoot .qrow').append(el('button', { class: 'qbtn', type: 'button', onclick: skip }, 'Continuer ', el('small', null, '· Entrée')));
       }
       refreshHeader();
     });

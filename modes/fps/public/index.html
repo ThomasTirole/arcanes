@@ -14,33 +14,59 @@
     html, body { margin: 0; height: 100%; overflow: hidden; background: #16100b; color: var(--text); font-family: 'Alegreya', Georgia, serif; font-variant-numeric: lining-nums; }
     canvas { display: block; }
     .hidden { display: none !important; }
-    #hud { position: fixed; inset: 0; pointer-events: none; }
-    #crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
-    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
-    #crosshair::before { left: 10px; top: 2px; width: 2px; height: 18px; }
-    #crosshair::after { top: 10px; left: 2px; height: 2px; width: 18px; }
-    #hitmark { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity .12s; }
-    #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #fde047; }
-    #hitmark::before { left: 16px; top: 0; width: 2px; height: 34px; }
-    #hitmark::after { top: 16px; left: 0; height: 2px; width: 34px; }
-    #hitmark.kill::before, #hitmark.kill::after { background: #f87171; }
-    .panel { position: absolute; background: radial-gradient(ellipse at center, transparent 55%, rgba(110,72,28,.3) 100%), var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
-    #bottomLeft { left: 16px; bottom: 16px; min-width: 260px; }
-    #bottomRight { right: 16px; bottom: 16px; text-align: right; }
-    #topLeft { left: 16px; top: 16px; font-size: 15px; color: var(--muted); }
-    #topRight { right: 16px; top: 16px; text-align: right; }
-    .bar { height: 12px; background: rgba(74,48,24,.18); overflow: hidden; margin-top: 6px; border: 1px solid rgba(74,48,24,.4); }
-    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width .1s; }
-    .dash { display: flex; gap: 6px; margin-top: 8px; }
-    .dash span { flex: 1; height: 7px; background: rgba(74,48,24,.18); overflow: hidden; }
-    .dash span i { display: block; height: 100%; background: var(--lapis); }
-    .big { font-size: 32px; font-weight: 700; color: var(--vermilion); line-height: 1.1; }
-    .lbl { font-size: 14px; color: var(--muted); font-style: italic; }
-    #weapons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
-    #weapons div { padding: 3px 10px; border: 1px solid rgba(74,48,24,.4); font-size: 15px; color: var(--muted); }
-    #weapons div.on { border: 3px double var(--vermilion); padding: 1px 8px; color: var(--ink); font-weight: 700; }
+    /* HUD façon Kingdom Come : presque rien à l'écran, texte crème avec ombre, filets fins dorés.
+       Le parchemin est réservé aux moments où l'on lit (menu, questions). */
+    #hud { position: fixed; inset: 0; pointer-events: none; color: #efe2c4; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+    #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 78% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(12,8,4,.55) 100%); }
+    .lbl { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #cdb88f; font-style: normal; }
+    .big { font-size: 30px; font-weight: 700; color: #efe2c4; line-height: 1.05; }
+    #crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+    #crosshair::before { content: ''; position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #efe2c4; box-shadow: 0 0 2px #000; }
+    #crosshair i { position: absolute; background: rgba(239,226,196,.85); box-shadow: 0 0 2px rgba(0,0,0,.8); }
+    #crosshair i:nth-child(1) { left: -1px; top: -16px; width: 2px; height: 7px; }
+    #crosshair i:nth-child(2) { left: -1px; top: 9px; width: 2px; height: 7px; }
+    #crosshair i:nth-child(3) { top: -1px; left: -16px; height: 2px; width: 7px; }
+    #crosshair i:nth-child(4) { top: -1px; left: 9px; height: 2px; width: 7px; }
+    #hitmark { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity .12s; }
+    #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #f3d79a; box-shadow: 0 0 3px #000; }
+    #hitmark::before { left: 14px; top: 0; width: 2px; height: 30px; }
+    #hitmark::after { top: 14px; left: 0; height: 2px; width: 30px; }
+    #hitmark.kill::before, #hitmark.kill::after { background: #e0583c; }
+    #topLeft { position: absolute; left: 18px; top: 14px; font-size: 13px; color: rgba(205,184,143,.7); }
+    /* en haut au centre : compteurs sur un filet gradué, façon boussole */
+    #topRight { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 540px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    #topRight .cmp { display: flex; align-items: baseline; gap: 12px; }
+    #topRight .cmp .sep { width: 26px; }
+    #topRight .line { position: relative; width: 100%; height: 14px; }
+    #topRight .line::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: linear-gradient(90deg, rgba(239,226,196,0), rgba(239,226,196,.75) 25%, rgba(239,226,196,.75) 75%, rgba(239,226,196,0)); }
+    #topRight .line::after { content: ''; position: absolute; left: 50%; top: 1px; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); background: #8f2314; border: 1px solid #e3c98f; }
+    #topRight .line i { position: absolute; top: 3px; width: 1px; height: 7px; background: rgba(239,226,196,.7); }
+    /* compteur de style (lettre D → S) : à droite, sans cadre */
+    #style { position: absolute; right: 26px; top: 120px; text-align: right; min-width: 190px; opacity: 0; transition: opacity .2s; }
+    #style .bar { height: 3px; }
+    /* bas gauche : vigueur et élans */
+    #bottomLeft { position: absolute; left: 32px; bottom: 28px; width: 300px; }
+    .bar { height: 8px; margin-top: 6px; background: rgba(12,8,4,.7); border: 1px solid rgba(227,201,143,.55); box-shadow: 0 1px 4px rgba(0,0,0,.6); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(180deg, #b23a22, #7c1d10); transition: width .12s; }
+    #bottomLeft.low .bar i { background: linear-gradient(180deg, #e0583c, #a3260f); animation: lowhp .8s ease-in-out infinite alternate; }
+    @keyframes lowhp { to { filter: brightness(1.5); } }
+    .dash { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+    .dash span { position: relative; width: 10px; height: 10px; transform: rotate(45deg); background: rgba(12,8,4,.6); border: 1px solid rgba(227,201,143,.65); overflow: hidden; box-shadow: 0 0 3px rgba(0,0,0,.7); }
+    .dash span i { position: absolute; left: 0; bottom: 0; height: 100%; display: block; background: #efe2c4; }
+    /* bas droite : arme et munitions */
+    #bottomRight { position: absolute; right: 32px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    #bottomRight .wpn { display: flex; align-items: baseline; gap: 14px; }
+    #weaponName { font-size: 30px; font-style: italic; }
+    #ammoBig { font-size: 46px; font-weight: 700; line-height: 1; min-width: 1ch; text-align: right; }
+    #ammoBig.empty { color: #e0583c; }
+    #bottomRight .rule { width: 260px; height: 1px; background: linear-gradient(90deg, rgba(239,226,196,0), rgba(239,226,196,.7)); }
+    #weapons { display: flex; gap: 16px; justify-content: flex-end; font-size: 15px; color: #cdb88f; }
+    #weapons div { display: flex; align-items: center; gap: 6px; opacity: .75; }
+    #weapons div.on { opacity: 1; color: #efe2c4; }
+    #weapons kbd { background: none; border: 1px solid rgba(227,201,143,.7); border-radius: 0; padding: 0 5px; font-size: 12px; color: #efe2c4; text-shadow: none; }
+    #speedBox { font-size: 13px; color: rgba(205,184,143,.7); }
     #damage { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px rgba(220,38,38,0); transition: box-shadow .25s; }
-    #protect { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: var(--vellum); border: 1px solid var(--line); color: var(--lapis); box-shadow: 0 3px 10px rgba(0,0,0,.4); font-size: 15px; font-weight: 600; }
+    #protect { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); padding: 5px 60px; font-size: 17px; font-style: italic; color: #d9e4f5; background: linear-gradient(90deg, rgba(14,10,6,0), rgba(20,32,56,.75) 25%, rgba(20,32,56,.75) 75%, rgba(14,10,6,0)); }
     #relock { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7vh; background: rgba(16,11,7,.25); cursor: pointer; }
     #relock .card { width: auto; text-align: center; padding: 16px 22px; }
     #relock button { margin-top: 10px; }
@@ -48,54 +74,55 @@
     .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,7,5,.82); }
     .card { background: radial-gradient(ellipse at center, transparent 58%, rgba(110,72,28,.32) 100%), var(--vellum); outline: 3px double rgba(143,35,20,.55); outline-offset: -11px; border: 1px solid var(--line); border-radius: 2px; padding: 32px 34px; width: min(740px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
     h1 { margin: 0 0 4px; font-size: 50px; font-weight: 400; font-family: var(--title); color: var(--vermilion); }
+    .card .muted, .card .lbl { color: var(--muted); }
     .muted { color: var(--muted); }
     .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin: 18px 0; font-size: 16px; }
     kbd { background: rgba(255,248,228,.5); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: inherit; font-size: 13px; }
-    .btn { font: inherit; font-weight: 700; font-size: 21px; color: #f4e4c2; border: 1px solid #4f1209; border-radius: 2px; padding: 12px 28px; cursor: pointer; background: linear-gradient(180deg, #a32c19, #8f2314); box-shadow: inset 0 0 0 2px #8f2314, inset 0 0 0 3px rgba(244,228,194,.55), 0 3px 0 #4f1209; }
+    .btn { font: inherit; font-weight: 700; font-size: 21px; color: #fff4d6; border: 0; border-top: 1px solid #c9a865; border-bottom: 1px solid #c9a865; border-radius: 0; padding: 11px 30px; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.5); background: linear-gradient(90deg, #6e1a0e, #a32c19 50%, #6e1a0e); }
+    .btn:hover { background: linear-gradient(90deg, #7d1f12, #bb3520 50%, #7d1f12); }
     .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 16px 0 20px; }
     .settings label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
     .settings input[type=range] { accent-color: var(--accent); }
     .settings select { font: inherit; background: rgba(255,248,228,.5); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
     .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     /* régie e-sport (vue du prof) : bandeau du plan en cours, fondu entre deux plans */
-    #specCaption { position: fixed; left: 18px; bottom: 18px; display: grid; grid-template-columns: auto; gap: 2px; min-width: 220px; padding: 10px 16px 12px;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(110,72,28,.3) 100%), var(--vellum); border: 1px solid var(--line);
-      outline: 3px double rgba(143,35,20,.5); outline-offset: -7px; box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none; }
-    #specCaption .mode { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
-    #specCaption .who { font-family: var(--title); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--vermilion); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
-    #specCaption .view { font-size: 15px; font-style: italic; color: var(--muted); }
-    #specCaption .hp { height: 7px; margin-top: 6px; background: rgba(74,48,24,.2); border: 1px solid rgba(74,48,24,.45); }
+    #specCaption { position: fixed; left: 0; bottom: 26px; display: grid; gap: 2px; min-width: 300px; padding: 10px 80px 12px 30px; pointer-events: none;
+      color: #efe2c4; text-shadow: 0 1px 3px #000; background: linear-gradient(90deg, rgba(12,8,4,.8) 60%, rgba(12,8,4,0)); border-top: 1px solid rgba(227,201,143,.4); }
+    #specCaption .mode { font-size: 13px; text-transform: uppercase; letter-spacing: .18em; color: #cdb88f; }
+    #specCaption .who { font-family: var(--title); font-weight: 400; font-size: 34px; line-height: 1.1; color: #efe2c4; }
+    #specCaption .view { font-size: 16px; font-style: italic; color: #cdb88f; }
+    #specCaption .hp { width: 220px; height: 6px; margin-top: 6px; background: rgba(12,8,4,.7); border: 1px solid rgba(227,201,143,.55); }
     #specCaption .hp i { display: block; height: 100%; transition: width .2s; }
     #specFade { position: fixed; inset: 0; background: #0b0806; opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
 <div id="hud">
-  <div id="crosshair"></div>
+  <div id="vignette"></div>
+  <div id="crosshair"><i></i><i></i><i></i><i></i></div>
   <div id="hitmark"></div>
   <div id="banner"></div>
   <div id="protect" class="hidden">Protégé · tire ou frappe pour entrer dans le combat</div>
-  <div id="topLeft" class="panel"><span id="fps">— img/s</span> · Arcanes</div>
-  <div id="style" class="panel" style="right:16px;top:150px;text-align:right;min-width:190px;opacity:0;transition:opacity .2s">
-    <div class="row" style="justify-content:flex-end;gap:10px"><span id="styleName" class="lbl">Destructeur</span><span id="styleLetter" class="big" style="font-size:44px;line-height:1">D</span></div>
-    <div class="bar" style="height:6px"><i id="styleBar" style="width:0%"></i></div>
-    <div id="styleFeed" style="font-size:14px;margin-top:6px;line-height:1.4"></div>
+  <div id="topLeft"><span id="fps">— img/s</span></div>
+  <div id="style">
+    <div class="row" style="justify-content:flex-end;gap:10px"><span id="styleName" class="lbl">Destructeur</span><span id="styleLetter" class="big" style="font-size:44px;line-height:1;font-family:var(--title);font-weight:400">D</span></div>
+    <div class="bar"><i id="styleBar" style="width:0%"></i></div>
+    <div id="styleFeed" style="font-size:15px;margin-top:6px;line-height:1.4"></div>
   </div>
-  <div id="topRight" class="panel">
-    <div class="lbl">Vague</div><div class="big" id="wave">1</div>
-    <div class="lbl">Brigands étourdis</div><div class="big" id="score">0</div>
+  <div id="topRight">
+    <div class="cmp"><span class="lbl">Vague</span><b class="big" id="wave">1</b><span class="sep"></span><b class="big" id="score">0</b><span class="lbl">Brigands étourdis</span></div>
+    <div class="line"><i style="left:25%"></i><i style="left:75%"></i></div>
   </div>
-  <div id="bottomLeft" class="panel">
-    <div class="row" style="justify-content:space-between"><span class="lbl">Énergie</span><b id="hpText">100</b></div>
+  <div id="bottomLeft">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><span class="lbl">Vigueur</span><b id="hpText" style="font-size:22px">100</b></div>
     <div class="bar"><i id="hpBar" style="width:100%"></i></div>
-    <div class="lbl" style="margin-top:8px">Dash</div>
-    <div class="dash" id="dash"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    <div class="dash" id="dash"><b class="lbl" style="font-weight:400;margin-right:2px">Élan</b><span><i></i></span><span><i></i></span><span><i></i></span></div>
   </div>
-  <div id="bottomRight" class="panel">
-    <div class="lbl">Arme</div>
-    <div class="big" id="weaponName">Arbalète</div>
-    <div id="weapons"><div data-w="0">1 · Arbalète</div><div data-w="1">2 · Bâton de feu</div></div>
-    <div class="lbl" style="margin-top:6px"><span id="speed">0</span> m/s</div>
+  <div id="bottomRight">
+    <div class="wpn"><span id="weaponName">Arbalète</span><span id="ammoBig"></span></div>
+    <div class="rule"></div>
+    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div></div>
+    <div id="speedBox"><span id="speed">0</span> m/s</div>
   </div>
 </div>
 <div id="damage"></div>

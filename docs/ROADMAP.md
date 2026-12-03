@@ -17,7 +17,8 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
    - mode **automatique** : caméra qui tourne en rond autour de l'arène, comme dans les compétitions e-sport,
      et qui de temps en temps suit un joueur, en **3e personne** ou en **1re personne**
    - **cliquer sur un joueur** (carte ou classement) pour voir son aperçu / le suivre, retour au mode auto
-3. [ ] **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
+3. [x] **[fait]** (session 13, maquettes validées le 3 déc., références : **Kingdom Come: Deliverance 1 et 2** ;
+   « tout peut passer dans cette DA ») **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
 4. [x] **[fait]** (session 13) **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu,
    à la place des deux bâtons (priorité avancée par Tirtho le 3 déc.)
 5. [ ] **Musique, sons et bruitages** (demande du 3 déc.) : musique d'ambiance (lobby, partie, podium), vrais
@@ -26,6 +27,10 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
    plus tard, réglage de qualité + images/s des élèves visibles côté prof
 
 - [x] **[fait]** Code de la partie illisible dans la salle d'attente (rouge sur le mur) → cartouche de vélin (session 13)
+
+- [ ] **Arène dans la nouvelle DA** (canvas encore violet, HUD de l'Arène) — reste de l'overhaul
+- [ ] Overhaul : menu du FPS (feuillet « La place du village »), salle d'attente élève, éditeur de quiz à revoir
+  dans le même esprit si besoin
 
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
@@ -36,7 +41,8 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
       animations (apparition des questions, révélation de la bonne réponse, gain de munitions qui « vole » vers
       le HUD), typographie et hiérarchie revues, HUD repensé (énergie, armes, minuteur, classement), cohérence
       Arène / FPS / pages prof. À préparer avec des références (captures de jeux aimés) et des maquettes
-      validées avant de coder
+      validées avant de coder — **[fait en grande partie]** (session 13 : HUD du FPS, fenêtre de questions, pages,
+      boutons, podium, diaporama ; reste l'Arène et les micro-animations de gain de munitions)
 - [ ] **To-do du 15 nov. (Tirtho)** — détaillé dans les rubriques ci-dessous :
       page de présentation, comptes profs (multi-tenant), dégel en martelant une touche, DA commune Arène / FPS,
       questions plus sobres, récap de quiz en diaporama
@@ -144,7 +150,7 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
 
 ## Résultats & suivi
 
-- [ ] **Récap de quiz amélioré** : option **diaporama question par question** (une question à l'écran, puis
+- [x] **[fait]** (session 13) **Récap de quiz amélioré** : option **diaporama question par question** (une question à l'écran, puis
       ses résultats : répartition des réponses, bonne réponse, explication), à projeter en classe
 - [x] **[fait]** Rapport par question dépliable : juste / faux, réponses choisies, élèves en erreur, explication (session 4)
 - [ ] Historique des parties (retrouver un rapport d'une ancienne session)

@@ -48,16 +48,21 @@
   </div>
   <div id="bannerHost"></div>
 
+  <!-- Fenêtre de questions (façon Kingdom Come) : le jeu reste derrière, flou ; seule la question est sur le
+       feuillet ; le temps est une mèche qui se consume ; les réponses sont des répliques, comme des choix de dialogue -->
   <div id="quiz" class="quiz hidden">
     <div class="quiz-box">
-      <div class="quiz-head">
-        <div class="quiz-title" id="quizTitle">Quiz !</div>
-        <div id="quizHeader"></div>
-        <div class="pill" id="quizProgress">1/3</div>
+      <div class="qsheet">
+        <div class="quiz-head">
+          <span class="quiz-title" id="quizTitle">Quiz</span>
+          <div id="quizHeader"></div>
+          <span class="quiz-prog" id="quizProgress">1/3</span>
+        </div>
+        <div class="qtext" id="qText"></div>
+        <div class="qhint hidden" id="qHint">Plusieurs bonnes réponses : choisis-les <b>toutes</b>, puis valide (Entrée).</div>
+        <div class="qgloss hidden" id="qGloss"><span class="nota">Nota</span><p id="qGlossText"></p></div>
       </div>
       <div class="qtimer"><i id="qtimerBar"></i></div>
-      <div class="qtext" id="qText"></div>
-      <div class="qhint hidden" id="qHint">Plusieurs bonnes réponses : coche-les <b>toutes</b>, puis valide (Entrée).</div>
       <div class="choices" id="qChoices"></div>
       <div class="qfoot" id="qFoot"></div>
     </div>

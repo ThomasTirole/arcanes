@@ -673,6 +673,7 @@
   }
 
   $('#replay').addEventListener('click', () => socket.emit('host:replay'));
+  $('#openSlides').addEventListener('click', () => { if (lastReport) window.openSlides(lastReport); });
   socket.on('game:lobby', () => go('hlobby'));
   $('#resClose').addEventListener('click', closeRoom);
 

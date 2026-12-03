@@ -40,10 +40,27 @@ Les plus récentes en haut.
   munitions). Le tir reste instantané ; le carreau qu'on voit voler (140 m/s) n'est qu'un effet, il reste
   planté 8 s dans les murs (24 au plus). Son de corde synthétisé. Le bâton de feu garde le modèle du clerc.
   Textes « éclairs / bâtons » remplacés par « carreaux / armes ». v0.13.0.
+- **Overhaul graphique façon Kingdom Come: Deliverance** (références de Tirtho). Maquettes sur un canevas
+  claude.ai (HUD, question, après la réponse, diaporama) validées : « j'adore, tout peut passer dans cette DA ».
+  Principe : presque rien à l'écran pendant le jeu, le parchemin seulement pour lire.
+  - HUD du FPS : plus de cadres de vélin ; texte crème avec ombre, filets fins ; compteurs en haut au centre sur
+    un filet gradué, « Vigueur » fine (pulse sous 25), « Élan » en losanges, arme + gros chiffre de munitions,
+    viseur point + quatre traits ; bandeau de la régie dans le même style.
+  - Fenêtre de questions (commune à tous les jeux) : fond flou et sombre (backdrop-filter), seule la question sur
+    un feuillet avec lettrine, mèche du temps avec braise, réponses en répliques (choix de dialogue), apparition
+    animée ; après la réponse : vert / rouge barré, étiquettes « ton choix », « la bonne réponse », « oubliée »,
+    explication sur le feuillet (« Nota »), bouton bandeau « Continuer ».
+  - **Récap en diaporama** (`public/js/diaporama.js`) : bouton sur la page des résultats ; question seule, puis
+    « Voir la réponse » (élèves par réponse, bonne réponse, Nota, % de réussite) ; clavier, plein écran.
+  - Pages : boutons en bandeaux entre deux filets d'or (principal vermillon, opaque), pierre plus sombre, podium
+    en socles de pierre (métal sur l'arête et le chiffre), horloge de la partie sans cadre.
+  v0.14.0.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 
 **Reste ouvert**
+- Overhaul : Arène (canvas violet, HUD), micro-animations (gain de munitions qui vole vers le HUD), menu du FPS.
+- Le flou derrière les questions (backdrop-filter) coûte un peu sur les PC lents : à vérifier en classe.
 - Arbalète à juger en vrai : cadence, taille à l'écran, son.
 - Voir en classe ce que remonte le rapport d'erreurs (page Comptes) et corriger la vraie cause du « got '<' ».
 - Juger la régie en vrai : durée des plans, distance de la caméra en 3e personne, hauteur de l'orbite.

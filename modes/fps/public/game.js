@@ -659,12 +659,14 @@ function punch(now) {
 let stopUntil = 0;
 function hitStop(sec) { stopUntil = performance.now() + sec * 1000; }
 
+var ammoReady = false;   // var : connu avant la déclaration de ammo plus bas
 function selectWeapon(i) {
   if (i === player.weapon) return;
   player.weapon = i;
   swapAnim = 1;
   document.getElementById('weaponName').textContent = WEAPONS[i].name;
   document.querySelectorAll('#weapons div').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === i));
+  if (ammoReady) updateAmmoHud();
 }
 selectWeapon(0); player.weapon = 0; swapAnim = 0;
 document.querySelectorAll('#weapons div').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === 0));
@@ -730,12 +732,17 @@ function rayBoxes(origin, dir, maxD) {
 
 // munitions (seulement en partie : elles viennent des bonnes réponses)
 const ammo = [0, 0];
+ammoReady = true;
 let emptySent = false;
 function updateAmmoHud() {
   document.querySelectorAll('#weapons div').forEach(d => {
     const i = Number(d.dataset.w);
-    d.textContent = `${i + 1} · ${WEAPONS[i].name}` + (EMBED ? ` (${ammo[i]})` : '');
+    d.innerHTML = `<kbd>${i + 1}</kbd> ${WEAPONS[i].name}` + (EMBED && i !== player.weapon ? ` · ${ammo[i]}` : '');
   });
+  // gros chiffre : munitions de l'arme en main (rien en entraînement libre : munitions illimitées)
+  const big = document.getElementById('ammoBig');
+  big.textContent = EMBED ? String(ammo[player.weapon]) : '';
+  big.classList.toggle('empty', EMBED && ammo[player.weapon] <= 0);
 }
 function fire(now) {
   const p = player;
@@ -1459,7 +1466,7 @@ function updateStyle(dt) {
   }
 }
 
-const hpBar = document.getElementById('hpBar'), hpText = document.getElementById('hpText');
+const hpBar = document.getElementById('hpBar'), hpText = document.getElementById('hpText'), hpBox = document.getElementById('bottomLeft');
 const dashBars = [...document.querySelectorAll('#dash i')];
 const speedEl = document.getElementById('speed'), fpsEl = document.getElementById('fps');
 let fpsFrames = 0, fpsTime = 0;
@@ -1470,7 +1477,8 @@ function updateHud(dt) {
     if (el.classList.contains('hidden') === prot) el.classList.toggle('hidden', !prot);
   }
   hpBar.style.width = `${player.hp}%`;
-  hpBar.style.background = player.hp > 50 ? 'linear-gradient(90deg,#22c55e,#86efac)' : player.hp > 25 ? '#eab308' : '#ef4444';
+  const low = player.hp <= 25 && player.alive;
+  if (hpBox.classList.contains('low') !== low) hpBox.classList.toggle('low', low);
   hpText.textContent = Math.ceil(player.hp);
   dashBars.forEach((b, i) => { b.style.width = `${Math.max(0, Math.min(1, player.dash - i)) * 100}%`; });
   speedEl.textContent = Math.hypot(player.vel.x, player.vel.z).toFixed(1);

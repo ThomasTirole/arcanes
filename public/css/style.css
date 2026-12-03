@@ -134,6 +134,12 @@ label.field { display: flex; flex-direction: column; gap: 4px; color: var(--mute
 #game { position: fixed; inset: 0; overflow: hidden; }
 #modeRoot { position: absolute; inset: 0; }
 .hud-clock { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 2; }
+/* horloge de la partie : sans cadre, texte crème avec ombre (comme le HUD des jeux) */
+.hud-clock { top: 14px; left: 22px; gap: 2px; }
+.hud-clock .pill { background: none; border: 0; box-shadow: none; padding: 0; color: #cdb88f; font-weight: 400; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 3px #000; }
+.hud-clock .pill:first-child { font-size: 28px; letter-spacing: .02em; color: #efe2c4; font-weight: 700; }
+.hud-clock .pill b { color: #efe2c4; }
+.hud-clock .pill .ico-svg { opacity: .8; }
 
 /* étiquettes du jeu : petits morceaux de vélin */
 .pill { background: var(--vellum); color: var(--ink); border: 1px solid #6e5131; border-radius: 2px; padding: 5px 12px;
@@ -146,62 +152,94 @@ kbd { background: var(--bg2); border: 1px solid var(--muted); border-bottom-widt
   text-shadow: 0 3px 0 #000, 0 0 28px rgba(0, 0, 0, .8); pointer-events: none; animation: pop .9s ease-out forwards; white-space: nowrap; }
 @keyframes pop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
 
-/* ---------------- Quiz : un feuillet posé sur le jeu ---------------- */
-.quiz { position: absolute; inset: 0; background: rgba(10, 7, 5, .86); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5; }
-.quiz-box { width: min(920px, 100%); }
-.quiz-box { --text: var(--ink); --muted: var(--ink-soft); --line: rgba(74, 48, 24, .32); --bg2: rgba(255, 248, 228, .45); --accent-soft: rgba(143, 35, 20, .07);
-  color: var(--ink); background:
-    radial-gradient(ellipse at center, transparent 58%, rgba(110, 72, 28, .34) 100%),
+/* ---------------- Quiz (façon Kingdom Come) ----------------
+   Le jeu reste visible derrière, flou et assombri. Seule la question est sur le feuillet de vélin ;
+   la mèche du temps et les réponses (des répliques, comme des choix de dialogue) sont posées sur l'ombre. */
+.quiz { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 4vh 20px 20px; overflow-y: auto;
+  background: radial-gradient(ellipse 70% 75% at 50% 42%, rgba(10, 7, 5, .7) 30%, rgba(8, 5, 3, .92) 100%);
+  -webkit-backdrop-filter: blur(9px) saturate(.6); backdrop-filter: blur(9px) saturate(.6); animation: qfade .25s ease-out; }
+@keyframes qfade { from { opacity: 0; } }
+.quiz-box { width: min(860px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; color: #efe2c4; }
+.qsheet { --text: var(--ink); --muted: var(--ink-soft); --line: rgba(74, 48, 24, .32); --bg2: rgba(255, 248, 228, .45);
+  position: relative; width: 100%; box-sizing: border-box; padding: 24px 40px 28px; color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(110, 72, 28, .3) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--vellum);
-  border: 1px solid #7d5f36; outline: 3px double rgba(143, 35, 20, .55); outline-offset: -11px; padding: 30px 34px 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
-.quiz-box .pill { box-shadow: none; background: var(--ink); color: var(--vellum); border-color: #000; }
-.quiz-box .pill b { color: #f0d79a; }
+    linear-gradient(#eadbb4, #dcc591);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .65); animation: qsheet .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes qsheet { from { opacity: 0; transform: translateY(-14px); } }
+/* double filet rouge, comme les pages enluminées */
+.qsheet::before, .qsheet::after { content: ''; position: absolute; pointer-events: none; }
+.qsheet::before { inset: 7px; border: 1px solid rgba(143, 35, 20, .55); }
+.qsheet::after { inset: 11px; border: 1px solid rgba(143, 35, 20, .3); }
+.qsheet .pill { box-shadow: none; background: var(--ink); color: var(--vellum); border-color: #000; }
+.qsheet .pill b { color: #f0d79a; }
 .quiz-box .reward-item svg { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
-.quiz-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 12px; }
-.quiz-title { font-family: var(--gothic); font-size: 34px; line-height: 1.1; color: var(--vermilion); }
-.quiz-title[data-reason=revive] { color: var(--ink); }
-.quiz-title[data-reason=reload] { color: var(--lapis); }
-#quizHeader { display: flex; gap: 8px; }
-/* le temps : une ligne d'encre rouge qui raccourcit */
-.qtimer { height: 4px; background: rgba(74, 48, 24, .18); margin-bottom: 22px; }
-.qtimer i { display: block; height: 100%; background: var(--vermilion); width: 100%; }
-.qtext { font-size: 30px; font-weight: 500; line-height: 1.3; text-align: left; margin: 0 0 18px; white-space: pre-wrap; min-height: 2.6em; }
+.quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+  font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+.quiz-title { color: var(--ink-soft); }
+.quiz-title[data-reason=revive], .quiz-title[data-reason=reload] { color: var(--vermilion); }
+.quiz-prog { color: var(--vermilion); white-space: nowrap; }
+#quizHeader { display: flex; gap: 8px; text-transform: none; letter-spacing: 0; }
+.qtext { font-size: 31px; font-weight: 500; line-height: 1.25; text-align: left; margin: 0; white-space: pre-wrap; min-height: 2.5em; }
 /* lettrine enluminée : première lettre de la question */
-.qtext .initial { float: left; font-family: var(--gothic); font-size: 2.35em; line-height: .95; color: #f3e2bb;
-  background: var(--lapis); border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(243, 226, 187, .5);
-  padding: 6px 12px 4px; margin: 4px 14px 0 0; }
-.qhint { color: var(--muted); font-style: italic; margin: -6px 0 12px; clear: both; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; clear: both; }
-/* juste après l'ouverture : réponses grisées un instant (anti-clic réflexe) */
+.qtext .initial { float: left; font-family: var(--gothic); font-size: 2.3em; line-height: .95; color: #e9cf8e;
+  background: var(--lapis); border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6);
+  padding: 8px 13px 4px; margin: 2px 18px 0 0; }
+.qhint { color: var(--vermilion); font-style: italic; font-size: 18px; margin: 12px 0 0; clear: both; }
+/* explication, écrite comme une glose dans la marge (après la réponse) */
+.qgloss { clear: both; display: flex; gap: 14px; align-items: baseline; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(143, 35, 20, .35); animation: qfade .3s; }
+.qgloss .nota { font-family: var(--gothic); font-size: 30px; line-height: 1; color: var(--vermilion); }
+.qgloss p { margin: 0; font-size: 21px; line-height: 1.35; font-style: italic; }
+/* la mèche : une ligne qui se consume, avec une braise au bout */
+.qtimer { width: 100%; height: 2px; background: rgba(239, 226, 196, .18); position: relative; }
+.qtimer i { position: relative; display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #8a5a22, #e3b25a); }
+.qtimer i::after { content: ''; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ffd58a;
+  box-shadow: 0 0 10px 3px rgba(255, 170, 60, .75); animation: ember .35s ease-in-out infinite alternate; }
+@keyframes ember { to { box-shadow: 0 0 14px 5px rgba(255, 140, 40, .85); } }
+.choices.locked ~ .qtimer i::after, .quiz-box.done .qtimer i::after { display: none; }
+/* réponses : des répliques sur l'ombre */
+.choices { width: min(780px, 100%); display: flex; flex-direction: column; clear: both; }
 .choices.waiting .choice { opacity: .45; pointer-events: none; }
-/* réponses : bannières aux couleurs héraldiques, queue d'aronde à droite */
-.choice { min-height: 78px; border: none; border-radius: 0; font-size: 21px; font-weight: 700; cursor: pointer; text-align: left;
-  padding: 12px 40px 12px 58px; position: relative; color: #f6ead0; text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 50%, 100% 100%, 0 100%);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25), inset 0 0 0 3px rgba(246, 234, 208, .25); }
-.choice .n { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 28px; height: 33px; background: var(--vellum); color: var(--ink);
-  font-size: 16px; display: flex; align-items: flex-start; justify-content: center; padding-top: 5px; text-shadow: none;
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
-.choice:nth-child(6n+1) { background: #9a2b18; }   /* gueules */
-.choice:nth-child(6n+2) { background: #24467d; }   /* azur */
-.choice:nth-child(6n+3) { background: #94701f; }   /* or */
-.choice:nth-child(6n+4) { background: #3b6b2a; }   /* sinople */
-.choice:nth-child(6n+5) { background: #6b2a5a; }   /* pourpre */
-.choice:nth-child(6n+6) { background: #2f2a26; }   /* sable */
-.choice:hover { filter: brightness(1.12); }
-.choice.selected { box-shadow: inset 0 0 0 4px #f6ead0; }
-.choice.right { box-shadow: inset 0 0 0 5px #bfe08a; filter: brightness(1.1); }
-.choice.wrong { box-shadow: inset 0 0 0 5px #f0a090; }
+.choice { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 18px; width: 100%; padding: 12px 26px; cursor: pointer;
+  font-size: 24px; line-height: 1.3; color: #efe2c4; text-shadow: 0 1px 2px #000; border-top: 1px solid rgba(227, 201, 143, .22);
+  transition: background .15s, color .15s; animation: qline .3s ease-out backwards; }
+.choice:last-child { border-bottom: 1px solid rgba(227, 201, 143, .22); }
+.choice:nth-child(2) { animation-delay: .05s; } .choice:nth-child(3) { animation-delay: .1s; } .choice:nth-child(4) { animation-delay: .15s; }
+.choice:nth-child(5) { animation-delay: .2s; } .choice:nth-child(6) { animation-delay: .25s; }
+@keyframes qline { from { opacity: 0; transform: translateX(-10px); } }
+.choice .n { flex: none; width: 18px; font-size: 17px; color: #b39b72; }
+.choice .txt { flex: 1; }
+.choice .mark { flex: none; width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid rgba(227, 201, 143, .7); opacity: 0; }
+.choices.multi .choice .mark { opacity: 1; }
+.choice .tag { flex: none; font-size: 17px; font-style: italic; }
+.choice:hover, .choice:focus-visible, .choice.selected { background: linear-gradient(90deg, rgba(176, 131, 42, 0), rgba(176, 131, 42, .3) 18%, rgba(176, 131, 42, .3) 82%, rgba(176, 131, 42, 0)); color: #fff4d6; }
+.choice:hover .n, .choice.selected .n { color: #e3c98f; }
+.choice.selected { font-weight: 700; }
+.choice.selected .mark { opacity: 1; background: var(--vermilion); border-color: #e3c98f; }
+.choice.right { background: linear-gradient(90deg, rgba(59, 107, 42, 0), rgba(59, 107, 42, .5) 18%, rgba(59, 107, 42, .5) 82%, rgba(59, 107, 42, 0)); color: #f4fbe8; font-weight: 700; }
+.choice.right .n, .choice.right .tag { color: #cfe3b5; }
+.choice.wrong { background: linear-gradient(90deg, rgba(143, 35, 20, 0), rgba(143, 35, 20, .5) 18%, rgba(143, 35, 20, .5) 82%, rgba(143, 35, 20, 0)); color: #fbe6df; }
+.choice.wrong .txt { text-decoration: line-through; text-decoration-color: rgba(240, 185, 168, .85); }
+.choice.wrong .n, .choice.wrong .tag { color: #f0b9a8; }
+.choice.right .mark, .choice.wrong .mark { display: none; }
 .choices.locked .choice { cursor: default; }
-.choices.locked .choice:not(.right):not(.selected) { opacity: .38; }
-.qfoot { display: flex; flex-direction: column; justify-content: center; margin-top: 16px; min-height: 56px; align-items: center; gap: 12px; }
-.qexplain { border-left: 3px solid var(--vermilion); padding: 6px 14px; font-size: 19px; font-style: italic; max-width: 100%; text-align: left; }
-.qresult { font-family: var(--gothic); font-size: 36px; }
-.qpenalty { display: flex; align-items: center; gap: 8px; color: var(--vermilion); font-weight: 700; font-size: 19px; }
+.choices.locked .choice .mark { display: none; }
+.choices.locked .choice:not(.right):not(.wrong):not(.selected) { opacity: .42; }
+.qfoot { display: flex; flex-direction: column; justify-content: center; min-height: 40px; align-items: center; gap: 12px; text-shadow: 0 1px 2px #000; }
+.qfoot .qrow { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: center; }
+.qresult { font-size: 22px; letter-spacing: .04em; display: inline-flex; align-items: center; gap: 4px; }
+.qresult.good { color: #bfe08a; }
+.qresult.bad { color: #f0a090; }
+.qpenalty { display: flex; align-items: center; gap: 8px; color: #f0a090; font-weight: 700; font-size: 19px; }
 .qpenalty b { font-variant-numeric: tabular-nums; min-width: 2.5em; }
-.qresult.good { color: var(--sinople); }
-.qresult.bad { color: var(--vermilion); }
+/* bouton « Continuer » : une bande entre deux filets d'or */
+.qbtn { all: unset; cursor: pointer; padding: 9px 26px; font-size: 20px; color: #fff4d6; border-top: 1px solid #e3c98f; border-bottom: 1px solid #e3c98f;
+  background: linear-gradient(90deg, rgba(143, 35, 20, .35), rgba(143, 35, 20, .75) 50%, rgba(143, 35, 20, .35)); text-shadow: 0 1px 2px #000; }
+.qbtn:hover, .qbtn:focus-visible { background: rgba(163, 44, 25, .9); }
+.qbtn:disabled { opacity: .4; cursor: default; }
+.qbtn small { font-size: 15px; color: #e3c98f; }
+.qkeys { font-size: 16px; font-style: italic; color: #b39b72; }
 
 /* ---------------- Fin de partie ---------------- */
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 18px 0 26px; }
@@ -229,8 +267,9 @@ table.board tr.me td { background: rgba(176, 131, 42, .18); }
 .accbar i { display: block; height: 100%; background: var(--lapis); }
 
 @media (max-width: 700px) {
-  .choices { grid-template-columns: 1fr; }
   .qtext { font-size: 23px; }
+  .qsheet { padding: 20px 22px 22px; }
+  .choice { font-size: 20px; padding: 10px 14px; }
   .logo { font-size: 58px; }
   .card { padding: 24px 20px; }
 }
@@ -240,7 +279,77 @@ table.board tr.me td { background: rgba(176, 131, 42, .18); }
 .modelabel { display: inline-flex; align-items: center; gap: 6px; }
 .reward { display: inline-flex; gap: 14px; margin-left: 14px; vertical-align: middle; }
 .reward-item { display: inline-flex; align-items: center; gap: 3px; }
-.qexplain { display: flex; gap: 10px; align-items: flex-start; }
 .feed div { display: flex; align-items: center; gap: 6px; }
 
 @media (prefers-reduced-motion: reduce) { .banner { animation-duration: .01s; } }
+
+/* ---------------- Récap du quiz en diaporama (prof, à projeter) ---------------- */
+.slides { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: 2.2vh 6vw 2.6vh; gap: 1.6vh; outline: none;
+  color: #efe2c4; background: radial-gradient(ellipse 80% 80% at 50% 40%, #2a2119 0%, #15110d 70%, #0b0806 100%); animation: qfade .25s; }
+.sl-top { display: flex; justify-content: space-between; align-items: baseline; }
+.sl-kicker { font-size: 16px; letter-spacing: .18em; text-transform: uppercase; color: #cdb88f; }
+.sl-count { font-size: 24px; color: #b39b72; }
+.sl-count b { color: #efe2c4; }
+.sl-page { flex: 1; min-height: 0; overflow: auto; position: relative; box-sizing: border-box; padding: 3.4vh 3.6vw 2.6vh; color: var(--ink);
+  background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(110, 72, 28, .28) 100%), linear-gradient(#ecdeb9, #d8c08c);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .7); animation: qsheet .35s cubic-bezier(.2, .8, .2, 1); }
+.sl-page::before, .sl-page::after { content: ''; position: absolute; pointer-events: none; }
+.sl-page::before { inset: 8px; border: 1px solid rgba(143, 35, 20, .55); }
+.sl-page::after { inset: 12px; border: 1px solid rgba(143, 35, 20, .3); }
+.sl-q { display: flow-root; }
+.sl-q p { margin: 0; font-size: clamp(26px, 3.1vw, 46px); line-height: 1.22; }
+.sl-q .initial { float: left; font-family: var(--gothic); font-size: clamp(56px, 6.4vw, 96px); line-height: .95; color: #e9cf8e; background: var(--lapis);
+  border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6); padding: 10px 16px 4px; margin: 4px 22px 4px 0; }
+.sl-multi { margin-top: 10px; font-style: italic; color: var(--vermilion); font-size: 20px; }
+.sl-answers { margin-top: 2.4vh; display: flex; flex-direction: column; clear: both; }
+.sl-ans { display: grid; grid-template-columns: 34px minmax(0, 1.1fr) minmax(0, 1fr) 130px; align-items: center; gap: 20px; padding: 1.1vh 10px;
+  border-top: 1px solid rgba(143, 35, 20, .25); font-size: clamp(20px, 2vw, 30px); transition: background .3s; }
+.sl-ans:last-child { border-bottom: 1px solid rgba(143, 35, 20, .25); }
+.sl-ans .n { color: var(--ink-soft); font-size: .7em; }
+.sl-ans .txt { display: flex; align-items: center; gap: 10px; }
+.sl-ans .bar { height: 16px; background: rgba(107, 82, 54, .16); }
+.sl-ans .bar i { display: block; height: 100%; background: #8a7258; transform-origin: left; animation: slbar .6s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slbar { from { transform: scaleX(0); } }
+.sl-ans .cnt { text-align: right; font-size: .72em; color: var(--ink-soft); }
+.sl-ans.ok { background: linear-gradient(90deg, rgba(59, 107, 42, .2), rgba(59, 107, 42, 0)); }
+.sl-ans.ok .txt, .sl-ans.ok .cnt { color: #2d5520; font-weight: 700; }
+.sl-ans.ok .bar i { background: var(--sinople); }
+.sl-ans.ko .bar i { background: #8f2314; }
+.sl-ans.ko .txt { color: var(--ink-soft); }
+.sl-nota { display: flex; gap: 16px; align-items: baseline; margin-top: 2.2vh; animation: qfade .4s; }
+.sl-nota .nota { font-family: var(--gothic); font-size: clamp(26px, 2.4vw, 36px); color: var(--vermilion); }
+.sl-nota p { margin: 0; font-size: clamp(18px, 1.7vw, 26px); line-height: 1.35; font-style: italic; }
+.sl-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.sl-score { font-size: 20px; color: #cdb88f; }
+.sl-score b { font-size: 28px; color: #efe2c4; }
+.sl-nav { display: flex; gap: 10px; align-items: center; }
+.sl-btn { all: unset; cursor: pointer; padding: 8px 18px; font-size: 19px; color: #cdb88f; display: inline-flex; align-items: center; }
+.sl-btn:hover, .sl-btn:focus-visible { color: #fff4d6; }
+.sl-btn:disabled { opacity: .35; cursor: default; }
+.sl-btn.main { color: #fff4d6; border-top: 1px solid #e3c98f; border-bottom: 1px solid #e3c98f; background: linear-gradient(90deg, rgba(143, 35, 20, .35), rgba(143, 35, 20, .75) 50%, rgba(143, 35, 20, .35)); }
+
+/* ==========================================================================
+   Overhaul façon Kingdom Come (session 13) : boutons en bandeaux entre deux filets
+   d'or, au lieu de cadres ; pierre plus sombre, pour que les feuillets ressortent.
+   ========================================================================== */
+body {
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 35%, rgba(12, 9, 7, .72) 0%, rgba(8, 6, 4, .95) 80%),
+    url('/img/pierre.webp') center / 320px repeat,
+    var(--stone);
+  background-attachment: fixed;
+}
+.btn { border: 0; border-top: 1px solid; border-bottom: 1px solid; border-color: color-mix(in srgb, currentColor 45%, transparent); border-radius: 0;
+  padding: 9px 22px; font-weight: 500; color: var(--text); background: transparent; }
+.btn:hover, .btn:focus-visible { background: linear-gradient(90deg, rgba(176, 131, 42, 0), rgba(176, 131, 42, .28) 50%, rgba(176, 131, 42, 0)); }
+/* bouton principal : bandeau vermillon entre deux filets d'or (opaque : lisible sur la pierre comme sur le vélin) */
+.btn.primary { color: #fff4d6; border-color: #c9a865; box-shadow: none; font-weight: 700; text-shadow: 0 1px 1px rgba(0, 0, 0, .5);
+  background: linear-gradient(90deg, #6e1a0e, #a32c19 50%, #6e1a0e); }
+.btn.primary:hover, .btn.primary:focus-visible { background: linear-gradient(90deg, #7d1f12, #bb3520 50%, #7d1f12); }
+.btn.danger { background: transparent; color: #b8402a; }
+.btn.ghost { border-color: transparent; }
+/* podium : socles de pierre sombre, le métal (or, argent, bronze) seulement sur l'arête et le chiffre */
+.podium .block { background: linear-gradient(180deg, #3a2e24, #1c150f); border: 1px solid rgba(227, 201, 143, .25); box-shadow: 0 12px 30px rgba(0, 0, 0, .55); }
+.podium .p1 .block { background: linear-gradient(180deg, #3a2e24, #1c150f); border-top: 3px solid #d8ad4a; color: #e3be62; }
+.podium .p2 .block { background: linear-gradient(180deg, #3a2e24, #1c150f); border-top: 3px solid #c9c3b3; color: #d6d0c0; }
+.podium .p3 .block { background: linear-gradient(180deg, #3a2e24, #1c150f); border-top: 3px solid #c58a5a; color: #d39a6a; }

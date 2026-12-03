@@ -114,14 +114,26 @@ Images de la carte : pack **Medieval RTS de Kenney** (www.kenney.nl), licence CC
 
 ## Direction artistique
 
-Thème **manuscrit enluminé** (`public/css/style.css`) : des feuillets de **vélin** posés sur un **mur de pierre**,
-encre brune, rubriques **vermillon**, **bleu lapis**, petites touches d'or, doubles filets rouges autour des
-feuillets. Titres en écriture gothique (**UnifrakturMaguntia**), texte en **Alegreya** ; polices embarquées dans
-`public/fonts/` (licence OFL, pas de Google Fonts). Dans la fenêtre de questions : **lettrine enluminée** sur la
-première lettre, réponses sur des **bannières héraldiques** (gueules, azur, or, sinople, pourpre, sable) avec un
-numéro dans un écu. Les joueurs sont représentés par un écu à leur couleur. Icônes SVG maison, dont `sword`,
-`shield`, `castle`, `scroll`, `potion`. Le fond de pierre (`public/img/pierre.webp`) vient du pack Quaternius (CC0).
-Le dessin du jeu « Arène » (canvas) garde encore ses couleurs d'origine.
+Thème **manuscrit enluminé**, revu en v0.14 **façon Kingdom Come: Deliverance** (`public/css/style.css`) :
+**sobre pendant le jeu, parchemin pour lire.** Des feuillets de **vélin** sur un **mur de pierre** sombre, encre
+brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rouges autour des feuillets. Titres en
+écriture gothique (**UnifrakturMaguntia**), texte en **Alegreya** ; polices embarquées dans `public/fonts/`
+(licence OFL, pas de Google Fonts). Boutons : des **bandeaux entre deux filets d'or** (principal : vermillon).
+
+- **HUD en jeu** (FPS) : pas de cadres, texte crème avec ombre et filets fins ; compteurs en haut au centre sur un
+  filet gradué (façon boussole), « Vigueur » en barre fine, « Élan » (dash) en losanges, arme en italique avec le
+  nombre de munitions en grand, viseur point + quatre traits. Horloge de la partie sans cadre.
+- **Fenêtre de questions** : le jeu reste derrière, flou et assombri ; seule la question est sur un feuillet, avec
+  une **lettrine enluminée** ; le temps est une **mèche qui se consume** (braise au bout) ; les réponses sont des
+  **répliques**, comme des choix de dialogue (numéro, bandeau doré au survol, losange pour les questions à
+  plusieurs réponses). Après la réponse : bonne réponse en vert, choix faux barré en rouge (« ton choix »,
+  « la bonne réponse », « oubliée »), explication écrite sur le feuillet comme une glose (**Nota**), bouton
+  « Continuer ».
+- Les joueurs sont représentés par un écu à leur couleur. Icônes SVG maison (`sword`, `shield`, `castle`, `scroll`,
+  `potion`, `camera`, `map`, `expand`…). Le fond de pierre (`public/img/pierre.webp`) vient du pack Quaternius (CC0).
+- Le dessin du jeu « Arène » (canvas) garde encore ses couleurs d'origine.
+- Maquettes de référence (validées le 3 déc. 2026) : canevas « Arcanes — overhaul graphique (maquettes) » sur
+  claude.ai.
 
 ## Le jeu « FPS — place du village »
 
@@ -213,6 +225,10 @@ Tous les chiffres de déplacement sont en haut de `modes/fps/public/game.js` (ob
 - À l'ouverture d'une série de questions, clics, chiffres et Entrée sont ignorés 0,9 s (clic réflexe en jouant).
 - **Rapport par question** : chaque question se déplie — juste / faux / sans réponse, nombre de fois que
   chaque réponse a été choisie, élèves qui se sont trompés, explication.
+- **Récap en diaporama** (bouton sur la page des résultats, `public/js/diaporama.js`) : une question par page, à
+  projeter. D'abord la question et les réponses seules (la classe réfléchit), puis « Voir la réponse » :
+  nombre d'élèves par réponse, bonne réponse en vert, explication (Nota), % de réussite. Clavier : Espace ou
+  flèche droite = étape suivante, flèche gauche = précédente, `F` = plein écran, Échap = fermer.
 
 ### Import / export
 
