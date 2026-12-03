@@ -36,6 +36,9 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
   direct ») : temps de lecture calculé sur la question seule (1,2 à 3 s au lieu de 2,5 à 6 s), 1re fois = simple
   avertissement
 
+- [ ] **[idée]** (3 déc.) **Easter egg** : arme secrète tout en haut d'une tour du FPS, clin d'œil aux snipers de
+  MW2 (quickscope, 360 no-scope). Modèle et sons à faire nous-mêmes (pas ceux du jeu : propriété d'Activision)
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la
