@@ -30,7 +30,7 @@ compte ou ajout du dépôt à la session).
   élèves jouent sur leur PC, les questions donnent des pouvoirs / munitions, être « étourdi » = répondre pour
   revenir. Les quiz sont indépendants des jeux.
 - **En ligne** : https://quiz.tirtho.ch (élèves) et https://quiz.tirtho.ch/prof (profs). Version actuelle
-  **v0.11.0** (`/api/status` donne la version qui tourne).
+  **v0.12.0** (`/api/status` donne la version qui tourne).
 - **Hébergement** : Infomaniak, site Node.js. Le dépôt GitHub est **public**.
 
 ---
@@ -126,8 +126,8 @@ Les fichiers côté navigateur des jeux s'appellent **`jeu.js`** (pas `client.js
 ## 7. Problèmes connus et points à vérifier
 
 - **Erreur « SyntaxError: expected expression, got '<' »** vue en ligne sur la vue élève du FPS (Firefox ?) :
-  jamais reproduite, contournée en v0.8.1 (habillage chargé à part, sans importmap). Si elle revient : demander
-  le nom du fichier dans la console.
+  jamais reproduite, contournée en v0.8.1 (habillage chargé à part, sans importmap). Depuis la v0.12, les
+  erreurs des navigateurs remontent toutes seules : page **Comptes** → « Erreurs des navigateurs ».
 - **Brave en navigation privée** : corrigé en v0.11 par le renommage `jeu.js` — **pas encore confirmé** par
   Tirtho.
 - **Performances** du FPS médiéval (décor, 4 lumières réservées) sur les PC de l'école : pas mesurées en vrai.

@@ -5,6 +5,40 @@ Les plus récentes en haut.
 
 ---
 
+## Session 13 — 3 décembre 2026 · Rapport d'erreurs, régie e-sport du FPS
+
+**Décisions**
+- Priorités fixées par Tirtho : erreur « got '<' », spectateur e-sport du FPS, puis overhaul (avec diaporama et
+  questions lisibles), puis arbalète (tir instantané) + bâton (boule de feu) à la place des deux bâtons. Perfs :
+  pas urgent (ça tournait bien en classe). PvP par équipes, coop, choix du personnage : pas utiles pour l'instant.
+- Erreur « got '<' » : impossible à reproduire ici, donc on **instrumente** plutôt que deviner. Chaque page
+  envoie ses erreurs au serveur ; quand un fichier est en cause, le navigateur le **retélécharge** et note ce
+  qu'il reçoit (statut, type, début). Piste principale : un `.js` qui reçoit du HTML (filtre web de l'école,
+  page d'erreur du proxy pendant un redémarrage, cache). Limite large par IP : toute une classe partage la
+  même adresse.
+- Spectateur : la régie est **le jeu lui-même** (iframe `&spectate=1`) plutôt qu'un second moteur 3D, pour
+  avoir exactement le même décor et les mêmes personnages. Coupes franches avec un bref fondu (style
+  retransmission) plutôt que des travellings. Choix du joueur par activité (tirs, étourdissements) qui
+  retombe en ~8 s. Clic dans la vue = joueur le plus proche du clic à l'écran (ils bougent trop vite pour un
+  rayon exact). Pas de son dans la régie.
+
+**Réalisé**
+- `public/js/erreurs.js` (pages élève, prof, FPS), `lib/clientErrors.js`, routes `/api/client-error` et
+  `/api/admin/client-errors`, liste « Erreurs des navigateurs » sur la page Comptes. Rapport aussi quand le
+  décor médiéval ne charge pas (avec les fichiers importés à vérifier).
+- Régie e-sport du FPS PvP : caméra auto (vue d'ensemble en orbite, 3e personne derrière l'épaule avec
+  anti-mur, 1re personne), suivi manuel (clic dans la vue, sur la mini-carte ou sur le nom), boutons de vue,
+  carte en grand, bandeau du plan (nom, énergie). Le serveur ajoute les identifiants dans le fil des
+  étourdissements. Icônes `camera` et `map`.
+- Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
+  5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
+
+**Reste ouvert**
+- Voir en classe ce que remonte le rapport d'erreurs (page Comptes) et corriger la vraie cause du « got '<' ».
+- Juger la régie en vrai : durée des plans, distance de la caméra en 3e personne, hauteur de l'orbite.
+
+---
+
 ## Session 12 — 18 novembre 2026 · Passation vers un autre compte Claude
 
 **Décisions**

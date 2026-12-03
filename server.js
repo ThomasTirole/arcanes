@@ -8,6 +8,7 @@ const fs = require('fs');
 const { Server } = require('socket.io');
 const { QuizStore } = require('./lib/quizzes');
 const { AccountStore, AuthError } = require('./lib/accounts');
+const { ClientErrorStore } = require('./lib/clientErrors');
 const modes = require('./modes');
 
 const PORT = process.env.PORT || 3000;
@@ -21,6 +22,7 @@ if (!process.env.ADMIN_PASSWORD) {
 
 const quizzes = new QuizStore(DATA_DIR);
 const accounts = new AccountStore(DATA_DIR);
+const clientErrors = new ClientErrorStore(DATA_DIR);
 
 // ---------------------------------------------------------------------------
 // HTTP
@@ -120,6 +122,21 @@ app.delete('/api/admin/invites/:code', ...A, adminRoute((req, res) => { accounts
 app.post('/api/admin/users/:id/reset', ...A, adminRoute((req, res) => res.json({ password: accounts.resetPassword(req.params.id) })));
 app.post('/api/admin/users/:id/disabled', ...A, adminRoute((req, res) => { accounts.setDisabled(req.user, req.params.id, (req.body || {}).disabled); res.json({ ok: true }); }));
 app.post('/api/admin/users/:id/role', ...A, adminRoute((req, res) => { accounts.setRole(req.user, req.params.id, (req.body || {}).role); res.json({ ok: true }); }));
+
+// ---- erreurs des navigateurs (public/js/erreurs.js) ----------------------------
+// toute une classe passe souvent par la même adresse IP (réseau de l'école) : limite large
+const errorHits = new Map();
+app.post('/api/client-error', (req, res) => {
+  const now = Date.now();
+  const h = errorHits.get(req.ip);
+  if (!h || now > h.until) errorHits.set(req.ip, { count: 1, until: now + 10 * 60000 });
+  else if (++h.count > 300) return res.status(429).end();
+  const e = clientErrors.add(req.body, req.ip);
+  console.log(`[erreur navigateur] ${e.pseudo || '?'} (${e.code || '-'}) ${e.page} : ${e.message} ${e.file}`);
+  res.status(204).end();
+});
+app.get('/api/admin/client-errors', ...A, (req, res) => res.json(clientErrors.list));
+app.delete('/api/admin/client-errors', ...A, (req, res) => { clientErrors.clear(); res.json({ ok: true }); });
 
 // ---- quiz du prof connecté ---------------------------------------------------
 app.get('/api/modes', ...P, (req, res) => res.json(modes.list()));

@@ -8,6 +8,8 @@ let Med = { ready: {}, CLASSES: [], loadSounds: async () => {}, playSound: () =>
 const EMBED = new URLSearchParams(location.search).has('embed');
 const toParent = msg => { if (EMBED) window.parent.postMessage({ arcanesFps: true, ...msg }, location.origin); };
 const PVP = EMBED && new URLSearchParams(location.search).get('mode') === 'pvp';   // chacun pour soi entre élèves
+// &spectate=1 : vue du prof, caméra « régie e-sport » (aucun joueur local)
+const SPEC = PVP && new URLSearchParams(location.search).has('spectate');
 let embedPaused = EMBED;     // en partie : pause tant que la page parente ne donne pas le départ
 
 // ------------------------------------------------------------------ réglages du jeu
@@ -1137,6 +1139,7 @@ function fireBoom(pos, radius) {
 // sons de feu : bruit filtré (souffle) plutôt qu'un simple bip
 let noiseBuf = null;
 function fireSound(kind, vol = 1) {
+  if (SPEC) return;   // régie du prof : sans son
   try {
     if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
     const t = audio.currentTime;
@@ -1249,6 +1252,7 @@ const SAMPLE = { punch: ['sword', 0.6], hit: ['hit', 0.45], kill: ['kill', 0.35]
   dash: ['dash', 0.45], slide: ['slide', 0.4], down: ['down', 0.6], step: ['step', 0.18], land: ['land', 0.3] };
 let soundsLoading = false;
 function sfx(kind) {
+  if (SPEC) return;   // régie du prof : sans son
   try {
     if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
     if (!soundsLoading && Med.loadLevelAssets) { soundsLoading = true; Med.loadSounds(audio).catch(() => {}); }
@@ -1463,7 +1467,7 @@ function makeRemote(id) {
     const label = nameSprite(info.name, info.color); label.position.y = 2.35; g.add(label);
     scene.add(g);
     const r = {
-      id, g, ch, buf: [], visible: false, pos: new THREE.Vector3(), yaw: 0, pitch: 0, flashT: 0, speed: 0, dead: false,
+      id, g, ch, label, buf: [], visible: false, pos: new THREE.Vector3(), yaw: 0, pitch: 0, flashT: 0, speed: 0, dead: false,
       center() { return this.pos.clone().add(new THREE.Vector3(0, 0.9, 0)); },
       headPos() { return this.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); },
     };
@@ -1481,7 +1485,7 @@ function makeRemote(id) {
   const label = nameSprite(info.name, info.color); label.position.y = 2.3; g.add(label);
   scene.add(g);
   const r = {
-    id, g, body, head, mats: [mat, dark], buf: [], visible: false, pos: new THREE.Vector3(), yaw: 0, pitch: 0, flashT: 0,
+    id, g, body, head, label, mats: [mat, dark], buf: [], visible: false, pos: new THREE.Vector3(), yaw: 0, pitch: 0, flashT: 0,
     center() { return this.pos.clone().add(new THREE.Vector3(0, 0.9, 0)); },
     headPos() { return this.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); },
   };
@@ -1510,11 +1514,11 @@ function updateRemotes(now, dt) {
     if (b.length > 1 && b[0].t <= t && b[1].t > t) {
       const k = (t - b[0].t) / (b[1].t - b[0].t);
       s = { x: b[0].x + (b[1].x - b[0].x) * k, y: b[0].y + (b[1].y - b[0].y) * k, z: b[0].z + (b[1].z - b[0].z) * k,
-        w: lerpAngle(b[0].w, b[1].w, k), sl: b[1].sl, v: b[1].v, h: b[1].h };
+        w: lerpAngle(b[0].w, b[1].w, k), p: (b[0].p || 0) + ((b[1].p || 0) - (b[0].p || 0)) * k, sl: b[1].sl, v: b[1].v, h: b[1].h };
     } else s = b[b.length - 1];
     const moved = Math.hypot(s.x - r.pos.x, s.z - r.pos.z);
     r.speed += ((dt > 0 ? moved / dt : 0) - r.speed) * Math.min(1, dt * 8);
-    r.pos.set(s.x, s.y, s.z); r.yaw = s.w;
+    r.pos.set(s.x, s.y, s.z); r.yaw = s.w; r.pitch = s.p || 0; r.hp = s.h;
     r.g.position.copy(r.pos);
     r.g.rotation.y = r.yaw;
     // invulnérable juste après la réapparition : clignote
@@ -1534,7 +1538,9 @@ function updateRemotes(now, dt) {
       r.mats.forEach(m => { m.opacity = op; m.emissive && m.emissive.setHex(r.flashT > 0 ? 0xffffff : 0x000000); });
     }
     r.flashT = Math.max(0, r.flashT - dt);
-    r.g.visible = r.visible;
+    r.g.visible = r.visible && !(SPEC && director.hide === r.id);
+    // régie : pas d'étiquette sur le joueur filmé de près (son nom est déjà dans le bandeau)
+    if (SPEC) r.label.visible = !(director.target === r.id && director.shot !== 'orbit');
   }
 }
 
@@ -1547,12 +1553,12 @@ function onState(ps) {
     const r = remotes.get(s.i) || makeRemote(s.i);
     if (!r.visible) r.buf.length = 0;   // réapparition : pas d'interpolation depuis l'ancienne place
     r.visible = true;
-    r.buf.push({ t, x: s.x, y: s.y, z: s.z, w: s.w, sl: s.sl, v: s.v, h: s.h });
+    r.buf.push({ t, x: s.x, y: s.y, z: s.z, w: s.w, p: s.t || 0, sl: s.sl, v: s.v, h: s.h });
     if (r.buf.length > 12) r.buf.shift();
   }
   // les joueurs absents du message sont en train de répondre aux questions : on les cache
   for (const r of remotes.values()) if (!seen.has(r.id)) { r.visible = false; r.g.visible = false; }
-  document.getElementById('wave').textContent = String(seen.size + (player.alive && started && !embedPaused ? 1 : 0));
+  document.getElementById('wave').textContent = String(seen.size + (!SPEC && player.alive && started && !embedPaused ? 1 : 0));
 }
 
 // rayon contre les avatars : corps (cylindre approché par segment) + tête
@@ -1619,6 +1625,7 @@ function onPvpMessage(m) {
   } else if (m.t === 'state') {
     onState(m.ps);
   } else if (m.t === 'shot') {
+    bumpActivity(m.id, 1);
     if (m.id === myId) return;
     const r = remotes.get(m.id);
     if (r && r.ch) r.ch.attack();
@@ -1628,6 +1635,7 @@ function onPvpMessage(m) {
       if (r.pos.distanceTo(player.pos) < 40) sfx('shot');
     }
   } else if (m.t === 'rocket') {
+    bumpActivity(m.id, 1.5);
     if (m.id !== myId) remoteRocket(m);
   } else if (m.t === 'boom') {
     if (m.id !== myId) remoteBoom(m);
@@ -1659,6 +1667,180 @@ function onPvpMessage(m) {
     document.getElementById('score').textContent = score;
     banner(`${m.victim} étourdi !`, '#fde047', 1200);
   }
+}
+
+// ------------------------------------------------------------------ régie e-sport (vue du prof, &spectate=1)
+// Mode automatique : plans qui s'enchaînent comme une retransmission (vue d'ensemble qui tourne autour de
+// l'arène, puis un joueur suivi en 3e personne, puis à travers ses yeux…), en choisissant le joueur le plus
+// actif. Mode manuel : le prof choisit un joueur (clic dans la vue, sur la carte ou sur son nom) et la vue.
+const director = {
+  mode: 'auto', view: '3p', target: null, shot: 'orbit', shotEnd: 0, step: 0, hide: null,
+  orbitA: Math.random() * 6.28, focus: new THREE.Vector3(0, 1.5, 0), look: new THREE.Vector3(0, 1.5, 0),
+  activity: new Map(), lastTarget: null, lostSince: 0, sent: '',
+};
+// plans du mode automatique : [type, durée en secondes, nouveau joueur ?]
+const AUTO_SHOTS = [['orbit', 9], ['3p', 8, true], ['1p', 6], ['3p', 6], ['orbit', 8], ['3p', 8, true], ['1p', 7]];
+
+function bumpActivity(id, n) { if (id != null) director.activity.set(id, (director.activity.get(id) || 0) + n); }
+
+function specVisible() { return [...remotes.values()].filter(r => r.visible); }
+
+// joueur le plus actif (tirs, étourdissements récents), sans reprendre le même si possible
+function pickTarget() {
+  const list = specVisible();
+  if (!list.length) return null;
+  let best = null, bestS = -Infinity;
+  for (const r of list) {
+    let sc = (director.activity.get(r.id) || 0) + Math.random() * 1.5;
+    if (r.id === director.lastTarget && list.length > 1) sc -= 100;
+    if (r.hp <= 0) sc -= 5;
+    if (sc > bestS) { bestS = sc; best = r; }
+  }
+  return best.id;
+}
+
+// coupe franche entre deux plans, avec un bref fondu au noir
+function specCut() {
+  const f = document.getElementById('specFade');
+  f.style.transition = 'none'; f.style.opacity = '1';
+  requestAnimationFrame(() => { f.style.transition = 'opacity .45s'; f.style.opacity = '0'; });
+  director.snap = true;
+}
+
+function nextAutoShot(now) {
+  const [shot, len, fresh] = AUTO_SHOTS[director.step % AUTO_SHOTS.length];
+  director.step++;
+  if (shot !== 'orbit') {
+    let id = director.target;
+    if (fresh || id == null || !remotes.get(id) || !remotes.get(id).visible) id = pickTarget();
+    if (id == null) { if (director.shot !== 'orbit') specCut(); director.shot = 'orbit'; director.shotEnd = now + 4000; return; }
+    if (id !== director.target) director.lastTarget = director.target;
+    director.target = id;
+  }
+  director.shot = shot;
+  director.shotEnd = now + len * 1000;
+  specCut();
+}
+
+function specCommand(m) {
+  if (m.mode === 'auto') {
+    director.mode = 'auto'; director.step = 0; director.shotEnd = 0;
+  } else if (m.mode === 'follow' && remotes.has(m.id)) {
+    director.mode = 'follow'; director.target = m.id;
+    if (m.view) director.view = m.view;
+    director.shot = director.view; specCut();
+  } else if (m.view) {
+    director.view = m.view;
+    if (director.mode === 'follow') { director.shot = m.view; specCut(); }
+  }
+}
+
+const tmpCam = new THREE.Vector3(), tmpLook = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+function updateDirector(now, dt) {
+  // l'activité retombe avec le temps (environ 8 s)
+  for (const [id, a] of director.activity) director.activity.set(id, a * Math.exp(-dt / 8));
+  const r = director.target != null ? remotes.get(director.target) : null;
+  const here = r && r.visible;
+  if (director.mode === 'auto') {
+    if (now > director.shotEnd) nextAutoShot(now);
+    // joueur suivi parti répondre aux questions : on coupe vite vers un autre plan
+    if (director.shot !== 'orbit' && !here) {
+      if (!director.lostSince) director.lostSince = now;
+      else if (now - director.lostSince > 700) { director.lostSince = 0; director.target = null; nextAutoShot(now); }
+    } else director.lostSince = 0;
+  } else {
+    director.shot = here ? director.view : 'orbit';    // en manuel, vue d'ensemble tant qu'il répond
+  }
+  const shot = director.shot;
+  const snap = director.snap;
+  const k = snap ? 1 : 1 - Math.exp(-dt * (shot === '3p' ? 8 : 5));
+  director.snap = false;
+  director.hide = null;
+
+  if (shot === '1p' && here) {
+    // à travers ses yeux : position et regard du joueur (déjà lissés par l'interpolation)
+    director.hide = r.id;
+    camera.position.set(r.pos.x, r.pos.y + (r.buf.length && r.buf[r.buf.length - 1].sl ? 0.9 : P.eye), r.pos.z);
+    camera.rotation.set(0, 0, 0);
+    camera.rotateY(r.yaw);
+    camera.rotateX(r.pitch);
+  } else if (shot === '3p' && here) {
+    // derrière l'épaule, à 4 m ; on se rapproche si un mur est entre la caméra et le joueur
+    const head = r.headPos();
+    const back = new THREE.Vector3(Math.sin(r.yaw), 0, Math.cos(r.yaw));
+    const side = new THREE.Vector3(Math.cos(r.yaw), 0, -Math.sin(r.yaw));
+    const want = tmpCam.copy(head).addScaledVector(back, 4).addScaledVector(side, 0.7).add(new THREE.Vector3(0, 0.9 - r.pitch * 1.5, 0));
+    const dir = want.clone().sub(head); const dist = dir.length(); dir.divideScalar(dist);
+    const wall = rayBoxes(head, dir, dist);
+    if (wall < dist) want.copy(head).addScaledVector(dir, Math.max(0.6, wall - 0.3));
+    camera.position.lerp(want, k);
+    const fwd = new THREE.Vector3(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
+    tmpLook.copy(head).addScaledVector(fwd, 6 * Math.cos(r.pitch)).add(new THREE.Vector3(0, Math.sin(r.pitch) * 6, 0));
+    director.look.lerp(tmpLook, k);
+    camera.lookAt(director.look);
+  } else {
+    // vue d'ensemble : tourne autour de l'arène en visant le cœur de l'action
+    director.orbitA += dt * 0.11;
+    const vis = specVisible();
+    const c = new THREE.Vector3(0, 1.5, 0);
+    if (vis.length) { for (const o of vis) c.add(o.pos.clone().multiplyScalar(0.5 / vis.length)); }
+    director.focus.lerp(c, snap ? 1 : 1 - Math.exp(-dt * 1.5));
+    const a = director.orbitA;
+    tmpCam.set(Math.sin(a) * 24, 10 + Math.sin(a * 1.7) * 2.5, Math.cos(a) * 24);
+    camera.position.lerp(tmpCam, k);
+    camera.lookAt(director.focus);
+  }
+  updateSpecCaption(r, here, shot);
+}
+
+const SHOT_LABEL = { '3p': '3e personne', '1p': '1re personne', orbit: 'Vue d\'ensemble' };
+function updateSpecCaption(r, here, shot) {
+  const info = r && roster.get(r.id);
+  const who = here && shot !== 'orbit' && info ? info.name : '';
+  const waiting = director.mode === 'follow' && !here && info ? `${info.name} répond aux questions…` : '';
+  const key = [director.mode, shot, who, waiting].join('|');
+  const cap = document.getElementById('specCaption');
+  if (key !== director.sent) {
+    director.sent = key;
+    cap.querySelector('.mode').textContent = director.mode === 'auto' ? 'Caméra auto' : 'Caméra libre';
+    cap.querySelector('.who').textContent = who || waiting || SHOT_LABEL.orbit;
+    cap.querySelector('.who').style.color = who && info ? info.color : '';
+    cap.querySelector('.view').textContent = who ? SHOT_LABEL[shot] : '';
+    toParent({ t: 'specInfo', mode: director.mode, shot, view: director.view, target: who ? r.id : null });
+  }
+  const bar = cap.querySelector('.hp');
+  bar.classList.toggle('hidden', !who);
+  if (who) {
+    const hp = Math.max(0, r.hp || 0);
+    bar.firstChild.style.width = hp + '%';
+    bar.firstChild.style.background = hp > 50 ? '#3f8f3a' : hp > 25 ? '#b0832a' : '#8f2314';
+  }
+}
+
+if (SPEC) {
+  // pas de joueur local : ni interface de jeu, ni arme à l'écran, ni souris capturée
+  for (const id of ['hud', 'menu', 'relock', 'damage']) document.getElementById(id).classList.add('hidden');
+  gun.visible = false; arm.visible = false; slashArc.visible = false;
+  const cap = document.createElement('div');
+  cap.id = 'specCaption';
+  cap.innerHTML = '<span class="mode"></span><b class="who"></b><span class="view"></span><div class="hp hidden"><i></i></div>';
+  const fade = document.createElement('div');
+  fade.id = 'specFade';
+  document.body.append(cap, fade);
+  // clic sur un joueur dans la vue : on le suit (le plus proche du clic à l'écran : ils bougent vite)
+  canvas.addEventListener('click', ev => {
+    let best = null, bestD = 70;
+    for (const r of remotes.values()) {
+      if (!r.g.visible) continue;
+      const v = r.center().project(camera);
+      if (v.z > 1) continue;                                    // derrière la caméra
+      const d = Math.hypot((v.x + 1) / 2 * innerWidth - ev.clientX, (1 - v.y) / 2 * innerHeight - ev.clientY);
+      if (d < bestD) { bestD = d; best = r; }
+    }
+    if (best) specCommand({ mode: 'follow', id: best.id });
+  });
+  canvas.style.cursor = 'pointer';
+  window.__regie = { director, camera, remotes };   // outils de test (captures)
 }
 
 // ------------------------------------------------------------------ intégration dans une partie Arcanes
@@ -1717,6 +1899,10 @@ if (EMBED) {
       updateAmmoHud();
     } else if (m.t === 'revive') {
       revive(m.spawn);
+    } else if (SPEC && m.t === 'spec') {
+      specCommand(m);
+    } else if (SPEC && m.t === 'stun') {
+      bumpActivity(m.ai, 6);
     } else if (PVP) {
       onPvpMessage(m);
     } else if (m.t === 'reset') {
@@ -1760,7 +1946,15 @@ import('./medieval.js').then(mod => {
       if (PVP) for (const r of [...remotes.values()]) removeRemote(r);   // recréés avec les personnages
     })
     .catch(e => console.warn('Personnages indisponibles', e));
-}).catch(e => console.warn('Habillage médiéval indisponible', e));
+}).catch(e => {
+  console.warn('Habillage médiéval indisponible', e);
+  // rapport au serveur avec les fichiers importés par medieval.js (pour trouver lequel renvoie du HTML)
+  if (window.ArcanesErreurs) window.ArcanesErreurs.report('Habillage médiéval : ' + (e && e.message), {
+    stack: e && e.stack,
+    files: ['./medieval.js', './vendor/three.module.min.js', './vendor/jsm/loaders/GLTFLoader.js', './vendor/jsm/utils/BufferGeometryUtils.js', './vendor/jsm/utils/SkeletonUtils.js']
+      .map(f => new URL(f, location.href).href),
+  });
+});
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000);
   last = now;
@@ -1788,6 +1982,11 @@ function loop(now) {
     updateEffects(dt);
     updateFx(dt);
     updateHud(dt);
+  } else if (SPEC) {
+    updateDirector(now, dt);
+    updateRockets(dt, now);
+    updateEffects(dt);
+    updateFx(dt);
   } else if (!started) {
     // menu : la caméra tourne lentement au-dessus de l'arène
     camera.position.set(Math.sin(now / 6000) * 24, 14, Math.cos(now / 6000) * 24);
@@ -1800,4 +1999,4 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // outils de test (captures automatiques) : ?debug
-if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
+if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };

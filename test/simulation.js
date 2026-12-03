@@ -89,6 +89,19 @@ async function main() {
   if ((await post('/api/auth/login', { email: 'julie@exemple.ch', password: 'nouveau-mdp' })).status !== 400) fail('connexion d\'un compte désactivé');
   console.log('OK — comptes (mise en route, invitations, séparation des quiz, mots de passe, désactivation)');
 
+  // erreurs remontées par les navigateurs : n'importe qui envoie, seul l'admin lit
+  const ce = await post('/api/client-error', {
+    kind: 'js', message: "SyntaxError: expected expression, got '<'", file: '/modes/fps/medieval.js', line: 1,
+    context: { pseudo: 'Léa', code: '1234' }, probe: { status: 200, type: 'text/html', start: '<!doctype html>' + 'x'.repeat(900) },
+  });
+  if (ce.status !== 204) fail('rapport d\'erreur navigateur refusé : ' + ce.status);
+  if ((await get('/api/admin/client-errors', JUL)).status !== 401) fail('compte désactivé lit les erreurs');
+  const errs = (await get('/api/admin/client-errors', ADM)).data;
+  if (!Array.isArray(errs) || errs[0].pseudo !== 'Léa' || errs[0].probe[0].type !== 'text/html' || errs[0].probe[0].start.length > 300) {
+    fail('erreur navigateur mal enregistrée : ' + JSON.stringify(errs).slice(0, 200));
+  }
+  console.log('OK — rapport des erreurs des navigateurs');
+
   // API
   const h = { ...J, Authorization: 'Bearer ' + ADM };
   const bad = await fetch(URL + '/api/quizzes', { headers: { Authorization: 'Bearer nope' } });

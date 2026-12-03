@@ -163,7 +163,31 @@
       );
       return row;
     }));
+    loadErrors();
   }
+
+  // erreurs remontées par les navigateurs (public/js/erreurs.js)
+  async function loadErrors() {
+    let list;
+    try { list = await api('GET', '/api/admin/client-errors'); } catch (e) { return; }
+    const when = t => new Date(t).toLocaleString('fr-CH', { dateStyle: 'short', timeStyle: 'medium' });
+    const browser = ua => (ua.match(/(Firefox|Edg|OPR|Chrome|Safari)\/[\d.]+/) || [ua.slice(0, 40)])[0].replace('Edg/', 'Edge/');
+    $('#errorList').replaceChildren(...(list.length ? list.slice(0, 60).map(e => el('div', { class: 'errrow' },
+      el('div', { class: 'msg' }, e.message || '(sans message)'),
+      el('div', { class: 'meta muted' }, `${when(e.at)} · ${e.pseudo ? e.pseudo + ' (partie ' + e.code + ')' : 'hors partie'} · ${e.page}`
+        + (e.frame ? ' (dans le jeu)' : '') + ` · ${browser(e.ua)} · ${e.kind}`),
+      e.file ? el('div', { class: 'meta' }, `Fichier : ${e.file}${e.line ? ' ligne ' + e.line : ''}`) : null,
+      ...(e.probe || []).map(p => el('pre', null, `Réponse du serveur${p.url ? ' pour ' + p.url : ''} : `
+        + (p.fetchError ? 'échec (' + p.fetchError + ')' : `${p.status} ${p.type}${p.redirected ? ' (redirigé vers ' + (p.finalUrl || '?') + ')' : ''}, ${p.size} caractères`)
+        + (p.start ? '\n' + p.start : ''))),
+      e.stack ? el('details', null, el('summary', { class: 'muted' }, 'Pile d\'appels'), el('pre', null, e.stack)) : null,
+    )) : [el('p', { class: 'muted', style: 'margin:0' }, 'Aucune erreur remontée.')]));
+  }
+  $('#clearErrors').addEventListener('click', async () => {
+    if (!confirm('Effacer toutes les erreurs remontées ?')) return;
+    await api('DELETE', '/api/admin/client-errors');
+    loadErrors();
+  });
 
   async function resetPw(u, row) {
     if (!confirm(`Créer un mot de passe provisoire pour ${u.name} ? Son mot de passe actuel ne marchera plus.`)) return;

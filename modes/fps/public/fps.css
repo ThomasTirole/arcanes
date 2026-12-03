@@ -12,3 +12,19 @@
 /* PvP : carte de l'arène vue du dessus */
 .fps-pvp { position: absolute; inset: 0; }
 .fps-map { width: 100%; height: 100%; display: block; }
+/* PvP, vue du prof : régie e-sport (vue 3D) + mini-carte cliquable + liste des joueurs */
+.fps-minimap { position: absolute; right: 14px; bottom: 14px; width: 230px; height: 230px; background: rgba(16,11,7,.75);
+  border: 1px solid #7d5f36; outline: 3px double rgba(176,131,42,.45); outline-offset: -6px; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
+.fps-minimap.big { inset: 0; width: auto; height: auto; background: transparent; border: 0; outline: 0; box-shadow: none; }
+.fps-regie { position: absolute; left: 14px; top: 14px; right: 260px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.fps-regie > * { pointer-events: auto; width: fit-content; }
+.fps-regie .row { gap: 6px; }
+.fps-regie .btn:not(.primary) { background: rgba(28,20,14,.88); color: #f4e4c2; border-color: rgba(176,131,42,.6); }
+.fps-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.fps-chip { font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 7px; cursor: pointer;
+  color: var(--ink, #2b1d12); background: var(--vellum, #e7d6ae); border: 1px solid #7d5f36; border-radius: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.fps-chip i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.5); }
+.fps-chip.on { outline: 2px solid #b0832a; outline-offset: 1px; font-weight: 700; }
+.fps-chip.away { opacity: .55; font-style: italic; }
+.feed { position: absolute; top: 12px; right: 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: none; }
+.feed > div { background: rgba(16,11,7,.8); color: #f4e4c2; padding: 4px 12px; border: 1px solid rgba(176,131,42,.45); font-size: 16px; }

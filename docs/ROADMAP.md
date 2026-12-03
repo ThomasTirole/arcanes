@@ -11,8 +11,9 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 
 **Ordre de priorité fixé par Tirtho le 3 déc. 2026 :**
 
-1. [ ] **Erreur « got '<' »** sur la vue élève du FPS (voir plus bas)
-2. [ ] **Mode spectateur du FPS façon e-sport** (vue prof) :
+1. [ ] **Erreur « got '<' »** sur la vue élève du FPS (voir plus bas) — session 13 : rapport d'erreurs automatique
+   en place (page Comptes) ; reste à lire ce qu'il remonte en classe et corriger la cause
+2. [x] **[fait]** (session 13) **Mode spectateur du FPS façon e-sport** (vue prof) :
    - mode **automatique** : caméra qui tourne en rond autour de l'arène, comme dans les compétitions e-sport,
      et qui de temps en temps suit un joueur, en **3e personne** ou en **1re personne**
    - **cliquer sur un joueur** (carte ou classement) pour voir son aperçu / le suivre, retour au mode auto
@@ -39,7 +40,8 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
       pages élève / prof (couleurs, polices, icônes) (session 8)
 - [ ] Vérifier les performances du FPS médiéval sur les PC de l'école
 - [x] **[fait]** DA « manuscrit enluminé » : vélin sur pierre, gothique, lettrines, bannières héraldiques, polices embarquées (session 9)
-- [ ] Comprendre l'erreur « got '<' » vue en ligne sur la vue élève du FPS (session 9 : contournée, cause inconnue)
+- [ ] Comprendre l'erreur « got '<' » vue en ligne sur la vue élève du FPS (session 9 : contournée, cause inconnue ;
+      session 13 : rapport automatique des erreurs des navigateurs, à consulter sur la page Comptes)
 - [ ] **Retours test du 12 nov. (Tirtho)** :
   - [x] **[fait]** (session 11 : fichiers renommés `jeu.js` + message clair) **Brave (navigation privée)** : « Impossible de charger /modes/fps/client.js » au moment de rejoindre
         (Firefox OK). Piste : les boucliers / listes anti-pub de Brave bloquent l'URL → renommer le fichier
@@ -92,7 +94,8 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
     - [x] **[fait]** **Sortie de la carte avec des sauts muraux** (session 7 : murs invisibles jusqu'au ciel + limite de position) : murs d'enceinte trop bas ou collision ratée ;
           plafond invisible + le serveur ramène dans l'arène
   - [ ] Coop : toute la classe contre des vagues de robots dans la même arène
-  - [ ] **[idée]** Spectateur PvP : cliquer un joueur sur la carte pour voir sa vue / le suivre
+  - [x] **[fait]** Spectateur PvP : régie e-sport, cliquer un joueur pour le suivre en 3e / 1re personne (session 13)
+  - [ ] **[idée]** Régie : ralenti / « replay » du dernier étourdissement, plan sur le leader du classement
   - [ ] **[idée]** PvP par équipes (deux couleurs) et carte plus grande selon le nombre de joueurs
   - style cartoon sans gore (robots, slime, étourdissement)
 - [ ] **[idée]** Tir à la corde par équipes (classe contre classe ou deux moitiés de classe)

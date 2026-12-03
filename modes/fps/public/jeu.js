@@ -128,31 +128,115 @@
     [0, -16, 8, 0.8, 1.3], [0, 16, 8, 0.8, 1.3], [-16, 0, 0.8, 8, 1.3], [16, 0, 0.8, 8, 1.3],
   ];
 
+  // Vue du prof en PvP : la partie en 3D filmée par une « régie » (iframe du jeu en &spectate=1),
+  // avec une petite carte vue du dessus et la liste des joueurs. Cliquer un joueur (dans la vue, sur la
+  // carte ou sur son nom) le suit ; « Caméra auto » rend la main à la régie. « Carte » : la carte en grand.
   function createPvpSpectator(ctx) {
     const { socket, root } = ctx;
-    const { el, dot } = ctx.ui;
+    const { el } = ctx.ui;
+    const frameEl = el('iframe', { src: '/modes/fps/index.html?embed=1&mode=pvp&spectate=1', class: 'fps-frame', title: 'Régie du FPS' });
     const canvas = el('canvas', { class: 'fps-map' });
+    const mapBox = el('div', { class: 'fps-minimap', title: 'Clique un joueur pour le suivre' }, canvas);
     const feed = el('div', { class: 'feed', style: 'top:12px' });
-    // le classement en direct est déjà affiché à droite par la page du prof : ici, seulement la carte
-    root.replaceChildren(el('div', { class: 'fps-pvp' }, canvas), feed);
+    const btnAuto = el('button', { class: 'btn small', onclick: () => send({ t: 'spec', mode: 'auto' }) }, ctx.ui.icon('camera', { size: 16 }), ' Caméra auto');
+    const btn3p = el('button', { class: 'btn small', onclick: () => setView('3p') }, '3e personne');
+    const btn1p = el('button', { class: 'btn small', onclick: () => setView('1p') }, '1re personne');
+    const btnMap = el('button', { class: 'btn small', onclick: () => toggleMap() }, ctx.ui.icon('map', { size: 16 }), ' Carte');
+    const chips = el('div', { class: 'fps-chips' });
+    root.replaceChildren(el('div', { class: 'fps-pvp' }, frameEl, mapBox,
+      el('div', { class: 'fps-regie' }, el('div', { class: 'row' }, btnAuto, btn3p, btn1p, btnMap), chips)), feed);
+
     const g = canvas.getContext('2d');
     const players = new Map();          // id → { name, color }
-    let snaps = [];                      // deux derniers états pour interpoler
+    let snaps = [];                      // derniers états pour interpoler la carte
     const fx = [];                       // explosions et tirs à dessiner
+    let ready = false, bigMap = false, spec = { mode: 'auto', view: '3p', target: null };
+    let drawn = [];                      // positions dessinées (pour cliquer un joueur sur la carte)
+    const queue = [];
+    const send = msg => {
+      if (ready && frameEl.contentWindow) frameEl.contentWindow.postMessage({ arcanesFps: true, ...msg }, location.origin);
+      else if (msg.t === 'roster' || msg.t === 'spec') queue.push(msg);
+    };
+    const roster = () => send({ t: 'roster', me: -1, players: [...players].map(([id, p]) => ({ id, name: p.name, color: p.color })) });
 
-    socket.on('fps:state', ps => { snaps.push({ t: performance.now(), ps }); if (snaps.length > 3) snaps.shift(); });
-    socket.on('fps:boom', m => fx.push({ kind: 'boom', x: m.p[0], z: m.p[2], t: performance.now() }));
+    window.addEventListener('message', ev => {
+      if (ev.origin !== location.origin || ev.source !== frameEl.contentWindow || !ev.data || !ev.data.arcanesFps) return;
+      const m = ev.data;
+      if (m.t === 'ready') { ready = true; roster(); while (queue.length) send(queue.shift()); }
+      else if (m.t === 'specInfo') { spec = m; refreshButtons(); }
+    });
+
+    function setView(view) {
+      if (spec.mode === 'follow' || spec.target == null) send({ t: 'spec', view });
+      else send({ t: 'spec', mode: 'follow', id: spec.target, view });      // en auto : on garde le joueur à l'écran
+    }
+    function follow(id) { send({ t: 'spec', mode: 'follow', id, view: spec.view || '3p' }); if (bigMap) toggleMap(); }
+    function toggleMap() {
+      bigMap = !bigMap;
+      mapBox.classList.toggle('big', bigMap);
+      frameEl.style.visibility = bigMap ? 'hidden' : '';
+      refreshButtons();
+    }
+    function refreshButtons() {
+      btnAuto.classList.toggle('primary', spec.mode === 'auto');
+      const v = spec.mode === 'auto' ? spec.shot : spec.view;     // en auto : le plan en cours
+      btn3p.classList.toggle('primary', v === '3p');
+      btn1p.classList.toggle('primary', v === '1p');
+      btnMap.classList.toggle('primary', bigMap);
+      for (const c of chips.children) c.classList.toggle('on', Number(c.dataset.id) === spec.target);
+    }
+
+    // liste des joueurs : ceux en train de répondre sont grisés
+    let chipsKey = '';
+    function refreshChips() {
+      const s = snaps[snaps.length - 1];
+      const inGame = new Set(s ? s.ps.map(p => p.i) : []);
+      const key = [...players].map(([id, p]) => id + p.name + inGame.has(id)).join('|');
+      if (key === chipsKey) return;
+      chipsKey = key;
+      chips.replaceChildren(...[...players].map(([id, p]) => el('button', {
+        class: 'fps-chip' + (inGame.has(id) ? '' : ' away'), 'data-id': id, title: inGame.has(id) ? 'Suivre ' + p.name : p.name + ' répond aux questions',
+        onclick: () => follow(id),
+      }, el('i', { style: `background:${p.color}` }), p.name)));
+      refreshButtons();
+    }
+
+    socket.on('fps:state', ps => {
+      snaps.push({ t: performance.now(), ps }); if (snaps.length > 3) snaps.shift();
+      send({ t: 'state', ps });
+      refreshChips();
+    });
     socket.on('fps:shot', m => {
+      send({ t: 'shot', ...m });
       const s = snaps[snaps.length - 1];
       const me = s && s.ps.find(p => p.i === m.id);
       if (me && m.e) fx.push({ kind: 'shot', x: me.x, z: me.z, x2: m.e[0], z2: m.e[2], t: performance.now() });
     });
-    socket.on('host:stats', rows => { for (const r of rows) players.set(r.id, { name: r.name, color: r.color }); });
+    socket.on('fps:rocket', m => send({ t: 'rocket', ...m }));
+    socket.on('fps:boom', m => { send({ t: 'boom', ...m }); fx.push({ kind: 'boom', x: m.p[0], z: m.p[2], t: performance.now() }); });
+    socket.on('host:stats', rows => {
+      let changed = false;
+      for (const r of rows) {
+        const o = players.get(r.id);
+        if (!o || o.name !== r.name || o.color !== r.color) { players.set(r.id, { name: r.name, color: r.color }); changed = true; }
+      }
+      if (changed) { roster(); refreshChips(); }
+    });
     socket.on('feed', f => {
+      if (f.ai != null) send({ t: 'stun', ai: f.ai, vi: f.vi });
       const line = el('div', null, el('b', { style: `color:${f.ac}` }, f.a), ' a étourdi ', el('b', { style: `color:${f.vc}` }, f.v));
       feed.prepend(line);
       while (feed.children.length > 6) feed.lastChild.remove();
       setTimeout(() => line.remove(), 5000);
+    });
+
+    // clic sur la carte : le joueur le plus proche du clic
+    canvas.addEventListener('click', ev => {
+      const box = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const x = (ev.clientX - box.left) * dpr, y = (ev.clientY - box.top) * dpr;
+      let best = null, bestD = 30 * dpr;
+      for (const d of drawn) { const dd = Math.hypot(d.x - x, d.y - y); if (dd < bestD) { bestD = dd; best = d.id; } }
+      if (best != null) follow(best);
     });
 
     function frame() {
@@ -165,57 +249,60 @@
       const k = size / (ARENA * 2);
       const ox = W / 2, oz = H / 2;
       const X = x => ox + x * k, Z = z => oz + z * k;
+      const u = bigMap ? dpr : dpr * 0.7;            // taille des repères : plus petits sur la mini-carte
       g.clearRect(0, 0, W, H);
-      // sol + enceinte
       g.fillStyle = '#6b5a45'; g.fillRect(X(-ARENA), Z(-ARENA), size, size);
-      g.strokeStyle = '#b4492f'; g.lineWidth = 6 * dpr; g.strokeRect(X(-ARENA), Z(-ARENA), size, size);
+      g.strokeStyle = '#b4492f'; g.lineWidth = 5 * u; g.strokeRect(X(-ARENA), Z(-ARENA), size, size);
       for (const [x, z, w, d, h] of LEVEL) {
         g.fillStyle = h > 5 ? '#3d2f24' : h > 2 ? '#8a7258' : '#7a6650';
         g.fillRect(X(x - w / 2), Z(z - d / 2), w * k, d * k);
       }
       const now = performance.now();
-      // tirs et explosions
       for (let i = fx.length - 1; i >= 0; i--) {
         const f = fx[i], age = (now - f.t) / 1000;
         if (age > 0.6) { fx.splice(i, 1); continue; }
         if (f.kind === 'boom') {
-          g.strokeStyle = `rgba(249,115,22,${1 - age / 0.6})`; g.lineWidth = 3 * dpr;
+          g.strokeStyle = `rgba(249,115,22,${1 - age / 0.6})`; g.lineWidth = 3 * u;
           g.beginPath(); g.arc(X(f.x), Z(f.z), (1 + age * 6) * k, 0, Math.PI * 2); g.stroke();
         } else {
-          g.strokeStyle = `rgba(253,230,138,${1 - age / 0.6})`; g.lineWidth = 2 * dpr;
+          g.strokeStyle = `rgba(253,230,138,${1 - age / 0.6})`; g.lineWidth = 2 * u;
           g.beginPath(); g.moveTo(X(f.x), Z(f.z)); g.lineTo(X(f.x2), Z(f.z2)); g.stroke();
         }
       }
-      // joueurs (interpolés entre les deux derniers états)
+      drawn = [];
       const a = snaps[snaps.length - 2], b = snaps[snaps.length - 1];
       if (!b) return;
       const t = Math.min(1, a ? (now - b.t) / Math.max(1, b.t - a.t) : 1);
       const prev = new Map(a ? a.ps.map(p => [p.i, p]) : []);
-      g.font = `bold ${13 * dpr}px system-ui, sans-serif`; g.textAlign = 'center';
+      g.font = `bold ${13 * u}px system-ui, sans-serif`; g.textAlign = 'center';
       for (const p of b.ps) {
         const q = prev.get(p.i) || p;
         const x = q.x + (p.x - q.x) * t, z = q.z + (p.z - q.z) * t;
         const info = players.get(p.i) || { name: '?', color: '#fff' };
-        const r = 7 * dpr + Math.max(0, p.y) * 1.2 * dpr;      // plus gros quand il est en l'air
+        const r = 7 * u + Math.max(0, p.y) * 1.2 * u;
+        drawn.push({ id: p.i, x: X(x), y: Z(z) });
         g.globalAlpha = p.v ? 0.5 : 1;
+        if (p.i === spec.target) {         // joueur filmé : cercle doré
+          g.strokeStyle = '#f0d79a'; g.lineWidth = 3 * u;
+          g.beginPath(); g.arc(X(x), Z(z), r + 6 * u, 0, Math.PI * 2); g.stroke();
+        }
         g.fillStyle = info.color;
         g.beginPath(); g.arc(X(x), Z(z), r, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#000'; g.lineWidth = 2 * dpr; g.stroke();
-        // direction du regard
+        g.strokeStyle = '#000'; g.lineWidth = 2 * u; g.stroke();
         g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(X(x), Z(z));
         g.lineTo(X(x) - Math.sin(p.w) * r * 1.8, Z(z) - Math.cos(p.w) * r * 1.8); g.stroke();
-        // vie
-        g.fillStyle = '#111'; g.fillRect(X(x) - 14 * dpr, Z(z) + r + 3 * dpr, 28 * dpr, 4 * dpr);
+        g.fillStyle = '#111'; g.fillRect(X(x) - 14 * u, Z(z) + r + 3 * u, 28 * u, 4 * u);
         g.fillStyle = p.h > 50 ? '#22c55e' : p.h > 25 ? '#eab308' : '#ef4444';
-        g.fillRect(X(x) - 14 * dpr, Z(z) + r + 3 * dpr, 28 * dpr * (p.h / 100), 4 * dpr);
-        g.fillStyle = '#fff'; g.fillText(info.name, X(x), Z(z) - r - 5 * dpr);
+        g.fillRect(X(x) - 14 * u, Z(z) + r + 3 * u, 28 * u * (p.h / 100), 4 * u);
+        if (bigMap) { g.fillStyle = '#fff'; g.fillText(info.name, X(x), Z(z) - r - 5 * u); }
         g.globalAlpha = 1;
       }
     }
 
+    refreshButtons();
     return {
       frame,
-      setPlayers(list) { for (const p of list) players.set(p.id, { name: p.name, color: p.color }); },
+      setPlayers(list) { for (const p of list) players.set(p.id, { name: p.name, color: p.color }); roster(); refreshChips(); },
     };
   }
 

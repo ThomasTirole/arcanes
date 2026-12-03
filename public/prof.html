@@ -91,7 +91,12 @@
     .stat { --text: var(--ink); --muted: var(--ink-soft); color: var(--ink); background: radial-gradient(ellipse at center, transparent 58%, rgba(110,72,28,.3) 100%), var(--vellum); border: 1px solid #7d5f36; outline: 3px double rgba(143,35,20,.5); outline-offset: -8px; padding: 18px 22px; flex: 1; min-width: 200px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
     .stat .lbl { color: var(--muted); font-size: 15px; font-style: italic; }
     .stat .val { font-size: 34px; font-weight: 700; color: var(--vermilion); }
+    .errrow { border-top: 1px solid rgba(74,48,24,.25); padding: 10px 0; display: grid; gap: 4px; }
+    .errrow:first-child { border-top: 0; }
+    .errrow .msg { font-weight: 700; color: var(--vermilion); word-break: break-word; }
+    .errrow pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 12px; background: rgba(255,248,228,.45); border: 1px solid rgba(74,48,24,.25); padding: 6px 8px; max-height: 160px; overflow: auto; }
   </style>
+  <script src="/js/erreurs.js"></script>
 </head>
 <body>
 
@@ -195,6 +200,15 @@
     <h2 style="margin:0">Profs inscrits</h2>
     <div id="userList"></div>
     <div id="adminError" class="error"></div>
+  </div>
+  <div class="card stack" style="margin-top:22px">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Erreurs des navigateurs</h2>
+      <button class="btn small ghost" id="clearErrors" type="button">Tout effacer</button>
+    </div>
+    <p class="muted" style="margin:0">Remontées automatiquement depuis les PC des élèves et des profs (fichier qui ne charge
+      pas, erreur du jeu). « Réponse du serveur » montre ce que le navigateur a vraiment reçu pour le fichier en cause.</p>
+    <div id="errorList"></div>
   </div>
 </section>
 

@@ -41,6 +41,7 @@
       // un autre mode que celui déjà chargé : on repart d'une page propre
       if (modeId && modeId !== res.lobby.mode.id) { location.href = `/?code=${encodeURIComponent(c)}`; return; }
       code = c;
+      if (window.ArcanesErreurs) window.ArcanesErreurs.context = { pseudo: name, code: c, mode: res.lobby.mode.id };
       token = res.token;
       myId = res.id;
       try {

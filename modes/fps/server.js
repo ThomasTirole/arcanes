@@ -190,7 +190,7 @@ class FpsSession extends Session {
     if (target.hp > 0) return;
     target.downs++;
     attacker.kills++;
-    this.emitAll('feed', { a: attacker.name, ac: attacker.color, v: target.name, vc: target.color });
+    this.emitAll('feed', { a: attacker.name, ac: attacker.color, v: target.name, vc: target.color, ai: attacker.id, vi: target.id });
     this.emitTo(attacker, 'you:scored', { stuns: attacker.kills, victim: target.name });
     this.stun(target);
   }

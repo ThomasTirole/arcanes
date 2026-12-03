@@ -40,8 +40,15 @@ Chaque prof a **son compte et ses propres quiz** ; il ne voit ni les quiz ni les
 - Fichiers : `data/accounts.json` (comptes, mots de passe hachés avec scrypt, invitations) et
   `data/secret.key` (clé qui signe les connexions, créée automatiquement — ne pas la partager).
 
+**Erreurs des navigateurs** : chaque page (élève, prof, jeu) charge d'abord `public/js/erreurs.js`, qui envoie au
+serveur les erreurs JavaScript et les fichiers qui ne chargent pas (au plus 8 par page). Si l'erreur cite un
+fichier, il est retéléchargé pour noter ce que le navigateur reçoit vraiment (statut, type, début du contenu) :
+c'est ce qui permettra de comprendre l'erreur « got '<' » (un `.js` qui reçoit une page HTML). Les
+administrateurs les voient en bas de la page **Comptes** (« Tout effacer » pour vider). Fichier :
+`data/erreurs-navigateur.json` (300 dernières).
+
 `npm test` lance les tests unitaires (correction des questions, import Excel) puis les comptes (mise en route,
-invitations, séparation des quiz, mots de passe) et une partie simulée (1 prof + 4 robots).
+invitations, séparation des quiz, mots de passe), le rapport d'erreurs et une partie simulée (1 prof + 4 robots).
 
 ## Mise en ligne (Infomaniak)
 
@@ -136,8 +143,20 @@ Le navigateur de chaque élève calcule son propre déplacement et annonce ses t
 décide** (munitions, cadence de tir, distance, protection au retour, régénération
 après 3 s). Après un étourdissement, l'élève réapparaît au point le plus éloigné des autres. Après chaque
 retour dans l'arène, il est **protégé 4 s** (fini dès qu'il attaque) ; ouvrir les réglages pendant ce temps
-le rend invisible. Souris libérée (Alt+Tab) : un clic dans le jeu suffit pour reprendre. Vue prof : **carte
-de l'arène vue du dessus** (joueurs, regard, énergie, tirs, explosions) + classement en direct.
+le rend invisible. Souris libérée (Alt+Tab) : un clic dans le jeu suffit pour reprendre. Vue prof : **régie
+façon e-sport** en 3D + classement en direct :
+
+- **Caméra auto** (par défaut) : les plans s'enchaînent comme une retransmission — vue d'ensemble qui tourne
+  autour de l'arène, puis un joueur suivi en **3e personne**, puis **à travers ses yeux** (1re personne)… La
+  régie choisit le joueur le plus actif (tirs, étourdissements), change de joueur d'un plan à l'autre et coupe
+  dès que le joueur suivi part répondre aux questions. Bandeau en bas à gauche : plan en cours, nom, énergie.
+- **Suivre un joueur** : cliquer sur lui dans la vue 3D, sur la mini-carte ou sur son nom (en haut à gauche) ;
+  boutons « 3e personne » / « 1re personne » ; « Caméra auto » rend la main à la régie. Tant qu'il répond aux
+  questions, vue d'ensemble.
+- **Carte** : la carte de l'arène vue du dessus en grand (joueurs, regard, énergie, tirs, explosions).
+
+La régie est le jeu lui-même dans une iframe (`index.html?embed=1&mode=pvp&spectate=1`) : aucun joueur local,
+pas de son, elle reçoit les mêmes positions que les élèves.
 En mode robots, vue prof = grand classement en barres.
 
 Le jeu tourne dans une iframe (`modes/fps/public/index.html?embed=1`, `&mode=pvp` en PvP) qui échange avec
@@ -231,7 +250,9 @@ modes/arena/          l'Arène : server.js (règles), maps.js (cartes), public/p
 modes/_modele/        modèle commenté pour créer un nouveau jeu (ignoré tant qu'il commence par « _ »)
 
 server.js             HTTP + API + Socket.io (générique)
+lib/clientErrors.js   erreurs remontées par les navigateurs (data/erreurs-navigateur.json)
 public/               pages communes : élève (index.html), prof (prof.html), fenêtre de questions (js/quiz.js),
+                      rapport d'erreurs du navigateur (js/erreurs.js, chargé en premier partout),
                       icônes SVG maison (js/icons.js — pas d'emoji dans l'appli),
                       import/export Excel (js/import.js, vendor/xlsx.full.min.js = SheetJS, licence Apache 2.0)
 test/                 unit.js (correction, import) et simulation.js (partie complète) — npm test
