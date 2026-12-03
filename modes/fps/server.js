@@ -43,9 +43,9 @@ class FpsSession extends Session {
   static meta = {
     name: 'FPS — place du village',
     icon: 'castle',
-    description: 'Combat de magie à la première personne dans une place de village : les bonnes réponses rechargent les bâtons. Contre des brigands, ou chacun pour soi entre élèves. Sur PC, souris conseillée.',
+    description: 'Combat à l\'arbalète et au bâton de feu, à la première personne, dans une place de village : les bonnes réponses rechargent les armes. Contre des brigands, ou chacun pour soi entre élèves. Sur PC, souris conseillée.',
   };
-  static accommodationsHint = 'les mauvaises réponses donnent aussi quelques éclairs';
+  static accommodationsHint = 'les mauvaises réponses donnent aussi quelques carreaux';
   static settings = [
     { key: 'variant', label: 'Mode de jeu', type: 'select', default: 'robots',
       options: [
@@ -60,8 +60,8 @@ class FpsSession extends Session {
       ] },
   ];
   static help = {
-    text: 'Réponds aux questions pour recharger tes bâtons (éclairs et boules de feu), puis étourdis un maximum d\'adversaires. '
-      + 'Étourdi ou bâtons vides ? Retour aux questions. Clique dans le jeu pour viser à la souris.',
+    text: 'Réponds aux questions pour recharger tes armes (carreaux d\'arbalète et boules de feu), puis étourdis un maximum d\'adversaires. '
+      + 'Étourdi ou plus de munitions ? Retour aux questions. Clique dans le jeu pour viser à la souris.',
     controls: [
       ['WASD', 'bouger'],
       ['Souris / Flèches', 'viser'],
@@ -113,7 +113,7 @@ class FpsSession extends Session {
     const before = p.ammo.slice();
     p.ammo = p.ammo.map((a, i) => Math.min(MAX_AMMO[i], a + g[i]));
     const gained = p.ammo.map((a, i) => a - before[i]);
-    const reward = [gained[0] ? `+${gained[0]} éclairs` : '', gained[1] ? `+${gained[1]} boules de feu` : ''].filter(Boolean).join(', ');
+    const reward = [gained[0] ? `+${gained[0]} carreaux` : '', gained[1] ? `+${gained[1]} boules de feu` : ''].filter(Boolean).join(', ');
     let retry = false;
     if (p.quiz.reason === 'revive' && !correct && !this.settings.accommodations && p.quiz.misses < 2) {
       p.quiz.misses++;

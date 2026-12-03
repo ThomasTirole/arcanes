@@ -18,8 +18,8 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
      et qui de temps en temps suit un joueur, en **3e personne** ou en **1re personne**
    - **cliquer sur un joueur** (carte ou classement) pour voir son aperçu / le suivre, retour au mode auto
 3. [ ] **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
-4. [ ] **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu, à la place des
-   deux bâtons actuels
+4. [x] **[fait]** (session 13) **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu,
+   à la place des deux bâtons (priorité avancée par Tirtho le 3 déc.)
 5. [ ] Performances du FPS sur les PC de l'école : pas urgent (ça tournait bien en classe, PC proches du sien) ;
    plus tard, réglage de qualité + images/s des élèves visibles côté prof
 
@@ -57,7 +57,8 @@ Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop
         par exemple un réglage de thème d'armes au lancement
 - [ ] Arène 2D dans le thème médiéval (fond, sorts, personnages vus du dessus)
 - [ ] **[idée]** Choix de son personnage (classe) par l'élève avant la partie
-- [ ] **[idée]** Armes : arbalète, autres bâtons ; le pack Kenney *Blaster Kit* (science-fiction) reste de côté
+- [x] **[fait]** Arbalète (session 13)
+- [ ] **[idée]** Autres armes : autres bâtons ; le pack Kenney *Blaster Kit* (science-fiction) reste de côté
 - [x] **[fait]** Mise à jour par « Build » + « Run » (la construction récupère le code sur GitHub) (session 4)
 - [ ] **[idée]** Retenter un vrai déploiement automatique plus tard (API Infomaniak, ou demander au support pourquoi le SSH depuis GitHub est refusé)
 - [ ] Tester l'Arène en vraie classe (réseau de l'école, 20+ élèves) et régler l'équilibrage

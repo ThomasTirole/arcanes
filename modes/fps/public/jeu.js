@@ -67,9 +67,9 @@
       },
       onStart() { kills = 0; send({ t: 'reset' }); },
       reasons: {
-        burst: ['Quiz : recharge tes bâtons', '#fde68a'],
+        burst: ['Quiz : recharge tes armes', '#fde68a'],
         revive: ['Étourdi ! Réponds pour revenir', '#fca5a5'],
-        reload: ['Bâtons vides : recharge', '#93c5fd'],
+        reload: ['Plus de munitions : recharge', '#93c5fd'],
       },
       onQuizOpen() {
         flushAmmo();

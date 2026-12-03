@@ -30,7 +30,7 @@ compte ou ajout du dépôt à la session).
   élèves jouent sur leur PC, les questions donnent des pouvoirs / munitions, être « étourdi » = répondre pour
   revenir. Les quiz sont indépendants des jeux.
 - **En ligne** : https://quiz.tirtho.ch (élèves) et https://quiz.tirtho.ch/prof (profs). Version actuelle
-  **v0.12.0** (`/api/status` donne la version qui tourne).
+  **v0.13.0** (`/api/status` donne la version qui tourne).
 - **Hébergement** : Infomaniak, site Node.js. Le dépôt GitHub est **public**.
 
 ---
@@ -114,7 +114,7 @@ Les fichiers côté navigateur des jeux s'appellent **`jeu.js`** (pas `client.js
 - **Résultats** : podium, précision, tableau triable, rapport dépliable par question, export CSV.
 - **Arène** : WASD + flèches pour tirer, 3 sorts, gel, mini-carte, vue prof de toute la carte.
 - **FPS** : place de village médiévale (façades, toits, tours, caisses), brigands animés ou **PvP** (avatars
-  personnages RPG avec anneau de couleur), bâton de foudre (tir instantané), bâton de feu (grosse boule de feu
+  personnages RPG avec anneau de couleur), arbalète (tir instantané, v0.13), bâton de feu (grosse boule de feu
   dessinée par le code), épée (taille avec arc lumineux, parade), protection 4 s au retour (fin dès qu'on
   attaque), réglages = invisible pendant la protection, étourdi → question 1,5 s après, bandeau « clique pour
   reprendre » après les questions, murs invisibles au-dessus de l'enceinte, vue prof PvP = carte du dessus.

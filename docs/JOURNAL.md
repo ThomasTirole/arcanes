@@ -34,10 +34,17 @@ Les plus récentes en haut.
   doit pas pouvoir repérer les autres à travers les murs) ; toujours visibles dans la régie du prof.
 - Salle d'attente du prof : le code de la partie (rouge sur le mur de pierre, illisible projeté) est maintenant
   sur un cartouche de vélin, à l'encre, plus grand.
+- **Arbalète** à la place du bâton de foudre (priorité demandée par Tirtho) : mêmes dégâts et même cadence
+  (le serveur ne change pas), modèle dessiné par le code (pas d'arbalète dans les packs) : fût, arc d'acier,
+  corde qui claque et se retend pendant le rechargement, carreau qui glisse sur le rail (absent sans
+  munitions). Le tir reste instantané ; le carreau qu'on voit voler (140 m/s) n'est qu'un effet, il reste
+  planté 8 s dans les murs (24 au plus). Son de corde synthétisé. Le bâton de feu garde le modèle du clerc.
+  Textes « éclairs / bâtons » remplacés par « carreaux / armes ». v0.13.0.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 
 **Reste ouvert**
+- Arbalète à juger en vrai : cadence, taille à l'écran, son.
 - Voir en classe ce que remonte le rapport d'erreurs (page Comptes) et corriger la vraie cause du « got '<' ».
 - Juger la régie en vrai : durée des plans, distance de la caméra en 3e personne, hauteur de l'orbite.
 

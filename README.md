@@ -133,12 +133,12 @@ tours, caisses). Choisi au lancement comme l'Arène (`modes/fps/`), avec un rég
 
 Dans les deux cas, le serveur gère les questions, les munitions, le classement et le rapport :
 
-- vague de questions → **charges des bâtons** (bonne réponse : +12 éclairs, +2 boules de feu ; avec
-  aménagements, une mauvaise réponse donne quand même 5 éclairs) ;
-- étourdi → 1 question pour revenir (1,5 s après) ; bâtons vides (ou `R`) → 2 questions ;
+- vague de questions → **munitions** (bonne réponse : +12 carreaux d'arbalète, +2 boules de feu ; avec
+  aménagements, une mauvaise réponse donne quand même 5 carreaux) ;
+- étourdi → 1 question pour revenir (1,5 s après) ; plus de munitions (ou `R`) → 2 questions ;
 - classement : joueurs (ou brigands) étourdis, puis précision.
 
-**PvP** : 100 points d'énergie, revolver 34 (tête 68), roquette jusqu'à 90 avec poussée, poing 40.
+**PvP** : 100 points d'énergie, arbalète 34 (tête 68), roquette jusqu'à 90 avec poussée, poing 40.
 Le navigateur de chaque élève calcule son propre déplacement et annonce ses touches ; **le serveur
 décide** (munitions, cadence de tir, distance, protection au retour, régénération
 après 3 s). Après un étourdissement, l'élève réapparaît au point le plus éloigné des autres. Après chaque
@@ -171,7 +171,9 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   roulis de caméra, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
   (parade : soin + arrêt sur image) ; étourdir un brigand au contact soigne un peu
 - **Compteur de style** D → C → B → A → S (variété et prise de risque : en l'air, tête, poing, parade…)
-- Armes : **bâton de foudre** (tir instantané, tête = dégâts doublés) et **bâton de feu** : une **grosse boule de
+- Armes : **arbalète** (tir instantané, tête = dégâts doublés ; dessinée par le code : la corde claque au tir et
+  se retend pendant le rechargement, le carreau glisse sur le rail, les carreaux restent plantés 8 s dans les
+  murs) et **bâton de feu** : une **grosse boule de
   feu** (cœur brillant, langues de feu, traînée de flammes et de fumée, lumière qui éclaire le décor) qui
   explose (flash, boules de feu, fumée, braises, onde de choc, trace noire au sol, souffle sonore) ; saut
   propulsé en tirant sous ses pieds. Tout est dessiné par le code, sans asset.

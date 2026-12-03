@@ -42,7 +42,7 @@ const P = {
 };
 
 const WEAPONS = [
-  { name: 'Bâton de foudre', rate: 0.32, dmg: 40, kick: 0.035, color: 0xbfdbfe },
+  { name: 'Arbalète', rate: 0.32, dmg: 40, kick: 0.035, color: 0xffe2a8 },        // tir instantané (carreaux)
   { name: 'Bâton de feu', rate: 0.85, dmg: 95, splash: 3.6, speed: 30, kick: 0.06, color: 0xf97316 },
 ];
 
@@ -402,6 +402,118 @@ function doDash() {
   sfx('dash');
 }
 
+// ------------------------------------------------------------------ arbalète (dessinée par le code)
+// Fût en bois, arc en acier, corde qui claque vers l'avant au tir puis se retend pendant le rechargement,
+// carreau qui glisse sur le rail. Les tirs sont instantanés (le serveur juge sur le moment) : le carreau qu'on
+// voit voler n'est qu'un effet, et il reste planté dans les murs quelques secondes.
+const BOLT_WOOD = new THREE.MeshLambertMaterial({ color: 0x9a6a3a });
+const BOLT_IRON = new THREE.MeshLambertMaterial({ color: 0x6b7178 });
+const BOLT_FLETCH = new THREE.MeshLambertMaterial({ color: 0xe9dcc0, side: THREE.DoubleSide });
+const BOLT_FWD = new THREE.Vector3(0, 0, -1);
+function makeBolt(len = 0.5) {
+  // carreau couché selon -z, pointe vers l'avant
+  const b = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5), BOLT_WOOD);
+  shaft.rotation.x = Math.PI / 2; b.add(shaft);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.08, 4), BOLT_IRON);
+  tip.rotation.x = -Math.PI / 2; tip.position.z = -len / 2 - 0.03; b.add(tip);
+  for (const r of [0, Math.PI / 2]) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.1), BOLT_FLETCH);
+    f.rotation.order = 'ZXY'; f.rotation.set(Math.PI / 2, 0, r); f.position.z = len / 2 - 0.05; b.add(f);
+  }
+  return b;
+}
+const crossbow = (() => {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshLambertMaterial({ color: 0x7c4a22 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x3f2614 });
+  const iron = new THREE.MeshLambertMaterial({ color: 0x8b9198 });
+  const steel = new THREE.MeshLambertMaterial({ color: 0x4b5058 });
+  const box = (w, h, d, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.x = rx; g.add(o); return o; };
+  box(0.07, 0.065, 0.62, wood, 0, 0, -0.1);                 // fût
+  box(0.075, 0.13, 0.2, dark, 0, -0.045, 0.27, -0.18);      // crosse
+  box(0.03, 0.012, 0.48, iron, 0, 0.038, -0.14);            // rail
+  box(0.02, 0.06, 0.035, steel, 0, -0.06, 0.06, 0.4);       // détente
+  box(0.09, 0.03, 0.05, steel, 0, 0.03, 0.03);              // noix (accroche la corde)
+  // arc : portion de tore couchée, bombée vers l'avant
+  const R = 0.34, ARC = Math.PI * 0.62;
+  const prodGeo = new THREE.TorusGeometry(R, 0.024, 6, 18, ARC);
+  prodGeo.rotateZ(Math.PI / 2 - ARC / 2); prodGeo.rotateX(-Math.PI / 2);
+  const prod = new THREE.Mesh(prodGeo, steel);
+  const apexZ = -0.42;
+  prod.position.set(0, 0.025, apexZ + R);
+  g.add(prod);
+  const tipA = Math.PI / 2 - ARC / 2;
+  const tipX = Math.cos(tipA) * R, tipZ = apexZ + R - Math.sin(tipA) * R;
+  for (const sx of [-1, 1]) {                               // embouts de l'arc
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.05, 0.035), iron);
+    cap.position.set(sx * tipX, 0.025, tipZ); g.add(cap);
+  }
+  const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 5, 12), iron);
+  stirrup.position.set(0, 0.0, apexZ - 0.05); g.add(stirrup);
+  // corde : deux segments, le milieu recule quand on arme
+  const strGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-tipX, 0.025, tipZ), new THREE.Vector3(0, 0.04, tipZ), new THREE.Vector3(tipX, 0.025, tipZ)]);
+  const string = new THREE.Line(strGeo, new THREE.LineBasicMaterial({ color: 0xefe3c6 }));
+  g.add(string);
+  const bolt = makeBolt(0.36);
+  bolt.position.set(0, 0.058, -0.2);
+  g.add(bolt);
+  g.scale.setScalar(0.82);
+  g.position.set(-0.02, 0.05, 0.04);
+  g.rotation.set(0.04, 0.08, 0);
+  return { g, string, bolt, tipZ, nockZ: 0.04, draw: 1, prod };
+})();
+// armé = 1 (corde tirée jusqu'à la noix, carreau en place) ; 0 = juste après le tir
+function updateCrossbow(dt, loaded) {
+  const cb = crossbow;
+  const w = WEAPONS[0];
+  const target = player.weapon === 0 ? 1 - Math.max(0, player.cooldown) / w.rate : 1;
+  cb.draw = target < cb.draw ? target : cb.draw + (target - cb.draw) * Math.min(1, dt * 20);
+  const k = cb.draw * cb.draw * (3 - 2 * cb.draw);               // lissé
+  const pos = cb.string.geometry.attributes.position;
+  // relâchée : la corde dépasse un peu vers l'avant puis revient (petite vibration)
+  const snap = cb.draw < 0.25 ? Math.sin(cb.draw * 40) * 0.02 * (1 - cb.draw * 4) : 0;
+  pos.setZ(1, cb.tipZ + (cb.nockZ - cb.tipZ) * k - snap);
+  pos.needsUpdate = true;
+  cb.prod.scale.set(1 - k * 0.06, 1, 1 + k * 0.04);              // l'arc se tend
+  cb.bolt.visible = loaded && cb.draw > 0.55;
+  cb.bolt.position.z = -0.2 + (1 - Math.min(1, (cb.draw - 0.55) / 0.3)) * 0.12;
+}
+
+// carreaux en vol (effet) et plantés dans les murs
+const flyingBolts = [], stuckBolts = [];
+function boltShot(from, to, stick) {
+  const dir = to.clone().sub(from);
+  const dist = dir.length();
+  if (dist < 0.3) return;
+  dir.divideScalar(dist);
+  const b = makeBolt();
+  b.position.copy(from);
+  b.quaternion.setFromUnitVectors(BOLT_FWD, dir);
+  scene.add(b);
+  flyingBolts.push({ b, from: from.clone(), dir, dist, t: 0, stick });
+  // traînée très légère
+  tracer(from, to, 0xf3e3bd);
+}
+function updateBolts(dt, now) {
+  for (let i = flyingBolts.length - 1; i >= 0; i--) {
+    const f = flyingBolts[i];
+    f.t += dt * 140;                                   // 140 m/s : à peine visible, mais lisible
+    if (f.t >= f.dist) {
+      flyingBolts.splice(i, 1);
+      if (f.stick) {
+        // planté : seule la pointe entre dans le mur (8 cm), le reste du carreau dépasse
+        f.b.position.copy(f.from).addScaledVector(f.dir, f.dist - 0.21);
+        stuckBolts.push({ b: f.b, until: now + 8000 });
+        if (stuckBolts.length > 24) scene.remove(stuckBolts.shift().b);
+      } else scene.remove(f.b);
+      continue;
+    }
+    f.b.position.copy(f.from).addScaledVector(f.dir, f.t);
+  }
+  while (stuckBolts.length && stuckBolts[0].until < now) scene.remove(stuckBolts.shift().b);
+}
+
 // ------------------------------------------------------------------ arme (modèle à l'écran)
 const gun = new THREE.Group();
 camera.add(gun);
@@ -410,10 +522,7 @@ const gunMat = new THREE.MeshLambertMaterial({ color: 0x3f3a5a });
 const gunAccent = new THREE.MeshLambertMaterial({ color: 0xfde68a });
 const gunParts = [new THREE.Group(), new THREE.Group()];
 {
-  const g0 = gunParts[0];
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.42), gunMat); body.position.z = -0.1; g0.add(body);
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 8), gunAccent); drum.rotation.x = Math.PI / 2; drum.position.set(0, 0.01, 0.02); g0.add(drum);
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.1), gunMat); grip.position.set(0, -0.13, 0.12); grip.rotation.x = -0.3; g0.add(grip);
+  gunParts[0].add(crossbow.g);
   const g1 = gunParts[1];
   const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.7, 10), new THREE.MeshLambertMaterial({ color: 0x4b5563 })); tube.rotation.x = Math.PI / 2; tube.position.z = -0.15; g1.add(tube);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 12), new THREE.MeshLambertMaterial({ color: 0xf97316 })); ring.position.z = -0.48; g1.add(ring);
@@ -470,10 +579,13 @@ function fitModel(obj, length) {
   return holder;
 }
 
-// armes médiévales : bâtons du magicien et du clerc, épée du guerrier
+// armes médiévales : bâton du clerc (boule de feu), épée du guerrier
 function medievalWeapons() {
-  const looks = [['Wizard', 'Wizard_Staff', 1.25], ['Cleric', 'Cleric_Staff', 1.15]];
-  looks.forEach(([cls, node, len], i) => {
+  // l'emplacement 0 (arbalète) garde son modèle dessiné par le code
+  const looks = [null, ['Cleric', 'Cleric_Staff', 1.15]];
+  looks.forEach((look, i) => {
+    if (!look) return;
+    const [cls, node, len] = look;
     const m = Med.weaponModel(cls, node);
     if (!m) return;
     const staff = fitModel(m, len);
@@ -566,6 +678,7 @@ function updateGun(dt) {
   gun.position.set(0.34 + sway, -0.32 - swapAnim * 0.4 - (swordMode ? punchAnim * 0.3 : 0) + Math.abs(sway) * 0.5, -0.55 + gunRecoil * 0.18);   // le bâton s'abaisse pendant le coup d'épée
   gun.rotation.x = gunRecoil * 0.6;
   flash.intensity *= Math.exp(-dt * 30);
+  updateCrossbow(dt, !EMBED || ammo[0] > 0);
   player.punchCd = Math.max(0, player.punchCd - dt);
   punchAnim = Math.max(0, punchAnim - dt * (swordMode ? 3.6 : 4));
   const ext = Math.sin(Math.min(1, (1 - punchAnim) * 1.6) * Math.PI);
@@ -649,7 +762,8 @@ function fire(now) {
   const dir = aimDir();
   const muzzle = gun.localToWorld(new THREE.Vector3(0, swordMode ? 0.05 : 0.02, swordMode ? -0.8 : (p.weapon ? -0.55 : -0.35)));
   if (p.weapon === 0) {
-    sfx('shot');
+    fireSound('twang');
+    crossbow.draw = 0;
     const wallD = rayBoxes(origin, dir, 120);
     let hit = null, hitD = wallD;
     for (const e of enemies) {
@@ -669,14 +783,14 @@ function fire(now) {
       if (rhit) hitD = rhit.d;
     }
     const end = origin.clone().addScaledVector(dir, hitD);
-    tracer(muzzle, end, 0x93c5fd);
+    boltShot(gun.localToWorld(new THREE.Vector3(0, 0.05, -0.45)), end, !rhit && !hit && wallD < 120);
     if (PVP) protectedUntil = 0;
   if (PVP) toParent({ t: 'shoot', hit: rhit ? rhit.id : 0, head: rhit ? rhit.head : false, e: [end.x, end.y, end.z].map(v => +v.toFixed(2)) });
     if (rhit) {
       burst(end, rhit.head ? 0xfde047 : 0xe5e7eb, rhit.head ? 10 : 6, 5);
     } else if (hit) {
       damageEnemy(hit.e, hit.head ? w.dmg * 2 : w.dmg, end, hit.head);
-    } else if (wallD < 120) burst(end, 0xfde68a, 6, 4);
+    } else if (wallD < 120) { burst(end, 0xb08a5a, 6, 3); sfx('wood'); }
   } else {
     fireSound('whoosh');
     const fb = makeFireball(muzzle);
@@ -1151,7 +1265,17 @@ function fireSound(kind, vol = 1) {
     const src = audio.createBufferSource(); src.buffer = noiseBuf;
     const f = audio.createBiquadFilter(), g = audio.createGain();
     src.connect(f); f.connect(g); g.connect(audio.destination);
-    if (kind === 'swish') {
+    if (kind === 'twang') {
+      // claquement sec de la corde + vibration grave
+      f.type = 'bandpass'; f.Q.value = 2;
+      f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.06);
+      g.gain.setValueAtTime(0.35 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      src.start(t, Math.random()); src.stop(t + 0.1);
+      const o = audio.createOscillator(), og = audio.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.2);
+      og.gain.setValueAtTime(0.22 * vol, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(og); og.connect(audio.destination); o.start(t); o.stop(t + 0.25);
+    } else if (kind === 'swish') {
       f.type = 'bandpass'; f.Q.value = 1.4;
       f.frequency.setValueAtTime(2600, t + 0.04); f.frequency.exponentialRampToValueAtTime(700, t + 0.2);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 * vol, t + 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
@@ -1249,7 +1373,7 @@ function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
 // petits sons synthétisés (aucun fichier à télécharger)
 let audio = null;
 const SAMPLE = { punch: ['sword', 0.6], hit: ['hit', 0.45], kill: ['kill', 0.35], parry: ['parry', 0.5], jump: ['jump', 0.35],
-  dash: ['dash', 0.45], slide: ['slide', 0.4], down: ['down', 0.6], step: ['step', 0.18], land: ['land', 0.3] };
+  dash: ['dash', 0.45], slide: ['slide', 0.4], down: ['down', 0.6], step: ['step', 0.18], land: ['land', 0.3], wood: ['wood', 0.35] };
 let soundsLoading = false;
 function sfx(kind) {
   if (SPEC) return;   // régie du prof : sans son
@@ -1633,8 +1757,8 @@ function onPvpMessage(m) {
     if (r && r.ch) r.ch.attack();
     if (r && r.visible && m.e) {
       const from = r.headPos().add(new THREE.Vector3(0.3, -0.4, 0));
-      tracer(from, new THREE.Vector3().fromArray(m.e), 0x93c5fd);
-      if (r.pos.distanceTo(player.pos) < 40) sfx('shot');
+      boltShot(from, new THREE.Vector3().fromArray(m.e), false);
+      if (r.pos.distanceTo(player.pos) < 40) fireSound('twang', Math.max(0.2, 1 - r.pos.distanceTo(player.pos) / 40));
     }
   } else if (m.t === 'rocket') {
     bumpActivity(m.id, 1.5);
@@ -1861,8 +1985,8 @@ function revive(spawn) {
 }
 if (EMBED) {
   document.getElementById('menuText').textContent = PVP
-    ? 'Chacun pour soi : réponds aux questions pour recharger tes bâtons, puis étourdis les autres joueurs !'
-    : 'Réponds aux questions pour recharger tes bâtons, puis étourdis un maximum de brigands !';
+    ? 'Chacun pour soi : réponds aux questions pour recharger ton arbalète et ton bâton de feu, puis étourdis les autres joueurs !'
+    : 'Réponds aux questions pour recharger ton arbalète et ton bâton de feu, puis étourdis un maximum de brigands !';
   if (PVP) {
     document.querySelector('#topRight .lbl').textContent = 'En jeu';
     document.querySelectorAll('#topRight .lbl')[1].textContent = 'Joueurs étourdis';
@@ -1982,12 +2106,14 @@ function loop(now) {
       updateEnemyShots(dt, now);
     } else sendPos(now);
     updateEffects(dt);
+    updateBolts(dt, now);
     updateFx(dt);
     updateHud(dt);
   } else if (SPEC) {
     updateDirector(now, dt);
     updateRockets(dt, now);
     updateEffects(dt);
+    updateBolts(dt, now);
     updateFx(dt);
   } else if (!started) {
     // menu : la caméra tourne lentement au-dessus de l'arène
@@ -2001,4 +2127,4 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // outils de test (captures automatiques) : ?debug
-if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
+if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
