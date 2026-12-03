@@ -9,6 +9,21 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 
 ## Prochaines étapes
 
+**Ordre de priorité fixé par Tirtho le 3 déc. 2026 :**
+
+1. [ ] **Erreur « got '<' »** sur la vue élève du FPS (voir plus bas)
+2. [ ] **Mode spectateur du FPS façon e-sport** (vue prof) :
+   - mode **automatique** : caméra qui tourne en rond autour de l'arène, comme dans les compétitions e-sport,
+     et qui de temps en temps suit un joueur, en **3e personne** ou en **1re personne**
+   - **cliquer sur un joueur** (carte ou classement) pour voir son aperçu / le suivre, retour au mode auto
+3. [ ] **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
+4. [ ] **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu, à la place des
+   deux bâtons actuels
+5. [ ] Performances du FPS sur les PC de l'école : pas urgent (ça tournait bien en classe, PC proches du sien) ;
+   plus tard, réglage de qualité + images/s des élèves visibles côté prof
+
+Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
+
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la
       **fenêtre de questions**. Objectif : un rendu digne d'un **jeu à gros budget** — animations soignées,
       propre mais sobre, détaillé mais simple, qui **ne fasse pas « IA »** et reste dans le thème médiéval.
