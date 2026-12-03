@@ -149,6 +149,10 @@
           el('span', null, 'Trop vite ! Prends le temps de lire la question. Rien de gagné, question suivante dans '), left));
         tick();
       }
+      if (res.hastyWarn) {
+        $('#qFoot').append(el('div', { class: 'qpenalty', style: 'font-weight:400;font-style:italic' }, window.Icons.icon('clock', { size: 18 }),
+          el('span', null, 'Un peu vite ! Rien gagné cette fois. Si ça recommence, tu seras bloqué quelques secondes.')));
+      }
       if (res.explanation) {
         canSkip = !!res.canSkip;
         // l'explication s'écrit sur le feuillet, comme une glose

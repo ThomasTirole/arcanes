@@ -218,11 +218,12 @@ Tous les chiffres de déplacement sont en haut de `modes/fps/public/game.js` (ob
   forcer sur n'importe quelle question.
 - **Explication** facultative par question : montrée à l'élève quand il se trompe (si « montrer la bonne
   réponse » est activé), et toujours dans le rapport du prof.
-- **Anti-hasard** (réglage, activé par défaut) : une **mauvaise réponse donnée avant le temps de lecture**
-  (2,5 à 6 s selon la longueur de la question et des réponses) ne rapporte **rien** (pas de munitions) et
-  bloque l'élève 5 s avant la question suivante,
-  puis 8, 11, 14 s si ça recommence ; une bonne réponse remet le compteur à zéro. Le message « Trop vite !
-  Prends le temps de lire la question » s'affiche avec un compte à rebours. Évite de cliquer au hasard pour
+- **Anti-hasard** (réglage, activé par défaut) : une **mauvaise réponse donnée avant le temps de lecture de la
+  question** (1,2 à 3 s selon sa longueur ; les propositions ne comptent pas : on peut trouver la réponse sans
+  toutes les lire) ne rapporte **rien**. La 1re fois : simple avertissement, sans blocage. Ensuite, blocage de
+  5 s avant la question suivante, puis 8, 11, 14 s si ça recommence ; une bonne réponse remet le compteur à
+  zéro. Le message « Trop vite ! Prends le temps de lire la question » s'affiche avec un compte à rebours. Évite
+  de cliquer au hasard pour
   les munitions. Colonne « Au hasard » dans les résultats du prof.
 - À l'ouverture d'une série de questions, clics, chiffres et Entrée sont ignorés 0,9 s (clic réflexe en jouant).
 - **Rapport par question** : chaque question se déplie — juste / faux / sans réponse, nombre de fois que

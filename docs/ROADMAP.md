@@ -32,6 +32,10 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 - [ ] Overhaul : menu du FPS (feuillet « La place du village »), salle d'attente élève, éditeur de quiz à revoir
   dans le même esprit si besoin
 
+- [x] **[fait]** (session 13) Anti-hasard trop sévère (« on peut répondre sans lire les 4 réponses si on la trouve
+  direct ») : temps de lecture calculé sur la question seule (1,2 à 3 s au lieu de 2,5 à 6 s), 1re fois = simple
+  avertissement
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la

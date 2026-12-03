@@ -59,6 +59,9 @@ Les plus récentes en haut.
   rappel des touches), plus aucun violet : dalles chaudes, blocs de pierre de taille, runes dorées, bordure
   sombre à filet d'or, mini-carte et fond de la vue prof assortis, noms en Alegreya. Le canvas occupe tout
   l'écran (plus de barre d'aide en bas). v0.15.0.
+- **Anti-hasard assoupli** (retour de Tirtho : ça punissait des élèves qui trouvaient la réponse tout de suite) :
+  le temps de lecture ne compte plus les propositions, seulement la question (1,2 à 3 s) ; la 1re réponse « au
+  hasard » n'est qu'un avertissement (rien gagné, pas de blocage), les blocages 5/8/11/14 s viennent ensuite. v0.15.1.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 
