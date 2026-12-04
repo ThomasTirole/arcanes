@@ -48,6 +48,10 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 - [x] **[fait]** (session 13, demande du 4 déc.) Le quiz général pour tout le monde arrête le temps de partie
   (et le compteur « Prochain quiz ») jusqu'à ce que tous aient fini
 
+- [ ] **Vérifier le slide cancel** du FPS (4 déc.) : glissade (C) puis saut = on garde la vitesse de la glissade
+  (déjà codé : « slide-jump »), à tester en vrai : enchaînement, timing, vitesse conservée, glissade relancée
+  à l'atterrissage
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la
