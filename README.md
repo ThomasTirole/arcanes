@@ -84,6 +84,8 @@ Le temps réel passe par Socket.io (WebSocket, avec repli automatique en long-po
    caméra qui suit le joueur + mini-carte. À 0 PV, le joueur est **étourdi** (stun).
 3. Étourdi → 1 question pour revenir. Plus de munitions → 2 questions pour recharger. `R` = recharger volontairement.
 4. Toutes les 45–75 s, nouvelle vague pour tout le monde (compteur « Prochain quiz »).
+   Pendant ce **quiz général** (et celui du départ), le **temps de partie est arrêté** (« en pause » à côté de
+   l'horloge) jusqu'à ce que tous les élèves concernés aient fini, au plus le temps maximal des questions.
 5. Fin : podium (stuns), % de bonnes réponses de la classe, couronne du meilleur taux, rapport par question, export CSV.
 
 | Sort | Touche | Effet | Munitions / bonne réponse |

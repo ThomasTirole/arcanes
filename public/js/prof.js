@@ -599,7 +599,9 @@
     if (screen === 'live') {
       if (spectator && spectator.frame) spectator.frame();
       if (clock) {
-        const passed = performance.now() - clock.at;
+        // temps arrêté pendant un quiz général : on n'avance pas le compte à rebours
+        const passed = clock.paused ? 0 : performance.now() - clock.at;
+        $('#liveTimer').closest('.pill').classList.toggle('paused', !!clock.paused);
         $('#liveTimer').textContent = fmtTime(clock.tl - passed);
         $('#liveNextPill').classList.toggle('hidden', clock.nq == null);
         if (clock.nq != null) $('#liveNext').textContent = fmtTime(clock.nq - passed);

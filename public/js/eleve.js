@@ -97,7 +97,9 @@
   function loop() {
     if (screen === 'game') {
       if (clock) {
-        const passed = performance.now() - clock.at;
+        // temps arrêté pendant un quiz général : on n'avance pas le compte à rebours
+        const passed = clock.paused ? 0 : performance.now() - clock.at;
+        $('#gameTimer').closest('.pill').classList.toggle('paused', !!clock.paused);
         $('#gameTimer').textContent = fmtTime(clock.tl - passed);
         $('#nextQuizPill').classList.toggle('hidden', clock.nq == null);
         if (clock.nq != null) $('#nextQuiz').textContent = fmtTime(clock.nq - passed);

@@ -99,10 +99,12 @@ class FpsSession extends Session {
 
   onStart(now) {
     this.nextBurstAt = now + this.freq.every;
+    const ids = [];
     for (const p of this.players.values()) {
-      if (p.connected) this.startQuiz(p, this.freq.burst, 'burst');
+      if (p.connected) { this.startQuiz(p, this.freq.burst, 'burst'); ids.push(p); }
       else p.state = 'away';
     }
+    this.freezeClock(ids, this.freq.burst);   // quiz de départ : le temps de partie ne démarre qu'après
   }
   onLateJoin(p) { this.startQuiz(p, this.freq.burst, 'burst'); }
   onRejoin(p) { p.spawned = false; p.reviveAt = 0; p.guard = false; this.startQuiz(p, 1, 'burst'); }
@@ -295,9 +297,11 @@ class FpsSession extends Session {
     if (now >= this.nextBurstAt) {
       this.nextBurstAt = now + this.freq.every;
       if (this.endAt - now > 20000) {
+        const ids = [];
         for (const p of this.players.values()) {
-          if (p.connected && p.state === 'play' && !p.reviveAt) this.startQuiz(p, this.freq.burst, 'burst');
+          if (p.connected && p.state === 'play' && !p.reviveAt) { this.startQuiz(p, this.freq.burst, 'burst'); ids.push(p); }
         }
+        this.freezeClock(ids, this.freq.burst);   // temps de partie arrêté pendant le quiz général
       }
     }
     for (const p of this.players.values()) {

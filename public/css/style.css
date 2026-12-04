@@ -364,3 +364,6 @@ body {
 .music-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; transform: rotate(45deg); background: #efe2c4; border: 1px solid #8a5a22; }
 .music-range::-moz-range-thumb { width: 11px; height: 11px; border-radius: 0; transform: rotate(45deg); background: #efe2c4; border: 1px solid #8a5a22; }
 .slides ~ .music-ctrl, body:has(.slides) .music-ctrl { opacity: .5; }
+/* temps de partie arrêté pendant un quiz général */
+.pill.paused b { opacity: .6; }
+.pill.paused::after { content: 'en pause'; margin-left: 6px; font-size: .7em; font-style: italic; letter-spacing: .04em; text-transform: none; color: #e3b25a; }

@@ -45,6 +45,9 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 - [x] **[fait]** (session 13) « Précision » dans les résultats renommée « bonnes réponses » : c'était le % de
   bonnes réponses aux questions, pas la précision de tir (prêtait à confusion)
 
+- [x] **[fait]** (session 13, demande du 4 déc.) Le quiz général pour tout le monde arrête le temps de partie
+  (et le compteur « Prochain quiz ») jusqu'à ce que tous aient fini
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la

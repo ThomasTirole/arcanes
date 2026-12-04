@@ -71,6 +71,11 @@ Les plus récentes en haut.
 - « Précision » dans les résultats (tableau, encadrés, CSV) renommée « bonnes réponses » : c'était le % de bonnes
   réponses aux questions, Tirtho a cru à une précision de tir. Écran d'édition des questions noté à revoir
   (« pas très ergonomique et difficilement lisible »). v0.16.1.
+- **Temps de partie arrêté pendant le quiz général** (demande de Tirtho) : `freezeClock()` dans `lib/session.js`,
+  appelé par l'Arène et le FPS au quiz de départ et à chaque vague pour tout le monde. Le temps (et le prochain
+  quiz) repart quand le dernier élève concerné a fini (déconnecté = compté comme fini), au plus le temps maximal
+  des questions. Les élèves qui ont fini avant peuvent déjà jouer, sans que ça compte. Horloges élève et prof :
+  « en pause ». Les quiz individuels (étourdi, recharge) n'arrêtent rien. v0.17.0.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 
