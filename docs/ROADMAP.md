@@ -21,7 +21,9 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
    « tout peut passer dans cette DA ») **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
 4. [x] **[fait]** (session 13) **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu,
    à la place des deux bâtons (priorité avancée par Tirtho le 3 déc.)
-5. [ ] **Musique, sons et bruitages** (demande du 3 déc.) : musique d'ambiance (lobby, partie, podium), vrais
+5. [ ] **Musique, sons et bruitages** (demande du 3 déc.) — session 13 : **musique de la vue prof** faite (CC0
+   RandomMind : Exploration pour l'attente, Victory + The Old Tower Inn pendant la partie ; volume et coupure en
+   bas à droite, comme sur Kahoot). Reste : bruitages de l'Arène, sons des questions, musique côté élève ? : musique d'ambiance (lobby, partie, podium), vrais
    sons pour les armes, les questions (bonne / mauvaise réponse), l'interface ; dans le thème médiéval
 6. [ ] Performances du FPS sur les PC de l'école : pas urgent (ça tournait bien en classe, PC proches du sien) ;
    plus tard, réglage de qualité + images/s des élèves visibles côté prof

@@ -15,7 +15,11 @@
   let spectator = null, clock = null, lastReport = null, screen = 'login';
   const socket = io();
 
-  function go(id) { screen = id; show(id); }
+  function go(id) {
+    screen = id; show(id);
+    // musique de la vue prof : ambiance de partie pendant le jeu, calme ailleurs
+    if (window.Musique) window.Musique.setScene(id === 'live' ? 'partie' : 'attente');
+  }
 
   // ---------------------------------------------------------------- API
   async function api(method, url, body) {

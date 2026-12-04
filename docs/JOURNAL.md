@@ -62,6 +62,12 @@ Les plus récentes en haut.
 - **Anti-hasard assoupli** (retour de Tirtho : ça punissait des élèves qui trouvaient la réponse tout de suite) :
   le temps de lecture ne compte plus les propositions, seulement la question (1,2 à 3 s) ; la 1re réponse « au
   hasard » n'est qu'un avertissement (rien gagné, pas de blocage), les blocages 5/8/11/14 s viennent ensuite. v0.15.1.
+- **Musique de la vue prof** : morceaux CC0 de RandomMind trouvés sur OpenGameArt (téléchargés par Tirtho, le
+  site est bloqué depuis l'espace de travail de Claude), choisis par lui : Exploration (attente, menus),
+  Victory Theme puis The Old Tower Inn (partie). Réencodés en 128 kb/s (Exploration passe de 9,4 à 3,8 Mo).
+  Lecteur `public/js/musique.js` branché sur les changements d'écran du prof, fondus, attente du premier clic
+  si le navigateur bloque le son ; réglage du volume et coupure en bas à droite, gardés dans le navigateur.
+  Icônes `volume` et `volumeOff`. v0.16.0.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 

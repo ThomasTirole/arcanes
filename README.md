@@ -233,6 +233,16 @@ Tous les chiffres de déplacement sont en haut de `modes/fps/public/game.js` (ob
   nombre d'élèves par réponse, bonne réponse en vert, explication (Nota), % de réussite. Clavier : Espace ou
   flèche droite = étape suivante, flèche gauche = précédente, `F` = plein écran, Échap = fermer.
 
+### Musique (vue prof)
+
+`public/js/musique.js` : la vue prof (projetée) joue une ambiance qui change toute seule — **attente** (menus,
+salle d'attente, résultats) : « Exploration » ; **partie** : « Victory Theme » puis « The Old Tower Inn », en
+boucle ; fondu entre les morceaux. Réglage **toujours visible en bas à droite** (comme sur Kahoot) : haut-parleur
+pour couper / remettre le son, curseur de volume ; le choix est gardé dans le navigateur. Le navigateur bloque
+le son tant qu'on n'a pas cliqué sur la page : la musique démarre au premier clic. Musiques CC0 de RandomMind
+(OpenGameArt), dans `public/audio/musique/` (voir `LICENCES.txt`). Pour en changer : remplacer les fichiers ou
+modifier `SCENES` en haut de `musique.js`.
+
 ### Import / export
 
 - **Excel / CSV** : bouton « Modèle Excel » dans « Mes quiz ». Colonnes : `Question`, `Réponse 1` à

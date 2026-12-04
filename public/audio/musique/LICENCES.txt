@@ -1,0 +1,8 @@
+Musiques de la vue prof — toutes sous licence CC0 (domaine public), par RandomMind (OpenGameArt.org).
+Crédit non obligatoire, mais apprécié par l'auteur.
+
+exploration.mp3     « Medieval: Exploration »       https://opengameart.org/content/medieval-exploration
+old-tower-inn.mp3   « Medieval: The Old Tower Inn » https://opengameart.org/content/medieval-the-old-tower-inn
+victory.mp3         « Medieval: Victory Theme »     https://opengameart.org/content/medieval-victory-theme
+
+exploration.mp3 et old-tower-inn.mp3 ont été réencodés en MP3 128 kb/s (plus légers à charger).
