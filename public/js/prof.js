@@ -685,7 +685,7 @@
     if (!lastReport) return;
     const esc = v => `"${String(v).replace(/"/g, '""')}"`;
     const cols = (lastReport.mode && lastReport.mode.columns) || [];
-    const lines = [['Nom', ...cols.map(c => c.label), 'Bonnes réponses', 'Réponses', 'Précision %'].map(esc).join(';')];
+    const lines = [['Nom', ...cols.map(c => c.label), 'Bonnes réponses', 'Réponses', 'Bonnes réponses %'].map(esc).join(';')];
     for (const r of lastReport.rows) {
       lines.push([r.name, ...cols.map(c => r[c.key]), r.correct, r.answered, r.accuracy].map(esc).join(';'));
     }

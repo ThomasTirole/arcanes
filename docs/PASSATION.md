@@ -30,7 +30,7 @@ compte ou ajout du dépôt à la session).
   élèves jouent sur leur PC, les questions donnent des pouvoirs / munitions, être « étourdi » = répondre pour
   revenir. Les quiz sont indépendants des jeux.
 - **En ligne** : https://quiz.tirtho.ch (élèves) et https://quiz.tirtho.ch/prof (profs). Version actuelle
-  **v0.16.0** (`/api/status` donne la version qui tourne).
+  **v0.16.1** (`/api/status` donne la version qui tourne).
 - **Hébergement** : Infomaniak, site Node.js. Le dépôt GitHub est **public**.
 
 ---

@@ -68,6 +68,9 @@ Les plus récentes en haut.
   Lecteur `public/js/musique.js` branché sur les changements d'écran du prof, fondus, attente du premier clic
   si le navigateur bloque le son ; réglage du volume et coupure en bas à droite, gardés dans le navigateur.
   Icônes `volume` et `volumeOff`. v0.16.0.
+- « Précision » dans les résultats (tableau, encadrés, CSV) renommée « bonnes réponses » : c'était le % de bonnes
+  réponses aux questions, Tirtho a cru à une précision de tir. Écran d'édition des questions noté à revoir
+  (« pas très ergonomique et difficilement lisible »). v0.16.1.
 - Tests : `npm test` vérifie l'enregistrement d'une erreur et l'accès admin. Captures Chrome de la régie avec
   5 robots (orbite, 3e et 1re personne, carte, clic sur un joueur). v0.12.0.
 

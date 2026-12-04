@@ -84,7 +84,7 @@ Le temps réel passe par Socket.io (WebSocket, avec repli automatique en long-po
    caméra qui suit le joueur + mini-carte. À 0 PV, le joueur est **étourdi** (stun).
 3. Étourdi → 1 question pour revenir. Plus de munitions → 2 questions pour recharger. `R` = recharger volontairement.
 4. Toutes les 45–75 s, nouvelle vague pour tout le monde (compteur « Prochain quiz »).
-5. Fin : podium (stuns), précision de la classe, couronne de la meilleure précision, rapport par question, export CSV.
+5. Fin : podium (stuns), % de bonnes réponses de la classe, couronne du meilleur taux, rapport par question, export CSV.
 
 | Sort | Touche | Effet | Munitions / bonne réponse |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Dans les deux cas, le serveur gère les questions, les munitions, le classement 
 - vague de questions → **munitions** (bonne réponse : +12 carreaux d'arbalète, +2 boules de feu ; avec
   aménagements, une mauvaise réponse donne quand même 5 carreaux) ;
 - étourdi → 1 question pour revenir (1,5 s après) ; plus de munitions (ou `R`) → 2 questions ;
-- classement : joueurs (ou brigands) étourdis, puis précision.
+- classement : joueurs (ou brigands) étourdis, puis % de bonnes réponses.
 
 **PvP** : 100 points d'énergie, arbalète 34 (tête 68), roquette jusqu'à 90 avec poussée, poing 40.
 Le navigateur de chaque élève calcule son propre déplacement et annonce ses touches ; **le serveur

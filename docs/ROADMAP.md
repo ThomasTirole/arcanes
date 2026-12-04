@@ -41,6 +41,10 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 - [ ] **[idée]** (3 déc.) **Easter egg** : arme secrète tout en haut d'une tour du FPS, clin d'œil aux snipers de
   MW2 (quickscope, 360 no-scope). Modèle et sons à faire nous-mêmes (pas ceux du jeu : propriété d'Activision)
 
+- [ ] **Écran d'édition des questions à revoir** (4 déc.) : « pas très ergonomique et difficilement lisible »
+- [x] **[fait]** (session 13) « Précision » dans les résultats renommée « bonnes réponses » : c'était le % de
+  bonnes réponses aux questions, pas la précision de tir (prêtait à confusion)
+
 Jugé **pas hyper utile** pour l'instant (3 déc.) : PvP par équipes, mode coop, choix du personnage.
 
 - [ ] **Overhaul graphique (demande de Tirtho, 17 nov.)** : ça fait encore « jeu cheap », surtout le **HUD** et la

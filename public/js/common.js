@@ -56,12 +56,12 @@
     }
   }
 
-  // Tableau des scores triable : colonnes du mode + précision + réponses
+  // Tableau des scores triable : colonnes du mode + % de bonnes réponses + réponses
   function renderBoard(table, rows, opts = {}) {
     const cols = [
       { key: 'name', label: 'Nom' },
       ...(opts.columns || []).map(c => ({ ...c, num: true })),
-      { key: 'accuracy', label: 'Précision', num: true, fmt: v => `${v}%` },
+      { key: 'accuracy', label: 'Bonnes rép.', num: true, fmt: v => `${v}%` },
       { key: 'answered', label: 'Réponses', num: true, fmt: (v, r) => `${r.correct}/${v}` },
       // vue prof : réponses données au hasard (bloquées par l'anti-hasard)
       ...(opts.showHasty ? [{ key: 'hasty', label: 'Au hasard', num: true, fmt: v => (v ? String(v) : '–') }] : []),
@@ -84,7 +84,7 @@
         el('tbody', null, sorted.map((r, i) => el('tr', { class: r.id === opts.meId ? 'me' : '' },
           el('td', null, String(i + 1)),
           cols.map(c => c.key === 'name'
-            ? el('td', null, el('span', { class: 'namecell' }, dot(r.color), r.name, opts.bestId === r.id ? window.Icons.icon('crown', { size: 16, color: '#b0832a', title: 'Meilleure précision' }) : ''))
+            ? el('td', null, el('span', { class: 'namecell' }, dot(r.color), r.name, opts.bestId === r.id ? window.Icons.icon('crown', { size: 16, color: '#b0832a', title: 'Meilleur taux de bonnes réponses' }) : ''))
             : el('td', { class: 'num' }, c.fmt ? c.fmt(r[c.key], r) : String(r[c.key])))))));
     }
     paint();
