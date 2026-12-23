@@ -26,6 +26,7 @@ Les plus récentes en haut.
 - AWP (23 000 → 10 650 triangles) et karambit (1,5 million → 6 000 triangles, 93 Mo → 74 Ko ; textures remplacées par
   deux matières unies, elles cassaient à l'allègement). Animations du karambit par le code : sortie, coups
   alternés, inspection. Bruit de culasse de l'AWP. v0.19.0.
+- Menu du FPS : débordait sur les écrans bas (600 px de haut) ; il défile et le bouton Jouer reste visible. v0.19.1.
 
 **Reste ouvert**
 - L'arme tenue n'est pas visible dans la main des autres joueurs.

@@ -92,6 +92,10 @@
     #banner { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); font-family: var(--title); font-size: 62px; text-shadow: 0 3px 0 #000, 0 0 24px rgba(0,0,0,.7); opacity: 0; transition: opacity .3s; white-space: nowrap; }
     .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,7,5,.82); }
     .card { background: radial-gradient(ellipse at center, transparent 58%, rgba(110,72,28,.32) 100%), var(--vellum); outline: 3px double rgba(143,35,20,.55); outline-offset: -11px; border: 1px solid var(--line); border-radius: 2px; padding: 32px 34px; width: min(740px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    /* écrans bas (portables) : le menu défile, le bouton Jouer reste toujours visible */
+    #menu .card { max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
+    #menu .card > .row:last-child { position: sticky; bottom: -18px; margin: 0 -10px; padding: 10px 10px 4px; background: linear-gradient(rgba(226,207,161,0), #e2cfa1 30%); }
+    @media (max-height: 700px) { #menu .card { padding: 18px 30px; } #menu .card > .row:last-child { bottom: -4px; } }
     h1 { margin: 0 0 4px; font-size: 50px; font-weight: 400; font-family: var(--title); color: var(--vermilion); }
     .card .muted, .card .lbl { color: var(--muted); }
     .muted { color: var(--muted); }
