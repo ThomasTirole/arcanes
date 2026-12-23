@@ -44,9 +44,14 @@ const P = {
 const WEAPONS = [
   { name: 'Arbalète', rate: 0.32, dmg: 40, kick: 0.035, color: 0xffe2a8 },        // tir instantané (carreaux)
   { name: 'Bâton de feu', rate: 0.85, dmg: 95, splash: 3.6, speed: 30, kick: 0.06, color: 0xf97316 },
+  { name: 'Arquebuse à lunette', rate: 1.2, dmg: 1000, kick: 0.09, color: 0xffd9a0 },   // arme bonus, 5 balles
 ];
+// Arquebuse à lunette : posée sur la plateforme centrale (mêmes valeurs que SNIPER dans server.js)
+const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, respawn: 30000, fov: 22, spread: 0.09 };
+let sniperAmmo = 0, sniperHere = true, sniperBackAt = 0, pickupAskedAt = 0;
+let ads = 0, aiming = false;     // ads : 0 = à la hanche, 1 = œil dans la lunette
 
-const settings = { sens: 1, keyTurn: 2.2, fov: 90, quality: 0.75 };
+const settings = { sens: 1, keyTurn: 2.2, fov: 90, quality: 0.75, aim: 'hold' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('arcanes-fps') || '{}')); } catch (e) { /* rien */ }
 
 // ------------------------------------------------------------------ rendu
@@ -279,7 +284,7 @@ function updatePlayer(dt, now) {
   const p = player;
   const t = now / 1000;
   // visée au clavier (élèves sans souris)
-  const turn = settings.keyTurn * dt;
+  const turn = settings.keyTurn * dt * (1 - ads * 0.72);
   if (keys.ArrowLeft) p.yaw += turn;
   if (keys.ArrowRight) p.yaw -= turn;
   if (keys.ArrowUp) p.pitch = Math.min(1.5, p.pitch + turn * 0.8);
@@ -370,7 +375,7 @@ function updatePlayer(dt, now) {
   p.kick *= Math.exp(-dt * 14);
   const fovTarget = p.dashT > 0 ? 12 : p.sliding ? 8 : Math.min(12, Math.max(0, speed - 10) * 0.8);
   p.fovKick += (fovTarget - p.fovKick) * Math.min(1, dt * 8);
-  camera.fov = settings.fov + p.fovKick;
+  camera.fov = (settings.fov + p.fovKick) * (1 - ads) + SNIPER.fov * ads;
   camera.updateProjectionMatrix();
   // filet de sécurité : jamais hors de l'enceinte
   const lim = ARENA - P.radius;
@@ -514,13 +519,41 @@ function updateBolts(dt, now) {
   while (stuckBolts.length && stuckBolts[0].until < now) scene.remove(stuckBolts.shift().b);
 }
 
+// ------------------------------------------------------------------ arquebuse à lunette (dessinée par le code)
+// Long canon octogonal, fût en noyer cerclé de laiton, crosse courbe, lunette d'astronome et mèche allumée.
+function makeArquebus() {
+  const g = new THREE.Group();
+  const L = c => new THREE.MeshLambertMaterial({ color: c });
+  const walnut = L(0x5b3318), brass = L(0xc79a45), steel = L(0x565c63), leather = L(0x7a2718);
+  const add = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; g.add(o); return o; };
+  const cyl = (r1, r2, len, seg, m, x, y, z) => add(new THREE.CylinderGeometry(r1, r2, len, seg), m, x, y, z, Math.PI / 2);
+  cyl(0.03, 0.022, 0.95, 8, steel, 0, 0.02, -0.5);          // canon (plus large à la gueule)
+  cyl(0.044, 0.032, 0.09, 8, brass, 0, 0.02, -0.99);        // gueule évasée
+  add(new THREE.BoxGeometry(0.06, 0.06, 0.75), walnut, 0, -0.03, -0.32);
+  for (const z of [-0.62, -0.42, -0.2]) add(new THREE.BoxGeometry(0.072, 0.09, 0.03), brass, 0, -0.012, z);
+  add(new THREE.BoxGeometry(0.06, 0.09, 0.2), walnut, 0, -0.06, 0.12, -0.35);
+  add(new THREE.BoxGeometry(0.065, 0.15, 0.16), walnut, 0, -0.12, 0.27, -0.2);
+  add(new THREE.BoxGeometry(0.068, 0.155, 0.025), brass, 0, -0.135, 0.355, -0.2);
+  add(new THREE.TorusGeometry(0.032, 0.006, 5, 12), brass, 0, -0.09, 0.03).rotation.y = Math.PI / 2;
+  // lunette à tirage, gainée de cuir
+  cyl(0.034, 0.034, 0.2, 12, leather, 0, 0.115, -0.13);
+  cyl(0.027, 0.027, 0.16, 12, brass, 0, 0.115, 0.03);
+  cyl(0.04, 0.04, 0.025, 12, brass, 0, 0.115, -0.235);
+  cyl(0.033, 0.033, 0.02, 12, brass, 0, 0.115, 0.11);
+  for (const z of [-0.19, -0.03]) add(new THREE.BoxGeometry(0.02, 0.06, 0.02), brass, 0, 0.07, z);
+  // serpentin et mèche rougeoyante
+  add(new THREE.BoxGeometry(0.012, 0.07, 0.014), steel, 0.04, 0.05, 0.02, 0.5);
+  add(new THREE.SphereGeometry(0.011, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff6a1a }), 0.04, 0.085, 0.0);
+  return g;
+}
+
 // ------------------------------------------------------------------ arme (modèle à l'écran)
 const gun = new THREE.Group();
 camera.add(gun);
 gun.position.set(0.32, -0.3, -0.55);
 const gunMat = new THREE.MeshLambertMaterial({ color: 0x3f3a5a });
 const gunAccent = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-const gunParts = [new THREE.Group(), new THREE.Group()];
+const gunParts = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
 {
   gunParts[0].add(crossbow.g);
   const g1 = gunParts[1];
@@ -529,7 +562,8 @@ const gunParts = [new THREE.Group(), new THREE.Group()];
   const grip1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.1), gunMat); grip1.position.set(0, -0.16, 0.05); g1.add(grip1);
 }
 gunParts[1].scale.setScalar(0.62);
-gun.add(gunParts[0], gunParts[1]);
+gunParts[2].add(makeArquebus());
+gun.add(...gunParts);
 const flash = new THREE.PointLight(0xffd27a, 0, 8);
 flash.position.set(0, 0.02, -0.6);
 gun.add(flash);
@@ -661,7 +695,8 @@ function hitStop(sec) { stopUntil = performance.now() + sec * 1000; }
 
 var ammoReady = false;   // var : connu avant la déclaration de ammo plus bas
 function selectWeapon(i) {
-  if (i === player.weapon) return;
+  if (i === player.weapon || (i === 2 && sniperAmmo <= 0)) return;
+  aiming = false;
   player.weapon = i;
   swapAnim = 1;
   document.getElementById('weaponName').textContent = WEAPONS[i].name;
@@ -681,6 +716,7 @@ function updateGun(dt) {
   gun.rotation.x = gunRecoil * 0.6;
   flash.intensity *= Math.exp(-dt * 30);
   updateCrossbow(dt, !EMBED || ammo[0] > 0);
+  updateAds(dt);
   player.punchCd = Math.max(0, player.punchCd - dt);
   punchAnim = Math.max(0, punchAnim - dt * (swordMode ? 3.6 : 4));
   const ext = Math.sin(Math.min(1, (1 - punchAnim) * 1.6) * Math.PI);
@@ -737,16 +773,23 @@ let emptySent = false;
 function updateAmmoHud() {
   document.querySelectorAll('#weapons div').forEach(d => {
     const i = Number(d.dataset.w);
+    if (i === 2) {
+      d.classList.toggle('hidden', sniperAmmo <= 0);
+      d.innerHTML = `<kbd>3</kbd> ${WEAPONS[2].name}` + (player.weapon !== 2 ? ` · ${sniperAmmo}` : '');
+      return;
+    }
     d.innerHTML = `<kbd>${i + 1}</kbd> ${WEAPONS[i].name}` + (EMBED && i !== player.weapon ? ` · ${ammo[i]}` : '');
   });
   // gros chiffre : munitions de l'arme en main (rien en entraînement libre : munitions illimitées)
   const big = document.getElementById('ammoBig');
-  big.textContent = EMBED ? String(ammo[player.weapon]) : '';
-  big.classList.toggle('empty', EMBED && ammo[player.weapon] <= 0);
+  const left = player.weapon === 2 ? sniperAmmo : EMBED ? ammo[player.weapon] : null;
+  big.textContent = left === null ? '' : String(left);
+  big.classList.toggle('empty', left !== null && left <= 0);
 }
 function fire(now) {
   const p = player;
   if (!p.alive || p.cooldown > 0 || swapAnim > 0.3) return;
+  if (p.weapon === 2) { fireSniper(); return; }
   if (EMBED) {
     if (ammo[p.weapon] <= 0) {
       const other = 1 - p.weapon;
@@ -771,24 +814,7 @@ function fire(now) {
   if (p.weapon === 0) {
     fireSound('twang');
     crossbow.draw = 0;
-    const wallD = rayBoxes(origin, dir, 120);
-    let hit = null, hitD = wallD;
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      tmpV.copy(e.mesh.position).add(e.center);
-      const toE = tmpV.clone().sub(origin);
-      const t = toE.dot(dir);
-      if (t < 0 || t > hitD) continue;
-      const closest = origin.clone().addScaledVector(dir, t);
-      const head = e.headPos();
-      const headHit = closest.distanceTo(head) < e.headR;
-      if (closest.distanceTo(tmpV) < e.r || headHit) { hit = { e, head: headHit }; hitD = t; }
-    }
-    let rhit = null;
-    if (PVP) {
-      rhit = rayRemote(origin, dir, hitD);
-      if (rhit) hitD = rhit.d;
-    }
+    const { wallD, hit, rhit, hitD } = traceShot(origin, dir);
     const end = origin.clone().addScaledVector(dir, hitD);
     boltShot(gun.localToWorld(new THREE.Vector3(0, 0.05, -0.45)), end, !rhit && !hit && wallD < 120);
     if (PVP) protectedUntil = 0;
@@ -808,6 +834,108 @@ function fire(now) {
   }
 }
 let rocketSeq = 0;
+
+// premier obstacle sur la ligne de tir : mur, brigand ou autre joueur
+function traceShot(origin, dir) {
+  const wallD = rayBoxes(origin, dir, 120);
+  let hit = null, hitD = wallD;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    tmpV.copy(e.mesh.position).add(e.center);
+    const t = tmpV.clone().sub(origin).dot(dir);
+    if (t < 0 || t > hitD) continue;
+    const closest = origin.clone().addScaledVector(dir, t);
+    const headHit = closest.distanceTo(e.headPos()) < e.headR;
+    if (closest.distanceTo(tmpV) < e.r || headHit) { hit = { e, head: headHit }; hitD = t; }
+  }
+  const rhit = PVP ? rayRemote(origin, dir, hitD) : null;
+  if (rhit) hitD = rhit.d;
+  return { wallD, hit, rhit, hitD };
+}
+
+// ------------------------------------------------------------------ arquebuse : tir, visée, ramassage
+// Précise dès que la visée est à moitié levée : le « quickscope » (viser et tirer aussitôt) marche.
+function fireSniper() {
+  if (sniperAmmo <= 0) return;
+  const p = player;
+  const scoped = ads > 0.5;
+  const origin = camera.getWorldPosition(new THREE.Vector3());
+  const dir = aimDir();
+  if (!scoped) dir.add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(SNIPER.spread * 2)).normalize();
+  sniperAmmo--;
+  p.cooldown = WEAPONS[2].rate;
+  p.kick += WEAPONS[2].kick;
+  gunRecoil = 1.6;
+  flash.intensity = 6; flash.color.setHex(WEAPONS[2].color);
+  shake(0.18);
+  fireSound('arquebus');
+  const { wallD, hit, rhit, hitD } = traceShot(origin, dir);
+  const end = origin.clone().addScaledVector(dir, hitD);
+  const muzzle = gun.localToWorld(new THREE.Vector3(0, 0.02, -1));
+  tracer(muzzle, end, 0xffe6b8);
+  if (!scoped) puff(muzzle, 0xd8d2c4, 0.5);
+  if (PVP) {
+    protectedUntil = 0;
+    toParent({ t: 'snipe', hit: rhit ? rhit.id : 0, head: !!(rhit && rhit.head), e: [end.x, end.y, end.z].map(v => +v.toFixed(2)) });
+    if (rhit) burst(end, 0xfde047, 12, 6);
+  }
+  if (hit) damageEnemy(hit.e, WEAPONS[2].dmg, end, hit.head, 'arquebuse');
+  else if (!rhit && wallD < 120) { burst(end, 0xb08a5a, 12, 5); sfx('wood'); }
+  if (!PVP && sniperAmmo <= 0) sniperBackAt = performance.now() + SNIPER.respawn;
+  updateAmmoHud();
+  // vide : on repasse à l'arbalète une fois le recul passé
+  if (sniperAmmo <= 0) setTimeout(() => { if (sniperAmmo <= 0 && player.weapon === 2) selectWeapon(0); }, 500);
+}
+function setSniperAmmo(n) {
+  const got = n > 0 && sniperAmmo <= 0;
+  sniperAmmo = n;
+  if (got) { banner('Arquebuse à lunette !', '#e3c98f', 1500); sfx('parry'); selectWeapon(2); }
+  else if (n <= 0 && player.weapon === 2) { setTimeout(() => { if (sniperAmmo <= 0) selectWeapon(0); }, 500); }
+  updateAmmoHud();
+}
+// le fusil posé au centre : tourne lentement, avec un halo doré au sol
+const sniperProp = new THREE.Group();
+{
+  const m = makeArquebus(); m.scale.setScalar(1.3); m.position.set(0, 0.9, 0.4); m.rotation.x = 0.25;
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 28), new THREE.MeshBasicMaterial({ color: 0xe3b25a, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.03;
+  sniperProp.add(m, halo);
+  sniperProp.position.set(SNIPER.x, SNIPER.y, SNIPER.z);
+  scene.add(sniperProp);
+}
+function updateSniperProp(now) {
+  if (!PVP && !sniperHere && sniperBackAt && now > sniperBackAt) { sniperHere = true; sniperBackAt = 0; }
+  sniperProp.visible = sniperHere;
+  sniperProp.children[0].position.y = 0.9 + Math.sin(now / 500) * 0.08;
+  sniperProp.rotation.y = now / 1400;
+}
+function trySniperPickup(now) {
+  if (!sniperHere || sniperAmmo > 0 || player.pos.distanceTo(sniperProp.position) > 1.5) return;
+  if (PVP) { if (now - pickupAskedAt > 400) { pickupAskedAt = now; toParent({ t: 'pickup' }); } }
+  else { sniperHere = false; setSniperAmmo(SNIPER.ammo); }
+}
+function updateAds(dt) {
+  const want = aiming && player.weapon === 2 && player.alive && swapAnim < 0.3 && !(player.cooldown > 0.9) ? 1 : 0;
+  ads = want ? Math.min(1, ads + dt / 0.16) : Math.max(0, ads - dt / 0.12);
+  document.getElementById('scope').style.opacity = ads > 0.75 ? 1 : 0;
+  document.getElementById('crosshair').style.opacity = player.weapon === 2 ? 0 : 1;
+  gunParts[2].visible = player.weapon === 2 && ads <= 0.75;
+}
+
+// couronne d'or au-dessus du premier du classement
+const CROWN_MAT = new THREE.MeshLambertMaterial({ color: 0xf0c040, emissive: 0x6b4a08, side: THREE.DoubleSide });
+function makeCrown() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.1, 14, 1, true), CROWN_MAT));
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.15, 4), CROWN_MAT);
+    t.position.set(Math.cos(a) * 0.19, 0.11, Math.sin(a) * 0.19); g.add(t);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), new THREE.MeshLambertMaterial({ color: i % 2 ? 0xb3261e : 0x2f5fb3 }));
+    b.position.set(Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2); g.add(b);
+  }
+  return g;
+}
 
 function explode(pos, radius, dmg, rocket) {
   fireBoom(pos, radius);
@@ -929,6 +1057,7 @@ function damageEnemy(e, dmg, at, head, how) {
   e.hp -= dmg;
   e.flashT = 0.08;
   hitMarker(e.hp <= 0);
+  if (e.hp > 0) addXp(head ? 20 : 10, head ? 'TÊTE' : 'TOUCHÉ');
   if (at) burst(at, head ? 0xfde047 : 0xe5e7eb, head ? 10 : 6, 5);
   if (e.hp <= 0) {
     e.alive = false;
@@ -939,6 +1068,7 @@ function damageEnemy(e, dmg, at, head, how) {
     if (head) addStyle(60, 'TÊTE');
     if (!player.onGround) addStyle(60, 'EN L\'AIR');
     if (how === 'épée') addStyle(80, 'ÉPÉE');
+    if (how === 'arquebuse' && ads < 1) addStyle(80, ads > 0.5 ? 'VISÉE ÉCLAIR' : 'SANS VISER');
     if (how === 'parade') addStyle(120, 'RENVOI');
     if (how === 'piqué') addStyle(80, 'PIQUÉ');
     if (close) { player.hp = Math.min(100, player.hp + 10); addStyle(30, 'AU CONTACT'); }
@@ -1075,6 +1205,10 @@ function hurtPlayer(n, fromEnemy) {
 }
 
 function restart() {
+  sniperAmmo = 0; aiming = false; ads = 0; sniperBackAt = 0;
+  if (!PVP) sniperHere = true;
+  if (player.weapon === 2) selectWeapon(0);
+  updateAmmoHud();
   for (const e of [...enemies, ...dying.map(d => d.e)]) scene.remove(e.mesh);
   enemies.length = 0; dying.length = 0;
   for (const s of enemyShots) scene.remove(s.mesh);
@@ -1272,7 +1406,28 @@ function fireSound(kind, vol = 1) {
     const src = audio.createBufferSource(); src.buffer = noiseBuf;
     const f = audio.createBiquadFilter(), g = audio.createGain();
     src.connect(f); f.connect(g); g.connect(audio.destination);
-    if (kind === 'twang') {
+    if (kind === 'tick') {
+      // toucher : petit claquement métallique double, très court
+      f.type = 'highpass'; f.frequency.value = 5000;
+      g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+      src.start(t, Math.random()); src.stop(t + 0.04);
+      for (const [d, fr] of [[0, 1750], [0.045, 2350]]) {
+        const o = audio.createOscillator(), og = audio.createGain();
+        o.type = 'square'; o.frequency.value = fr;
+        og.gain.setValueAtTime(0.0001, t + d); og.gain.linearRampToValueAtTime(0.07 * vol, t + d + 0.003); og.gain.exponentialRampToValueAtTime(0.0005, t + d + 0.05);
+        o.connect(og); og.connect(audio.destination); o.start(t + d); o.stop(t + d + 0.06);
+      }
+    } else if (kind === 'arquebus') {
+      // poudre noire : claquement, coup grave, puis longue traîne
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(9000, t); f.frequency.exponentialRampToValueAtTime(260, t + 0.9);
+      g.gain.setValueAtTime(0.8 * vol, t); g.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.14); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      src.start(t); src.stop(t + 1.25);
+      const o = audio.createOscillator(), og = audio.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25);
+      og.gain.setValueAtTime(0.7 * vol, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      o.connect(og); og.connect(audio.destination); o.start(t); o.stop(t + 0.4);
+    } else if (kind === 'twang') {
       // claquement sec de la corde + vibration grave
       f.type = 'bandpass'; f.Q.value = 2;
       f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.06);
@@ -1420,10 +1575,27 @@ let hitTimer = 0;
 function hitMarker(kill) {
   const h = document.getElementById('hitmark');
   h.classList.toggle('kill', kill);
-  h.style.opacity = 1;
+  // relance l'animation (croix qui claque) même si la précédente n'est pas finie
+  h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
   sfx(kill ? 'kill' : 'hit');
-  clearTimeout(hitTimer);
-  hitTimer = setTimeout(() => { h.style.opacity = 0; }, kill ? 220 : 90);
+  fireSound('tick', kill ? 1 : 0.7);
+}
+
+// points qui s'affichent près du viseur : les gains rapprochés s'additionnent
+let xpSum = 0, xpTimer = 0;
+function addXp(points, label) {
+  xpSum += points;
+  const box = document.getElementById('xp'), sum = document.getElementById('xpSum');
+  sum.textContent = '+' + xpSum;
+  sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop');
+  box.style.opacity = 1;
+  const line = document.createElement('div');
+  line.textContent = `${label} +${points}`;
+  const list = document.getElementById('xpLines');
+  list.append(line);
+  while (list.children.length > 4) list.firstChild.remove();
+  clearTimeout(xpTimer);
+  xpTimer = setTimeout(() => { box.style.opacity = 0; xpSum = 0; setTimeout(() => { if (!xpSum) list.replaceChildren(); }, 300); }, 1500);
 }
 
 // compteur de style (inspiré d'Ultrakill)
@@ -1437,6 +1609,7 @@ const RANKS = [
 let style = 0;
 const styleFeed = [];
 function addStyle(points, label) {
+  if (points > 0) addXp(points, label);
   style = Math.min(2000, style + points);
   styleFeed.unshift({ label, t: performance.now() });
   styleFeed.length = Math.min(styleFeed.length, 5);
@@ -1503,6 +1676,15 @@ for (const id of ['sens', 'keyTurn', 'fov', 'quality']) {
   });
 }
 
+{
+  const sel = document.getElementById('aim');
+  sel.value = settings.aim;
+  sel.addEventListener('change', () => {
+    settings.aim = sel.value; aiming = false;
+    try { localStorage.setItem('arcanes-fps', JSON.stringify(settings)); } catch (e) { /* rien */ }
+  });
+}
+
 function requestLock() { try { canvas.requestPointerLock(); } catch (e) { /* rien */ } }
 document.getElementById('play').addEventListener('click', () => {
   if (EMBED && embedPaused) return;
@@ -1532,14 +1714,20 @@ relock.addEventListener('click', e => {
 });
 document.addEventListener('mousemove', e => {
   if (!locked) return;
-  const k = 0.0022 * settings.sens;
+  const k = 0.0022 * settings.sens * (1 - ads * 0.72);      // visée plus fine dans la lunette
   player.yaw -= e.movementX * k;
   player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - e.movementY * k));
 });
-document.addEventListener('mousedown', e => { if (locked && e.button === 0) mouseDown = true; if (locked && e.button === 2) punch(performance.now()); });
-document.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; });
+document.addEventListener('mousedown', e => { if (locked && e.button === 0) mouseDown = true; if (locked && e.button === 2) { if (player.weapon === 2) aimKey(true); else punch(performance.now()); } });
+// visée : maintenue (par défaut) ou à bascule, au choix dans les réglages
+function aimKey(down) {
+  if (settings.aim === 'toggle') { if (down) aiming = !aiming; } else aiming = down;
+}
+document.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimKey(false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('wheel', () => { if (locked) selectWeapon(1 - player.weapon); });
+document.addEventListener('wheel', () => { if (locked) nextWeapon(); });
+// arme suivante : l'arquebuse n'est dans la boucle que si on l'a ramassée
+function nextWeapon() { selectWeapon((player.weapon + 1) % (sniperAmmo > 0 ? 3 : 2)); }
 const paused = () => !menu.classList.contains('hidden') || embedPaused;
 document.addEventListener('keydown', e => {
   if (paused()) {
@@ -1553,14 +1741,16 @@ document.addEventListener('keydown', e => {
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') doDash();
   if (e.code === 'Digit1' || e.code === 'Numpad1') selectWeapon(0);
   if (e.code === 'Digit2' || e.code === 'Numpad2') selectWeapon(1);
-  if (e.code === 'KeyQ') selectWeapon(1 - player.weapon);
+  if (e.code === 'Digit3' || e.code === 'Numpad3') selectWeapon(2);
+  if (e.code === 'KeyV' && !e.repeat) aimKey(true);
+  if (e.code === 'KeyQ') nextWeapon();
   if (e.code === 'KeyC' && !e.repeat && !player.onGround && player.alive && player.dashT <= 0) player.slamming = true;
   if (e.code === 'KeyR' && !player.alive && !EMBED) restart();
   if (e.code === 'KeyR' && EMBED && player.alive) toParent({ t: 'reload' });
   if (e.code === 'Escape' && !locked && started) { showRelock(false); menu.classList.remove('hidden'); document.getElementById('play').textContent = 'Reprendre'; }
 });
-document.addEventListener('keyup', e => { keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; });
+document.addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyV') aimKey(false); });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; aiming = false; });
 
 // ------------------------------------------------------------------ PvP : les autres joueurs
 // Le serveur envoie la position de tout le monde ~15 fois par seconde ; on affiche les autres
@@ -1672,6 +1862,12 @@ function updateRemotes(now, dt) {
       r.mats.forEach(m => { m.opacity = op; m.emissive && m.emissive.setHex(r.flashT > 0 ? 0xffffff : 0x000000); });
     }
     r.flashT = Math.max(0, r.flashT - dt);
+    if (r.lead && !r.crown) { r.crown = makeCrown(); r.g.add(r.crown); }
+    if (r.crown) {
+      r.crown.visible = r.lead && s.h > 0;
+      r.crown.position.y = (s.sl ? 1.5 : 2.0) + Math.sin(now / 400) * 0.03;
+      r.crown.rotation.y = now / 1200;
+    }
     r.g.visible = r.visible && !(SPEC && director.hide === r.id);
     // régie : pas d'étiquette sur le joueur filmé de près (son nom est déjà dans le bandeau)
     if (SPEC) r.label.visible = !(director.target === r.id && director.shot !== 'orbit');
@@ -1682,11 +1878,12 @@ function onState(ps) {
   const seen = new Set();
   const t = performance.now();
   for (const s of ps) {
-    if (s.i === myId) continue;
+    if (s.i === myId) { document.getElementById('lead').classList.toggle('hidden', !s.c); continue; }
     seen.add(s.i);
     const r = remotes.get(s.i) || makeRemote(s.i);
     if (!r.visible) r.buf.length = 0;   // réapparition : pas d'interpolation depuis l'ancienne place
     r.visible = true;
+    r.lead = !!s.c;
     r.buf.push({ t, x: s.x, y: s.y, z: s.z, w: s.w, p: s.t || 0, sl: s.sl, v: s.v, h: s.h });
     if (r.buf.length > 12) r.buf.shift();
   }
@@ -1765,9 +1962,18 @@ function onPvpMessage(m) {
     if (r && r.ch) r.ch.attack();
     if (r && r.visible && m.e) {
       const from = r.headPos().add(new THREE.Vector3(0.3, -0.4, 0));
+      if (m.k === 's') {
+        tracer(from, new THREE.Vector3().fromArray(m.e), 0xffe6b8);
+        fireSound('arquebus', Math.max(0.25, 1 - r.pos.distanceTo(player.pos) / 70));
+        return;
+      }
       boltShot(from, new THREE.Vector3().fromArray(m.e), false);
       if (r.pos.distanceTo(player.pos) < 40) fireSound('twang', Math.max(0.2, 1 - r.pos.distanceTo(player.pos) / 40));
     }
+  } else if (m.t === 'sniper') {
+    sniperHere = m.available;
+  } else if (m.t === 'sniperAmmo') {
+    setSniperAmmo(m.ammo);
   } else if (m.t === 'rocket') {
     bumpActivity(m.id, 1.5);
     if (m.id !== myId) remoteRocket(m);
@@ -1788,6 +1994,7 @@ function onPvpMessage(m) {
     }
   } else if (m.t === 'hitconfirm') {
     hitMarker(m.stun);
+    if (!m.stun) addXp(10, 'TOUCHÉ');
     const r = remotes.get(m.id);
     if (r) r.flashT = 0.08;
     if (m.stun) {
@@ -1980,6 +2187,8 @@ if (SPEC) {
 // ------------------------------------------------------------------ intégration dans une partie Arcanes
 let lastSpawn = null, protectedUntil = 0;
 function revive(spawn) {
+  aiming = false; ads = 0;
+  if (!PVP && sniperAmmo > 0) { setSniperAmmo(0); sniperBackAt = performance.now() + 5000; }
   if (spawn) lastSpawn = spawn;
   for (const sh of enemyShots) scene.remove(sh.mesh);
   enemyShots.length = 0;
@@ -2011,7 +2220,7 @@ if (EMBED) {
       embedPaused = true;
       showRelock(false);
       for (const k in keys) keys[k] = false;
-      mouseDown = false;
+      mouseDown = false; aiming = false;
       if (document.pointerLockElement) document.exitPointerLock();
     } else if (m.t === 'resume') {
       embedPaused = false;
@@ -2099,6 +2308,7 @@ function loop(now) {
     updateStyle(dt);
     if (player.alive) {
       updatePlayer(dt, now);
+      trySniperPickup(now);
       // bruits de pas
       const sp = Math.hypot(player.vel.x, player.vel.z);
       if (player.onGround && !player.sliding && sp > 3) {
@@ -2129,10 +2339,11 @@ function loop(now) {
     camera.lookAt(0, 2, 0);
   }
   if (PVP) updateRemotes(now, dt);
+  updateSniperProp(now);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
 // outils de test (captures automatiques) : ?debug
-if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
+if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, aim: aimKey, give: setSniperAmmo, sniperProp, onPvpMessage, get ads() { return ads; }, get sniperAmmo() { return sniperAmmo; }, get weapon() { return player.weapon; }, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };

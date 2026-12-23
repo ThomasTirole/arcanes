@@ -27,10 +27,29 @@
     #crosshair i:nth-child(2) { left: -1px; top: 9px; width: 2px; height: 7px; }
     #crosshair i:nth-child(3) { top: -1px; left: -16px; height: 2px; width: 7px; }
     #crosshair i:nth-child(4) { top: -1px; left: 9px; height: 2px; width: 7px; }
-    #hitmark { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity .12s; }
+    #hitmark { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; transform: rotate(45deg); opacity: 0;
+      -webkit-mask: radial-gradient(circle, transparent 6px, #000 7px); mask: radial-gradient(circle, transparent 6px, #000 7px); }
+    #hitmark.pop { animation: hitpop .22s ease-out; }
+    #hitmark.kill.pop { animation: hitpop .42s ease-out; }
+    @keyframes hitpop { 0% { opacity: 1; transform: rotate(45deg) scale(1.55); } 35% { opacity: 1; transform: rotate(45deg) scale(1); } 100% { opacity: 0; transform: rotate(45deg) scale(1); } }
+    /* points gagnés, à droite du viseur */
+    #xp { position: absolute; left: calc(50% + 46px); top: calc(50% - 40px); opacity: 0; transition: opacity .25s; }
+    #xpSum { font-size: 34px; font-weight: 700; color: #f3d79a; line-height: 1; transform-origin: left center; }
+    #xpSum.pop { animation: xppop .2s ease-out; }
+    @keyframes xppop { from { transform: scale(1.6); color: #fff; } }
+    #xpLines { font-size: 14px; letter-spacing: .08em; color: #efe2c4; line-height: 1.45; margin-top: 4px; }
+    #xpLines div { animation: xpline .2s ease-out; }
+    @keyframes xpline { from { opacity: 0; transform: translateX(-10px); } }
+    /* lunette de l'arquebuse : verre rond cerclé de laiton, croisillon gradué */
+    #scope { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 37.6vh, #8a6a30 37.8vh, #3a2a12 39vh, #060403 39.4vh); }
+    #scope::before, #scope::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(15,10,6,.85); }
+    #scope::before { width: 75vh; height: 2px; margin: -1px 0 0 -37.5vh; }
+    #scope::after { height: 75vh; width: 2px; margin: -37.5vh 0 0 -1px; }
+    #scope i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -4.5px 0 0 -4.5px; border: 1px solid #b3261e; transform: rotate(45deg); z-index: 1; }
+    #lead { position: absolute; left: 32px; bottom: 122px; font-size: 16px; font-style: italic; color: #f0c040; }
     #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #f3d79a; box-shadow: 0 0 3px #000; }
-    #hitmark::before { left: 14px; top: 0; width: 2px; height: 30px; }
-    #hitmark::after { top: 14px; left: 0; height: 2px; width: 30px; }
+    #hitmark::before { left: 15.5px; top: 0; width: 3px; height: 34px; }
+    #hitmark::after { top: 15.5px; left: 0; height: 3px; width: 34px; }
     #hitmark.kill::before, #hitmark.kill::after { background: #e0583c; }
     #topLeft { position: absolute; left: 18px; top: 14px; font-size: 13px; color: rgba(205,184,143,.7); }
     /* en haut au centre : compteurs sur un filet gradué, façon boussole */
@@ -100,7 +119,10 @@
 <div id="hud">
   <div id="vignette"></div>
   <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+  <div id="scope"><i></i></div>
   <div id="hitmark"></div>
+  <div id="xp"><div id="xpSum"></div><div id="xpLines"></div></div>
+  <div id="lead" class="hidden">Tu portes la couronne</div>
   <div id="banner"></div>
   <div id="protect" class="hidden">Protégé · tire ou frappe pour entrer dans le combat</div>
   <div id="topLeft"><span id="fps">— img/s</span></div>
@@ -121,7 +143,7 @@
   <div id="bottomRight">
     <div class="wpn"><span id="weaponName">Arbalète</span><span id="ammoBig"></span></div>
     <div class="rule"></div>
-    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div></div>
+    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div><div data-w="2" class="hidden"></div></div>
     <div id="speedBox"><span id="speed">0</span> m/s</div>
   </div>
 </div>
@@ -145,6 +167,7 @@
       <span><kbd>C</kbd> au sol : glissade (maintenir) · en l'air : piqué</span>
       <span><kbd>Flèches</kbd> viser au clavier · <kbd>Entrée</kbd> tirer</span>
       <span><kbd>1</kbd> <kbd>2</kbd> <kbd>Q</kbd> molette : changer d'arme</span>
+      <span>Arquebuse à lunette (plateforme centrale) : <kbd>clic droit</kbd> ou <kbd>V</kbd> viser</span>
     </div>
     <div class="muted" style="font-size:14px;margin-bottom:6px">Astuces : sauter pendant une glissade garde toute la vitesse · sauter juste après un piqué = rebond plus haut ·
       Espace contre un mur = saut mural (3 de suite) · boule de feu sous ses pieds = saut propulsé · <kbd>Échap</kbd> pause.</div>
@@ -152,6 +175,12 @@
       <label><span>Sensibilité souris : <b id="sensVal">1.0</b></span><input id="sens" type="range" min="0.2" max="3" step="0.1" value="1"></label>
       <label><span>Vitesse de visée au clavier : <b id="keyTurnVal">2.2</b></span><input id="keyTurn" type="range" min="0.5" max="4" step="0.1" value="2.2"></label>
       <label><span>Champ de vision : <b id="fovVal">90°</b></span><input id="fov" type="range" min="70" max="120" step="1" value="90"></label>
+      <label>Visée à la lunette
+        <select id="aim">
+          <option value="hold" selected>Maintenir le clic droit</option>
+          <option value="toggle">Un clic pour viser, un clic pour quitter</option>
+        </select>
+      </label>
       <label>Qualité
         <select id="quality">
           <option value="0.5">Basse (PC lent)</option>

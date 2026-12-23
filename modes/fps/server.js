@@ -20,6 +20,9 @@ const MAX_KILLS_PER_SEC = 6;     // mode robots : garde-fou sur les robots annon
 // PvP
 const HP = 100;
 const DMG = { body: 34, head: 68, punch: 40, rocketMax: 90 };
+// Arquebuse à lunette (arme bonus) : posée sur la plateforme centrale, un tir = étourdi, 5 balles.
+// Vidée : elle revient au centre après 30 s ; porteur étourdi, parti ou déconnecté : après 5 s.
+const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, dmg: 100, rate: 1200, respawn: 30000, dropped: 5000, range: 90 };
 const RATE = { revolver: 280, rocket: 800, punch: 400 };   // ms minimum entre deux actions (≈ cadence du jeu)
 const ARENA = 30;                // demi-taille de l'arène (m), identique à game.js
 const PROTECT_MS = 4000;         // protection après chaque retour dans l'arène (finit dès qu'on attaque)
@@ -86,7 +89,7 @@ class FpsSession extends Session {
     Object.assign(p, {
       ammo: [0, 0], kills: 0, downs: 0, killTimes: [],
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0, sl: 0, hp: HP, invulnUntil: 0,
-      last: { shoot: 0, rocket: 0, punch: 0 }, pendingRevive: false, spawned: false,
+      last: { shoot: 0, rocket: 0, punch: 0, snipe: 0 }, sniper: 0, pendingRevive: false, spawned: false,
     });
   }
 
@@ -98,6 +101,8 @@ class FpsSession extends Session {
   sendAmmo(p) { this.emitTo(p, 'fps:ammo', p.ammo.slice()); }
 
   onStart(now) {
+    this.sniper = { available: true, holder: null, respawnAt: 0 };
+    for (const p of this.players.values()) p.sniper = 0;
     this.nextBurstAt = now + this.freq.every;
     const ids = [];
     for (const p of this.players.values()) {
@@ -181,7 +186,19 @@ class FpsSession extends Session {
   attacked(p) { p.invulnUntil = 0; p.guard = false; }
 
   // étourdi : la question arrive un peu plus tard (update)
-  stun(p) { p.reviveAt = Date.now() + STUN_DELAY; }
+  stun(p) {
+    p.reviveAt = Date.now() + STUN_DELAY;
+    if (p.sniper) this.dropSniper(p, SNIPER.dropped);
+  }
+
+  // l'arquebuse quitte son porteur et revient au centre après un délai
+  dropSniper(p, delay) {
+    p.sniper = 0;
+    this.emitTo(p, 'fps:sniperAmmo', { ammo: 0 });
+    this.sniper = { available: false, holder: null, respawnAt: Date.now() + delay };
+  }
+
+  sniperState() { return { available: this.sniper.available }; }
 
   damage(target, amount, attacker, push) {
     if (!this.canHit(attacker, target) || amount <= 0) return;
@@ -225,6 +242,27 @@ class FpsSession extends Session {
       if (t && this.canHit(p, t) && dist3(p, t) < 90) this.damage(t, data.head ? DMG.head : DMG.body, p);
       const e = Array.isArray(data.e) ? data.e.slice(0, 3).map(v => num(v)) : null;
       this.emitAll('fps:shot', { id: p.id, e });
+      return;
+    }
+    if (type === 'pickup') {
+      if (!this.sniper.available || p.hp <= 0 || p.reviveAt || dist3(p, SNIPER) > 3) return;
+      this.sniper = { available: false, holder: p, respawnAt: 0 };
+      p.sniper = SNIPER.ammo;
+      this.emitTo(p, 'fps:sniperAmmo', { ammo: p.sniper });
+      this.emitAll('fps:sniper', this.sniperState());
+      return;
+    }
+    if (type === 'snipe') {
+      if (p.sniper <= 0 || p.hp <= 0 || now - p.last.snipe < SNIPER.rate - 100) return;
+      p.last.snipe = now;
+      p.sniper--;
+      this.attacked(p);
+      const t = data.hit ? this.findTarget(data.hit) : null;
+      if (t && this.canHit(p, t) && dist3(p, t) < SNIPER.range) this.damage(t, SNIPER.dmg, p);
+      const e = Array.isArray(data.e) ? data.e.slice(0, 3).map(v => num(v)) : null;
+      this.emitAll('fps:shot', { id: p.id, e, k: 's' });
+      if (p.sniper <= 0) this.dropSniper(p, SNIPER.respawn);
+      else this.emitTo(p, 'fps:sniperAmmo', { ammo: p.sniper });
       return;
     }
     if (type === 'rocket') {
@@ -319,13 +357,24 @@ class FpsSession extends Session {
       }
     }
     // PvP : position de tout le monde, ~15 fois par seconde
+    if (this.pvp) {
+      const sn = this.sniper, h = sn.holder;
+      if (h && !h.connected) this.dropSniper(h, SNIPER.dropped);
+      else if (!sn.available && !h && now >= sn.respawnAt) { sn.available = true; this.emitAll('fps:sniper', this.sniperState()); }
+      // rappel régulier : pour ceux qui viennent d'arriver
+      if (this.tickCount % 30 === 0) this.emitAll('fps:sniper', this.sniperState());
+    }
     if (this.pvp && this.tickCount % 2 === 0) {
+      // couronne : le premier du classement (au moins un étourdi)
+      let lead = null;
+      for (const p of this.players.values()) if (p.kills > 0 && (!lead || p.kills > lead.kills)) lead = p;
       const ps = [];
       for (const p of this.players.values()) {
         if (p.state !== 'play' || p.guard) continue;
         ps.push({
           i: p.id, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
           w: +p.yaw.toFixed(3), t: +p.pitch.toFixed(2), sl: p.sl, h: Math.round(p.hp), v: now < p.invulnUntil ? 1 : 0,
+          c: p === lead ? 1 : 0,
         });
       }
       this.emitAll('fps:state', ps);

@@ -45,9 +45,7 @@
       $('#quizProgress').textContent = `Question ${data.progress.index} sur ${data.progress.total}`;
       $('#qGloss').classList.add('hidden');
       document.querySelector('#quiz .quiz-box').classList.remove('done');
-      // lettrine enluminée sur la première lettre (si la question commence par une lettre)
-      const first = /^\p{L}/u.test(data.text) ? data.text[0] : '';
-      $('#qText').replaceChildren(...(first ? [el('span', { class: 'initial' }, first), data.text.slice(1)] : [data.text]));
+      $('#qText').textContent = data.text;
       $('#qHint').classList.toggle('hidden', !data.multi);
       $('#qFoot').replaceChildren(data.multi
         ? el('div', { class: 'qrow' }, el('button', { class: 'qbtn', id: 'qValidate', onclick: submit, disabled: true }, 'Valider ', el('small', null, '· Entrée')))

@@ -56,6 +56,8 @@
       socket.on('fps:shot', m => live({ t: 'shot', ...m }));
       socket.on('fps:rocket', m => live({ t: 'rocket', ...m }));
       socket.on('fps:boom', m => live({ t: 'boom', ...m }));
+      socket.on('fps:sniper', m => live({ t: 'sniper', ...m }));
+      socket.on('fps:sniperAmmo', m => send({ t: 'sniperAmmo', ...m }));
       socket.on('fps:hit', m => send({ t: 'hit', ...m }));
       socket.on('fps:hitconfirm', m => send({ t: 'hitconfirm', ...m }));
       socket.on('you:scored', m => { kills = m.stuns; send({ t: 'scored', ...m }); });
@@ -88,7 +90,7 @@
     };
   }
 
-  const PVP_ACTIONS = ['pos', 'shoot', 'rocket', 'boom', 'punch', 'guard'];
+  const PVP_ACTIONS = ['pos', 'shoot', 'rocket', 'boom', 'punch', 'guard', 'pickup', 'snipe'];
 
   // Vue du prof : grand classement en direct (+ carte vue du dessus en PvP)
   function createSpectator(ctx) {
@@ -213,6 +215,7 @@
       if (me && m.e) fx.push({ kind: 'shot', x: me.x, z: me.z, x2: m.e[0], z2: m.e[2], t: performance.now() });
     });
     socket.on('fps:rocket', m => send({ t: 'rocket', ...m }));
+    socket.on('fps:sniper', m => send({ t: 'sniper', ...m }));
     socket.on('fps:boom', m => { send({ t: 'boom', ...m }); fx.push({ kind: 'boom', x: m.p[0], z: m.p[2], t: performance.now() }); });
     socket.on('host:stats', rows => {
       let changed = false;

@@ -8,16 +8,23 @@ Les plus récentes en haut.
 ## Session 14 — 23 décembre 2026 · Suggestions, lettrine, armes Sketchfab
 
 **Décisions**
-- Lettrine des questions en gothique (UnifrakturMaguntia) jugée « affreuse » par Tirtho : remplacée par **Cinzel**
-  (capitales romaines gravées, OFL), plus classique mais encore médiévale. Aussi pour « Nota ». Les titres
-  restent en gothique.
+- Plus de lettrine du tout dans les questions et le diaporama (gothique jugée « affreuse », puis Cinzel essayée :
+  « fais juste la question normale »). « Nota » reste en Cinzel, les titres en gothique.
+- Fusil : modèle « AWP Dragon Lore » de Sketchfab **pas utilisé** (copie d'une arme et d'une peinture de CS:GO, et le
+  dépôt est public, même si la page affiche CC BY). À la place, une **arquebuse à lunette** originale, dans le thème.
+- Visée maintenue par défaut, bascule en réglage : Tirtho veut tester les deux.
+- Les points du viseur sont visuels seulement, pour ne pas changer le classement.
 
 **Réalisé**
 - Suggestions du 23 déc. notées dans la roadmap (sniper, cartes, emotes, couronne, CTF, couteau).
-- Lettrine et « Nota » en Cinzel (fenêtre de questions et diaporama).
+- Questions sans lettrine.
+- Arquebuse à lunette (robots et PvP), hitmarker et points, couronne du premier. Vérifié avec deux robots côté
+  serveur (distance de ramassage, un tir = étourdi, cadence, 5 balles, retour). v0.18.0.
 
 **Reste ouvert**
-- Voir ci-dessous au fil de la session.
+- Couteau : modèle « Kerambit » (Quantek Studio, CC BY 4.0, à créditer) reçu, 1,5 million de triangles et textures 4K :
+  à alléger avant de l'intégrer. Remplace l'épée ou s'ajoute ? À décider avec Tirtho.
+- Emotes, autres cartes, CTF.
 
 ---
 

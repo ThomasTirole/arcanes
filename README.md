@@ -119,7 +119,7 @@ Images de la carte : pack **Medieval RTS de Kenney** (www.kenney.nl), licence CC
 Thème **manuscrit enluminé**, revu en v0.14 **façon Kingdom Come: Deliverance** (`public/css/style.css`) :
 **sobre pendant le jeu, parchemin pour lire.** Des feuillets de **vélin** sur un **mur de pierre** sombre, encre
 brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rouges autour des feuillets. Titres en
-écriture gothique (**UnifrakturMaguntia**), lettrines et « Nota » en capitales romaines (**Cinzel**), texte en
+écriture gothique (**UnifrakturMaguntia**), « Nota » en capitales romaines (**Cinzel**), texte en
 **Alegreya** ; polices embarquées dans `public/fonts/`
 (licence OFL, pas de Google Fonts). Boutons : des **bandeaux entre deux filets d'or** (principal : vermillon).
 
@@ -127,7 +127,7 @@ brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rou
   filet gradué (façon boussole), « Vigueur » en barre fine, « Élan » (dash) en losanges, arme en italique avec le
   nombre de munitions en grand, viseur point + quatre traits. Horloge de la partie sans cadre.
 - **Fenêtre de questions** : le jeu reste derrière, flou et assombri ; seule la question est sur un feuillet, avec
-  une **lettrine enluminée** ; le temps est une **mèche qui se consume** (braise au bout) ; les réponses sont des
+  sans lettrine ; le temps est une **mèche qui se consume** (braise au bout) ; les réponses sont des
   **répliques**, comme des choix de dialogue (numéro, bandeau doré au survol, losange pour les questions à
   plusieurs réponses). Après la réponse : bonne réponse en vert, choix faux barré en rouge (« ton choix »,
   « la bonne réponse », « oubliée »), explication écrite sur le feuillet comme une glose (**Nota**), bouton
@@ -188,6 +188,14 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   roulis de caméra, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
   (parade : soin + arrêt sur image) ; étourdir un brigand au contact soigne un peu
 - **Compteur de style** D → C → B → A → S (variété et prise de risque : en l'air, tête, poing, parade…)
+- **Arquebuse à lunette** (arme bonus, robots et PvP) : posée sur la plateforme centrale, on la ramasse en passant
+  dessus. **5 balles, un tir = étourdi**. Visée au **clic droit maintenu** (ou `V`) ; réglage « Visée à la lunette »
+  dans le menu pour passer en bascule. Précise dès que la visée est à moitié levée (le quickscope marche),
+  dispersée à la hanche. Vidée, elle revient au centre après 30 s ; après 5 s si le porteur est étourdi. En PvP le
+  serveur décide de tout (`SNIPER` dans `server.js`). Modèle et sons faits maison.
+- **Hitmarker et points** : croix qui claque avec un petit son, et points à côté du viseur (« +160 ») qui
+  s'additionnent. Purement visuel : le classement reste au nombre d'étourdis.
+- **Couronne** d'or au-dessus du premier du classement (PvP) ; le premier voit « Tu portes la couronne ».
 - Armes : **arbalète** (tir instantané, tête = dégâts doublés ; dessinée par le code : la corde claque au tir et
   se retend pendant le rechargement, le carreau glisse sur le rail, les carreaux restent plantés 8 s dans les
   murs) et **bâton de feu** : une **grosse boule de

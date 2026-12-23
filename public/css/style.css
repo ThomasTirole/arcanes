@@ -39,7 +39,7 @@
 
   --gothic: 'UnifrakturMaguntia', 'Old English Text MT', 'Times New Roman', serif;
   --title: var(--gothic);
-  /* capitales romaines gravées (lettrines, « Nota ») : médiéval mais lisible */
+  /* capitales romaines gravées (« Nota ») : médiéval mais lisible */
   --initial: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --serif: 'Alegreya', Georgia, 'Times New Roman', serif;
   font-family: var(--serif);
@@ -183,11 +183,7 @@ kbd { background: var(--bg2); border: 1px solid var(--muted); border-bottom-widt
 .quiz-title[data-reason=revive], .quiz-title[data-reason=reload] { color: var(--vermilion); }
 .quiz-prog { color: var(--vermilion); white-space: nowrap; }
 #quizHeader { display: flex; gap: 8px; text-transform: none; letter-spacing: 0; }
-.qtext { font-size: 31px; font-weight: 500; line-height: 1.25; text-align: left; margin: 0; white-space: pre-wrap; min-height: 2.5em; }
-/* lettrine enluminée : première lettre de la question */
-.qtext .initial { float: left; font-family: var(--initial); font-weight: 700; font-size: 2em; line-height: 1; color: #e9cf8e;
-  background: var(--lapis); border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6);
-  padding: 8px 14px 6px; margin: 2px 18px 0 0; min-width: 1em; text-align: center; }
+.qtext { font-size: 31px; font-weight: 500; line-height: 1.25; text-align: left; margin: 0; white-space: pre-wrap; }
 .qhint { color: var(--vermilion); font-style: italic; font-size: 18px; margin: 12px 0 0; clear: both; }
 /* explication, écrite comme une glose dans la marge (après la réponse) */
 .qgloss { clear: both; display: flex; gap: 14px; align-items: baseline; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(143, 35, 20, .35); animation: qfade .3s; }
@@ -300,8 +296,6 @@ table.board tr.me td { background: rgba(176, 131, 42, .18); }
 .sl-page::after { inset: 12px; border: 1px solid rgba(143, 35, 20, .3); }
 .sl-q { display: flow-root; }
 .sl-q p { margin: 0; font-size: clamp(26px, 3.1vw, 46px); line-height: 1.22; }
-.sl-q .initial { float: left; font-family: var(--initial); font-weight: 700; font-size: clamp(48px, 5.4vw, 82px); line-height: 1; text-align: center; min-width: 1em; color: #e9cf8e; background: var(--lapis);
-  border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6); padding: 10px 16px 4px; margin: 4px 22px 4px 0; }
 .sl-multi { margin-top: 10px; font-style: italic; color: var(--vermilion); font-size: 20px; }
 .sl-answers { margin-top: 2.4vh; display: flex; flex-direction: column; clear: both; }
 .sl-ans { display: grid; grid-template-columns: 34px minmax(0, 1.1fr) minmax(0, 1fr) 130px; align-items: center; gap: 20px; padding: 1.1vh 10px;

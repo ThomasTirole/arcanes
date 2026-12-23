@@ -41,11 +41,12 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 - [ ] **[idée]** (3 déc.) **Easter egg** : arme secrète tout en haut d'une tour du FPS, clin d'œil aux snipers de
   MW2 (quickscope, 360 no-scope). Modèle et sons à faire nous-mêmes (pas ceux du jeu : propriété d'Activision)
 - [ ] **Suggestions du 23 déc.** (FPS) :
-  - [ ] **Fusil de précision au milieu de la carte** (façon AWP de CS) : un tir = étourdi, **5 munitions**,
-        **quickscope** possible. Modèle et sons faits maison (à fusionner avec l'easter egg ci-dessus ?)
+  - [x] **[fait]** (session 14) **Fusil de précision au milieu de la carte** : arquebuse à lunette, un tir = étourdi,
+        5 balles, quickscope ; visée maintenue ou à bascule (**à tester en classe pour choisir**)
+  - [x] **[fait]** (session 14) **Hitmarker + points** qui s'affichent au viseur
   - [ ] **Autres cartes / autres dispositions** du village
   - [ ] **Emotes** (danses façon Fortnite) : animations originales, pas celles de Fortnite
-  - [ ] **Couronne au-dessus du premier** du classement pendant la partie
+  - [x] **[fait]** (session 14) **Couronne au-dessus du premier** du classement pendant la partie
   - [ ] **Mode CTF** (capture du drapeau) avec une carte spécifique
   - [ ] **Couteau en main** comme sur CS, avec des animations d'inspection (façon karambit : tourner, lancer)
 

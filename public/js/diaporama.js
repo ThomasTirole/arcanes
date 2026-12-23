@@ -20,7 +20,6 @@
       const answered = q.asked - (q.timeouts || 0);
       const pctOf = n => (answered ? Math.round((n / answered) * 100) : 0);
       const most = Math.max(1, ...(q.picks || [0]));
-      const first = /^\p{L}/u.test(q.text) ? q.text[0] : '';
       const pct = Math.round((q.correct / q.asked) * 100);
       const hasty = q.hasty || 0;
 
@@ -40,8 +39,7 @@
           el('span', { class: 'sl-count' }, el('b', null, String(i + 1)), ` / ${qs.length}`)),
         el('div', { class: 'sl-page' },
           el('div', { class: 'sl-q' },
-            first ? el('span', { class: 'initial' }, first) : '',
-            el('p', null, first ? q.text.slice(1) : q.text)),
+            el('p', null, q.text)),
           good.size > 1 ? el('div', { class: 'sl-multi' }, `${good.size} bonnes réponses à cocher`) : '',
           el('div', { class: 'sl-answers' }, rows),
           revealed && q.explanation ? el('div', { class: 'sl-nota' }, el('span', { class: 'nota' }, 'Nota'), el('p', null, q.explanation)) : ''),
