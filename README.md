@@ -188,11 +188,18 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   roulis de caméra, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
   (parade : soin + arrêt sur image) ; étourdir un brigand au contact soigne un peu
 - **Compteur de style** D → C → B → A → S (variété et prise de risque : en l'air, tête, poing, parade…)
-- **Arquebuse à lunette** (arme bonus, robots et PvP) : posée sur la plateforme centrale, on la ramasse en passant
+- **AWP** (arme bonus, robots et PvP) : posé sur la plateforme centrale, on le ramasse en passant
   dessus. **5 balles, un tir = étourdi**. Visée au **clic droit maintenu** (ou `V`) ; réglage « Visée à la lunette »
   dans le menu pour passer en bascule. Précise dès que la visée est à moitié levée (le quickscope marche),
-  dispersée à la hanche. Vidée, elle revient au centre après 30 s ; après 5 s si le porteur est étourdi. En PvP le
-  serveur décide de tout (`SNIPER` dans `server.js`). Modèle et sons faits maison.
+  dispersée à la hanche. Vidé, il revient au centre après 30 s ; après 5 s si le porteur est étourdi. En PvP le
+  serveur décide de tout (`SNIPER` dans `server.js`). Sons faits maison ; si le modèle ne charge
+  pas, un fusil dessiné par le code le remplace.
+- **Karambit** (touche `4` ou molette) : clic = frapper (mêmes dégâts et portée que l'épée, sans parade), `F` =
+  l'inspecter (il tourne autour de l'index). L'épée reste au clic droit. En PvP, les autres ne voient pas encore
+  quelle arme on tient.
+- Modèles Sketchfab allégés par `scripts/assets/prepare-armes-sketchfab.mjs` : AWP d'**Aronvctr**
+  (**CC BY-NC-SA 4.0 : usage non commercial seulement**), karambit de **Quantek Studio** (CC BY 4.0). Crédits dans
+  `modes/fps/public/assets/LICENSE-*.txt`.
 - **Hitmarker et points** : croix qui claque avec un petit son, et points à côté du viseur (« +160 ») qui
   s'additionnent. Purement visuel : le classement reste au nombre d'étourdis.
 - **Couronne** d'or au-dessus du premier du classement (PvP) ; le premier voit « Tu portes la couronne ».

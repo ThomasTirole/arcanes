@@ -20,7 +20,7 @@ const MAX_KILLS_PER_SEC = 6;     // mode robots : garde-fou sur les robots annon
 // PvP
 const HP = 100;
 const DMG = { body: 34, head: 68, punch: 40, rocketMax: 90 };
-// Arquebuse à lunette (arme bonus) : posée sur la plateforme centrale, un tir = étourdi, 5 balles.
+// AWP (arme bonus) : posé sur la plateforme centrale, un tir = étourdi, 5 balles.
 // Vidée : elle revient au centre après 30 s ; porteur étourdi, parti ou déconnecté : après 5 s.
 const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, dmg: 100, rate: 1200, respawn: 30000, dropped: 5000, range: 90 };
 const RATE = { revolver: 280, rocket: 800, punch: 400 };   // ms minimum entre deux actions (≈ cadence du jeu)
@@ -191,7 +191,7 @@ class FpsSession extends Session {
     if (p.sniper) this.dropSniper(p, SNIPER.dropped);
   }
 
-  // l'arquebuse quitte son porteur et revient au centre après un délai
+  // l'AWP quitte son porteur et revient au centre après un délai
   dropSniper(p, delay) {
     p.sniper = 0;
     this.emitTo(p, 'fps:sniperAmmo', { ammo: 0 });

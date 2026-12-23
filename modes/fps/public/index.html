@@ -40,8 +40,8 @@
     #xpLines { font-size: 14px; letter-spacing: .08em; color: #efe2c4; line-height: 1.45; margin-top: 4px; }
     #xpLines div { animation: xpline .2s ease-out; }
     @keyframes xpline { from { opacity: 0; transform: translateX(-10px); } }
-    /* lunette de l'arquebuse : verre rond cerclé de laiton, croisillon gradué */
-    #scope { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 37.6vh, #8a6a30 37.8vh, #3a2a12 39vh, #060403 39.4vh); }
+    /* lunette de l'AWP : verre rond, bague d'acier, croisillon */
+    #scope { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 37.6vh, #4a4d50 37.8vh, #17181a 39vh, #060403 39.4vh); }
     #scope::before, #scope::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(15,10,6,.85); }
     #scope::before { width: 75vh; height: 2px; margin: -1px 0 0 -37.5vh; }
     #scope::after { height: 75vh; width: 2px; margin: -37.5vh 0 0 -1px; }
@@ -143,7 +143,7 @@
   <div id="bottomRight">
     <div class="wpn"><span id="weaponName">Arbalète</span><span id="ammoBig"></span></div>
     <div class="rule"></div>
-    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div><div data-w="2" class="hidden"></div></div>
+    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div><div data-w="2" class="hidden"></div><div data-w="3" class="hidden"></div></div>
     <div id="speedBox"><span id="speed">0</span> m/s</div>
   </div>
 </div>
@@ -167,7 +167,8 @@
       <span><kbd>C</kbd> au sol : glissade (maintenir) · en l'air : piqué</span>
       <span><kbd>Flèches</kbd> viser au clavier · <kbd>Entrée</kbd> tirer</span>
       <span><kbd>1</kbd> <kbd>2</kbd> <kbd>Q</kbd> molette : changer d'arme</span>
-      <span>Arquebuse à lunette (plateforme centrale) : <kbd>clic droit</kbd> ou <kbd>V</kbd> viser</span>
+      <span>AWP (plateforme centrale) : <kbd>clic droit</kbd> ou <kbd>V</kbd> viser</span>
+      <span><kbd>4</kbd> karambit : <kbd>clic</kbd> frapper · <kbd>F</kbd> inspecter</span>
     </div>
     <div class="muted" style="font-size:14px;margin-bottom:6px">Astuces : sauter pendant une glissade garde toute la vitesse · sauter juste après un piqué = rebond plus haut ·
       Espace contre un mur = saut mural (3 de suite) · boule de feu sous ses pieds = saut propulsé · <kbd>Échap</kbd> pause.</div>

@@ -12,6 +12,9 @@ Les plus récentes en haut.
   « fais juste la question normale »). « Nota » reste en Cinzel, les titres en gothique.
 - Fusil : modèle « AWP Dragon Lore » de Sketchfab **pas utilisé** (copie d'une arme et d'une peinture de CS:GO, et le
   dépôt est public, même si la page affiche CC BY). À la place, une **arquebuse à lunette** originale, dans le thème.
+- Deuxième modèle fourni par Tirtho, adopté : « L11A3/AWP/AWM » d'Aronvctr, un vrai fusil modélisé par l'auteur, en
+  CC BY-NC-SA 4.0. **À retirer si Arcanes devient un jour payant.** L'arquebuse reste en secours si le fichier ne charge pas.
+- Karambit en plus de l'épée (touche 4), pas à sa place : l'épée garde la parade.
 - Visée maintenue par défaut, bascule en réglage : Tirtho veut tester les deux.
 - Les points du viseur sont visuels seulement, pour ne pas changer le classement.
 
@@ -20,10 +23,12 @@ Les plus récentes en haut.
 - Questions sans lettrine.
 - Arquebuse à lunette (robots et PvP), hitmarker et points, couronne du premier. Vérifié avec deux robots côté
   serveur (distance de ramassage, un tir = étourdi, cadence, 5 balles, retour). v0.18.0.
+- AWP (23 000 → 10 650 triangles) et karambit (1,5 million → 6 000 triangles, 93 Mo → 74 Ko ; textures remplacées par
+  deux matières unies, elles cassaient à l'allègement). Animations du karambit par le code : sortie, coups
+  alternés, inspection. Bruit de culasse de l'AWP. v0.19.0.
 
 **Reste ouvert**
-- Couteau : modèle « Kerambit » (Quantek Studio, CC BY 4.0, à créditer) reçu, 1,5 million de triangles et textures 4K :
-  à alléger avant de l'intégrer. Remplace l'épée ou s'ajoute ? À décider avec Tirtho.
+- L'arme tenue n'est pas visible dans la main des autres joueurs.
 - Emotes, autres cartes, CTF.
 
 ---

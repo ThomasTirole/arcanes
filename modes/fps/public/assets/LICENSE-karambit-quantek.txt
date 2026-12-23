@@ -1,0 +1,14 @@
+Karambit (models/karambit.glb)
+Model Information:
+* title:	Kerambit
+* source:	https://sketchfab.com/3d-models/kerambit-1de087f54f9a4a3fbc02409149e0cbcd
+* author:	Quantek Studio (https://sketchfab.com/QuantekStudio)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Kerambit" (https://sketchfab.com/3d-models/kerambit-1de087f54f9a4a3fbc02409149e0cbcd) by Quantek Studio (https://sketchfab.com/QuantekStudio) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Modifié pour Arcanes : géométrie très allégée, textures remplacées par deux couleurs unies.

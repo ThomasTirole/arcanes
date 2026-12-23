@@ -44,9 +44,10 @@ const P = {
 const WEAPONS = [
   { name: 'Arbalète', rate: 0.32, dmg: 40, kick: 0.035, color: 0xffe2a8 },        // tir instantané (carreaux)
   { name: 'Bâton de feu', rate: 0.85, dmg: 95, splash: 3.6, speed: 30, kick: 0.06, color: 0xf97316 },
-  { name: 'Arquebuse à lunette', rate: 1.2, dmg: 1000, kick: 0.09, color: 0xffd9a0 },   // arme bonus, 5 balles
+  { name: 'AWP', rate: 1.2, dmg: 1000, kick: 0.09, color: 0xffd9a0 },   // arme bonus, 5 balles
+  { name: 'Karambit', rate: 0.45, kick: 0, color: 0xffffff },   // corps à corps, sans munitions
 ];
-// Arquebuse à lunette : posée sur la plateforme centrale (mêmes valeurs que SNIPER dans server.js)
+// AWP : posé sur la plateforme centrale (mêmes valeurs que SNIPER dans server.js)
 const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, respawn: 30000, fov: 22, spread: 0.09 };
 let sniperAmmo = 0, sniperHere = true, sniperBackAt = 0, pickupAskedAt = 0;
 let ads = 0, aiming = false;     // ads : 0 = à la hanche, 1 = œil dans la lunette
@@ -519,7 +520,7 @@ function updateBolts(dt, now) {
   while (stuckBolts.length && stuckBolts[0].until < now) scene.remove(stuckBolts.shift().b);
 }
 
-// ------------------------------------------------------------------ arquebuse à lunette (dessinée par le code)
+// ------------------------------------------------------------------ fusil de secours (dessiné par le code), si awp.glb ne charge pas
 // Long canon octogonal, fût en noyer cerclé de laiton, crosse courbe, lunette d'astronome et mèche allumée.
 function makeArquebus() {
   const g = new THREE.Group();
@@ -553,7 +554,7 @@ camera.add(gun);
 gun.position.set(0.32, -0.3, -0.55);
 const gunMat = new THREE.MeshLambertMaterial({ color: 0x3f3a5a });
 const gunAccent = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-const gunParts = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+const gunParts = [new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
 {
   gunParts[0].add(crossbow.g);
   const g1 = gunParts[1];
@@ -614,6 +615,58 @@ function fitModel(obj, length) {
 }
 
 // armes médiévales : bâton du clerc (boule de feu), épée du guerrier
+// AWP (Sketchfab, canon vers +z) : même place que le fusil de secours, gueule en (0, 0.02, -1.03)
+function awpModel(src) {
+  const m = src.clone();
+  m.scale.setScalar(1.35 / 137.6);
+  m.rotation.y = Math.PI;
+  m.position.set(0, -0.13, 0);
+  return m;
+}
+// karambit : tout tourne autour de l'anneau du manche (l'index y passe)
+const knifeHold = new THREE.Group(), knifeSpin = new THREE.Group();
+knifeHold.add(knifeSpin);
+gunParts[3].add(knifeHold);
+let knifeReady = false, knifeDraw = 0, knifeSwing = 0, knifeSide = 1, knifeInspect = 0;
+function setArms(arms) {
+  gunParts[2].clear(); gunParts[2].add(awpModel(arms.awp));
+  const prop = sniperProp.children[0];
+  prop.clear(); prop.add(awpModel(arms.awp));
+  const k = arms.knife; k.position.set(-0.32, -0.185, 0);
+  const s = new THREE.Group(); s.add(k); s.scale.setScalar(0.36);
+  knifeSpin.add(s);
+  knifeReady = true;
+  updateAmmoHud();
+}
+const ease = x => x * x * (3 - 2 * x), clamp01 = x => Math.max(0, Math.min(1, x));
+const INSPECT_S = 3;
+function inspectKnife() { if (player.weapon === 3 && knifeInspect <= 0 && knifeSwing <= 0) knifeInspect = INSPECT_S; }
+function updateKnife(dt) {
+  if (player.weapon !== 3) return;
+  knifeDraw = Math.max(0, knifeDraw - dt / 0.6);
+  knifeSwing = Math.max(0, knifeSwing - dt / 0.3);
+  knifeInspect = Math.max(0, knifeInspect - dt);
+  let x = 0.06, y = 0.02, z = 0.02, rx = 0.25, ry = -0.75, rz = 0.15, spin = 0;
+  // sortie : deux tours autour de l'index
+  if (knifeDraw > 0) spin = -(1 - ease(1 - knifeDraw)) * Math.PI * 4;
+  if (knifeSwing > 0) {
+    // entaille en travers de l'écran, une fois dans chaque sens
+    const t = 1 - knifeSwing, a = Math.sin(clamp01(t * 1.15) * Math.PI), k = ease(clamp01(t / 0.6));
+    x += a * -0.12 + knifeSide * (0.5 - k) * a * 0.75; y += a * 0.16; z -= a * 0.3;
+    rz += knifeSide * (k - 0.5) * a * 2.2; ry += knifeSide * a * 0.4;
+  } else if (knifeInspect > 0) {
+    // inspection : on lève le couteau, on montre les deux faces, puis il tourne vite autour de l'index
+    const t = 1 - knifeInspect / INSPECT_S;
+    const up = ease(clamp01(t / 0.12)) * ease(clamp01((1 - t) / 0.12));
+    x -= up * 0.24; y += up * 0.24; z += up * 0.05;
+    rx += up * (-0.15 + Math.sin(t * 14) * 0.08); ry += up * 0.75;
+    ry += Math.PI * 2 * ease(clamp01((t - 0.18) / 0.3));
+    spin -= Math.PI * 10 * ease(clamp01((t - 0.5) / 0.38));
+  }
+  knifeHold.position.set(x, y, z);
+  knifeHold.rotation.set(rx, ry, rz);
+  knifeSpin.rotation.z = spin;
+}
 function medievalWeapons() {
   // l'emplacement 0 (arbalète) garde son modèle dessiné par le code
   const looks = [null, ['Cleric', 'Cleric_Staff', 1.15]];
@@ -640,20 +693,20 @@ function medievalWeapons() {
   flash.position.set(0, 0.05, -0.85);
 }
 
-function punch(now) {
+// corps à corps : épée (clic droit / F, pare les projectiles) ou karambit en main (clic gauche)
+function punch(now, knife = false) {
   const p = player;
   if (!p.alive || p.punchCd > 0) return;
   p.punchCd = P.punchRate;
-  punchAnim = 1;
-  slashShown = false;
-  sfx('punch');
+  if (knife) { knifeSwing = 1; knifeSide = -knifeSide; knifeInspect = 0; knifeDraw = 0; }
+  else { punchAnim = 1; slashShown = false; sfx('punch'); }
   fireSound('swish');
   const origin = camera.getWorldPosition(new THREE.Vector3());
   const dir = aimDir();
   let hitSomething = false;
   // parade : renvoie les projectiles ennemis proches dans la direction visée
   for (const sh of enemyShots) {
-    if (sh.player) continue;
+    if (sh.player || knife) continue;
     const to = sh.mesh.position.clone().sub(origin);
     const d = to.length();
     if (d < P.punchRange + 0.8 && to.normalize().dot(dir) > 0.5) {
@@ -677,7 +730,7 @@ function punch(now) {
     const d = to.length();
     if (d < P.punchRange + e.r && to.normalize().dot(dir) > 0.55) {
       e.kb = (e.kb || new THREE.Vector3()).copy(dir).setY(0).normalize().multiplyScalar(14);
-      damageEnemy(e, 45, c.clone().addScaledVector(dir, -e.r), false, 'épée');
+      damageEnemy(e, 45, c.clone().addScaledVector(dir, -e.r), false, knife ? 'karambit' : 'épée');
       burst(c.clone().addScaledVector(dir, -e.r), 0xfff3c4, 10, 7);
       hitSomething = true;
     }
@@ -695,7 +748,9 @@ function hitStop(sec) { stopUntil = performance.now() + sec * 1000; }
 
 var ammoReady = false;   // var : connu avant la déclaration de ammo plus bas
 function selectWeapon(i) {
-  if (i === player.weapon || (i === 2 && sniperAmmo <= 0)) return;
+  if (i === player.weapon || (i === 2 && sniperAmmo <= 0) || (i === 3 && !knifeReady)) return;
+  knifeSwing = 0; knifeInspect = 0;
+  if (i === 3) { knifeDraw = 1; fireSound('swish', 0.6); }
   aiming = false;
   player.weapon = i;
   swapAnim = 1;
@@ -717,6 +772,7 @@ function updateGun(dt) {
   flash.intensity *= Math.exp(-dt * 30);
   updateCrossbow(dt, !EMBED || ammo[0] > 0);
   updateAds(dt);
+  updateKnife(dt);
   player.punchCd = Math.max(0, player.punchCd - dt);
   punchAnim = Math.max(0, punchAnim - dt * (swordMode ? 3.6 : 4));
   const ext = Math.sin(Math.min(1, (1 - punchAnim) * 1.6) * Math.PI);
@@ -778,11 +834,12 @@ function updateAmmoHud() {
       d.innerHTML = `<kbd>3</kbd> ${WEAPONS[2].name}` + (player.weapon !== 2 ? ` · ${sniperAmmo}` : '');
       return;
     }
+    if (i === 3) { d.classList.toggle('hidden', !knifeReady); d.innerHTML = `<kbd>4</kbd> ${WEAPONS[3].name}`; return; }
     d.innerHTML = `<kbd>${i + 1}</kbd> ${WEAPONS[i].name}` + (EMBED && i !== player.weapon ? ` · ${ammo[i]}` : '');
   });
   // gros chiffre : munitions de l'arme en main (rien en entraînement libre : munitions illimitées)
   const big = document.getElementById('ammoBig');
-  const left = player.weapon === 2 ? sniperAmmo : EMBED ? ammo[player.weapon] : null;
+  const left = player.weapon === 3 ? null : player.weapon === 2 ? sniperAmmo : EMBED ? ammo[player.weapon] : null;
   big.textContent = left === null ? '' : String(left);
   big.classList.toggle('empty', left !== null && left <= 0);
 }
@@ -790,6 +847,7 @@ function fire(now) {
   const p = player;
   if (!p.alive || p.cooldown > 0 || swapAnim > 0.3) return;
   if (p.weapon === 2) { fireSniper(); return; }
+  if (p.weapon === 3) { punch(now, true); return; }
   if (EMBED) {
     if (ammo[p.weapon] <= 0) {
       const other = 1 - p.weapon;
@@ -869,6 +927,7 @@ function fireSniper() {
   flash.intensity = 6; flash.color.setHex(WEAPONS[2].color);
   shake(0.18);
   fireSound('arquebus');
+  if (sniperAmmo > 0) setTimeout(() => { if (player.weapon === 2) fireSound('bolt'); }, 480);   // culasse
   const { wallD, hit, rhit, hitD } = traceShot(origin, dir);
   const end = origin.clone().addScaledVector(dir, hitD);
   const muzzle = gun.localToWorld(new THREE.Vector3(0, 0.02, -1));
@@ -889,7 +948,7 @@ function fireSniper() {
 function setSniperAmmo(n) {
   const got = n > 0 && sniperAmmo <= 0;
   sniperAmmo = n;
-  if (got) { banner('Arquebuse à lunette !', '#e3c98f', 1500); sfx('parry'); selectWeapon(2); }
+  if (got) { banner('AWP !', '#e3c98f', 1500); sfx('parry'); selectWeapon(2); }
   else if (n <= 0 && player.weapon === 2) { setTimeout(() => { if (sniperAmmo <= 0) selectWeapon(0); }, 500); }
   updateAmmoHud();
 }
@@ -1068,6 +1127,7 @@ function damageEnemy(e, dmg, at, head, how) {
     if (head) addStyle(60, 'TÊTE');
     if (!player.onGround) addStyle(60, 'EN L\'AIR');
     if (how === 'épée') addStyle(80, 'ÉPÉE');
+    if (how === 'karambit') addStyle(80, 'KARAMBIT');
     if (how === 'arquebuse' && ads < 1) addStyle(80, ads > 0.5 ? 'VISÉE ÉCLAIR' : 'SANS VISER');
     if (how === 'parade') addStyle(120, 'RENVOI');
     if (how === 'piqué') addStyle(80, 'PIQUÉ');
@@ -1417,6 +1477,12 @@ function fireSound(kind, vol = 1) {
         og.gain.setValueAtTime(0.0001, t + d); og.gain.linearRampToValueAtTime(0.07 * vol, t + d + 0.003); og.gain.exponentialRampToValueAtTime(0.0005, t + d + 0.05);
         o.connect(og); og.connect(audio.destination); o.start(t + d); o.stop(t + d + 0.06);
       }
+    } else if (kind === 'bolt') {
+      // culasse : deux déclics de métal, ouvrir puis refermer
+      f.type = 'bandpass'; f.Q.value = 5; f.frequency.setValueAtTime(2100, t); f.frequency.setValueAtTime(1500, t + 0.2);
+      g.gain.setValueAtTime(0.0001, t);
+      for (const d of [0, 0.07, 0.22, 0.3]) { g.gain.setValueAtTime(0.5 * vol, t + d); g.gain.exponentialRampToValueAtTime(0.0005, t + d + 0.045); }
+      src.start(t, Math.random() * 0.5); src.stop(t + 0.4);
     } else if (kind === 'arquebus') {
       // poudre noire : claquement, coup grave, puis longue traîne
       f.type = 'lowpass';
@@ -1725,9 +1791,14 @@ function aimKey(down) {
 }
 document.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimKey(false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('wheel', () => { if (locked) nextWeapon(); });
-// arme suivante : l'arquebuse n'est dans la boucle que si on l'a ramassée
-function nextWeapon() { selectWeapon((player.weapon + 1) % (sniperAmmo > 0 ? 3 : 2)); }
+document.addEventListener('wheel', () => { if (locked) nextWeapon(true); });
+// arme suivante : l'AWP seulement si on l'a ramassé, le karambit seulement à la molette (Q reste rapide)
+function nextWeapon(withKnife = false) {
+  const list = [0, 1];
+  if (sniperAmmo > 0) list.push(2);
+  if (withKnife && knifeReady) list.push(3);
+  selectWeapon(list[(list.indexOf(player.weapon) + 1) % list.length]);
+}
 const paused = () => !menu.classList.contains('hidden') || embedPaused;
 document.addEventListener('keydown', e => {
   if (paused()) {
@@ -1737,11 +1808,12 @@ document.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code)) e.preventDefault();
   if (e.code === 'Space' && !e.repeat) player.jumpQueued = performance.now() / 1000;
-  if (e.code === 'KeyF' && !e.repeat) punch(performance.now());
+  if (e.code === 'KeyF' && !e.repeat) { if (player.weapon === 3) inspectKnife(); else punch(performance.now()); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') doDash();
   if (e.code === 'Digit1' || e.code === 'Numpad1') selectWeapon(0);
   if (e.code === 'Digit2' || e.code === 'Numpad2') selectWeapon(1);
   if (e.code === 'Digit3' || e.code === 'Numpad3') selectWeapon(2);
+  if (e.code === 'Digit4' || e.code === 'Numpad4') selectWeapon(3);
   if (e.code === 'KeyV' && !e.repeat) aimKey(true);
   if (e.code === 'KeyQ') nextWeapon();
   if (e.code === 'KeyC' && !e.repeat && !player.onGround && player.alive && player.dashT <= 0) player.slamming = true;
@@ -2283,6 +2355,7 @@ import('./medieval.js').then(mod => {
   Med.loadLevelAssets()
     .then(() => { Med.dressLevel(scene, levelParts, levelFloor, ARENA); })
     .catch(e => console.warn('Décor médiéval indisponible', e));
+  Med.loadArms().then(setArms).catch(e => console.warn('Armes indisponibles', e));
   Med.loadCharacters()
     .then(() => {
       medievalWeapons();
@@ -2346,4 +2419,4 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // outils de test (captures automatiques) : ?debug
-if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, aim: aimKey, give: setSniperAmmo, sniperProp, onPvpMessage, get ads() { return ads; }, get sniperAmmo() { return sniperAmmo; }, get weapon() { return player.weapon; }, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
+if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, select: selectWeapon, inspect: inspectKnife, knife: (t, s) => { knifeInspect = t; knifeSwing = s; }, aim: aimKey, give: setSniperAmmo, sniperProp, onPvpMessage, get ads() { return ads; }, get sniperAmmo() { return sniperAmmo; }, get weapon() { return player.weapon; }, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };

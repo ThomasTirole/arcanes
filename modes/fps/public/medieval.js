@@ -51,6 +51,18 @@ export async function loadLevelAssets() {
   ready.level = true;
 }
 
+// armes venues de Sketchfab (licences dans assets/) : fusil AWP et karambit
+export async function loadArms() {
+  const [awp, knife] = await Promise.all(['awp', 'karambit'].map(n => gltfLoader.loadAsync(`${BASE}models/${n}.glb`)));
+  for (const g of [awp.scene, knife.scene]) g.traverse(o => {
+    if (!o.isMesh) return;
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    o.material = lambert(o.material);
+    o.frustumCulled = false;
+  });
+  return { awp: awp.scene, knife: knife.scene };
+}
+
 export async function loadCharacters() {
   await Promise.all(CLASSES.map(async c => {
     const g = await gltfLoader.loadAsync(`${BASE}models/${c}.glb`);

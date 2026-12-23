@@ -1,0 +1,15 @@
+Fusil de précision (models/awp.glb)
+Model Information:
+* title:	L11A3/AWP/AWM
+* source:	https://sketchfab.com/3d-models/l11a3awpawm-976f084d925e4f6884a8c1d959c59d38
+* author:	Aronvctr (https://sketchfab.com/Aronvctr)
+
+Model License:
+* license type:	CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions must have the same license.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "L11A3/AWP/AWM" (https://sketchfab.com/3d-models/l11a3awpawm-976f084d925e4f6884a8c1d959c59d38) by Aronvctr (https://sketchfab.com/Aronvctr) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Modifié pour Arcanes : géométrie allégée, verre rendu opaque. Cette version reste sous la même licence CC BY-NC-SA 4.0
+(usage non commercial).
