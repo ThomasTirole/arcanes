@@ -47,6 +47,7 @@ Les plus récentes en haut.
 - Menu du FPS : débordait sur les écrans bas (600 px de haut) ; il défile et le bouton Jouer reste visible. v0.19.1.
 
 **Reste ouvert**
+- « TODO ultime » de Tirtho notée en tête de la roadmap : client PC / Unity / Steam, et serveurs ouverts seulement pendant ses cours.
 - L'arme tenue n'est pas visible dans la main des autres joueurs.
 - CTF. Sons des danses et équilibre de la citadelle jamais testés en classe.
 

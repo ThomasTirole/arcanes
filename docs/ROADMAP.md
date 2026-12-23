@@ -7,6 +7,30 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 
 ---
 
+## TODO ultime — Arcanes en jeu PC (demande du 23 déc. 2026)
+
+**But de Tirtho** : un client à installer (ou une publication Steam), éventuellement un portage Unity, pour se séparer
+de la version web et de son hébergement. Connexion au serveur **obligatoire** pour jouer, et **c'est lui qui ouvre et
+ferme** : le jeu n'est jouable que pendant ses périodes de cours.
+
+- [ ] **Étape 1 — Ouvrir / fermer les serveurs** (faisable dès la version web, resservira au client PC) :
+  - interrupteur « Serveurs ouverts / fermés » pour l'administrateur, message « Les serveurs sont fermés » côté élève
+  - horaires de cours (jours et heures), avec ouverture et fermeture à la main par-dessus
+  - contrôle **côté serveur** : pas de partie créée ni rejointe quand c'est fermé ; fermer ne coupe pas net une partie en cours
+  - [ ] trou actuel : l'entraînement libre `/modes/fps/index.html` (et `/proto/fps`) se joue **sans compte ni partie, à toute heure**
+  - à décider : les collègues invités peuvent-ils ouvrir eux-mêmes, ou seulement Tirtho ?
+- [ ] **Étape 2 — Client PC installable** : le jeu actuel emballé (Electron ou Tauri), connecté au serveur, qui refuse de
+      démarrer si les serveurs sont fermés ou si la version est trop vieille. Presque tout le code est réutilisé
+- [ ] **Étape 3 — Portage Unity** (gros chantier) : client à refaire en C# (FPS, puis Arène, questions, HUD, régie) ;
+      le serveur Node peut rester le même au début, ce qui permet d'avancer mode par mode
+- [ ] **Étape 4 — Steam** : 100 $ par jeu, plusieurs semaines de délai la première fois
+- **À vérifier avant** :
+  - il faudra toujours un serveur quelque part : Infomaniak, ou le PC de Tirtho sur le réseau de l'école (à tester : pare-feu, Wi-Fi)
+  - droits d'installation sur les PC de l'école ; Steam y est-il autorisé, et faut-il un compte Steam par élève ?
+  - licences : l'**AWP est en CC BY-NC-SA** (non commercial) → la remplacer avant toute vente ; karambit CC BY (crédit à afficher)
+
+---
+
 ## Prochaines étapes
 
 **Ordre de priorité fixé par Tirtho le 3 déc. 2026 :**
