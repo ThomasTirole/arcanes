@@ -613,9 +613,20 @@ function setArms(arms) {
 }
 const ease = x => x * x * (3 - 2 * x), clamp01 = x => Math.max(0, Math.min(1, x));
 const INSPECT_S = 3;
-function inspectKnife() { if (player.weapon === 3 && knifeInspect <= 0 && knifeSwing <= 0) knifeInspect = INSPECT_S; }
-function updateKnife(dt) {
+// F relance l'inspection quand on veut, autant de fois qu'on veut (fondu depuis la position en cours) :
+// couteau déjà levé → on repart directement sur les tours
+function inspectKnife() {
   if (player.weapon !== 3) return;
+  const up = knifeInspect > INSPECT_S * 0.12 && knifeInspect < INSPECT_S * 0.88;
+  knifeFrom = { p: knifeHold.position.clone(), q: knifeHold.quaternion.clone(), spin: knifeSpin.rotation.z };
+  knifeBlend = 1; knifeSwing = 0; knifeDraw = 0;
+  knifeInspect = INSPECT_S * (up ? 0.88 : 1);
+  fireSound('swish', 0.35);
+}
+let knifeFrom = null, knifeBlend = 0;
+let quickKnife = 0;      // coup de couteau rapide (clic droit) : le karambit remplace un instant l'arme tenue
+function updateKnife(dt) {
+  if (player.weapon !== 3 && quickKnife <= 0) return;
   knifeDraw = Math.max(0, knifeDraw - dt / 0.6);
   knifeSwing = Math.max(0, knifeSwing - dt / 0.3);
   knifeInspect = Math.max(0, knifeInspect - dt);
@@ -638,6 +649,13 @@ function updateKnife(dt) {
   }
   knifeHold.position.set(x, y, z);
   knifeHold.rotation.set(rx, ry, rz);
+  if (knifeBlend > 0 && knifeFrom) {
+    knifeBlend = Math.max(0, knifeBlend - dt / 0.12);
+    knifeHold.position.lerp(knifeFrom.p, knifeBlend);
+    knifeHold.quaternion.slerp(knifeFrom.q, knifeBlend);
+    const turn = Math.PI * 2, d = knifeFrom.spin - spin;
+    spin += (d - turn * Math.round(d / turn)) * knifeBlend;      // au plus court
+  }
   knifeSpin.rotation.z = spin;
 }
 function medievalWeapons() {
@@ -666,12 +684,14 @@ function medievalWeapons() {
   flash.position.set(0, 0.05, -0.85);
 }
 
-// corps à corps : épée (clic droit / F, pare les projectiles) ou karambit en main (clic gauche)
-function punch(now, knife = false) {
+// corps à corps : karambit (clic droit, F, ou clic gauche s'il est en main), pare les projectiles.
+// L'épée ne sert plus que de secours, si le modèle du karambit n'a pas chargé.
+function punch(now) {
+  const knife = knifeReady;
   const p = player;
   if (!p.alive || p.punchCd > 0) return;
   p.punchCd = P.punchRate;
-  if (knife) { knifeSwing = 1; knifeSide = -knifeSide; knifeInspect = 0; knifeDraw = 0; }
+  if (knife) { knifeSwing = 1; knifeSide = -knifeSide; knifeInspect = 0; knifeDraw = 0; knifeBlend = 0; if (p.weapon !== 3) { quickKnife = 0.3; aiming = false; } }
   else { punchAnim = 1; slashShown = false; sfx('punch'); }
   fireSound('swish');
   const origin = camera.getWorldPosition(new THREE.Vector3());
@@ -679,7 +699,7 @@ function punch(now, knife = false) {
   let hitSomething = false;
   // parade : renvoie les projectiles ennemis proches dans la direction visée
   for (const sh of enemyShots) {
-    if (sh.player || knife) continue;
+    if (sh.player) continue;
     const to = sh.mesh.position.clone().sub(origin);
     const d = to.length();
     if (d < P.punchRange + 0.8 && to.normalize().dot(dir) > 0.5) {
@@ -720,9 +740,17 @@ let stopUntil = 0;
 function hitStop(sec) { stopUntil = performance.now() + sec * 1000; }
 
 var ammoReady = false;   // var : connu avant la déclaration de ammo plus bas
+// Q : dernière arme tenue (karambit et AWP compris), comme sur CS ; si on ne l'a plus, celle d'avant
+let recent = [1];
+const hasWeapon = i => (i === 2 ? sniperAmmo > 0 : i === 3 ? knifeReady : true);
+function lastWeapon() {
+  const w = [...recent, 0, 1].find(i => i !== player.weapon && hasWeapon(i));
+  if (w != null) selectWeapon(w);
+}
 function selectWeapon(i) {
-  if (i === player.weapon || (i === 2 && sniperAmmo <= 0) || (i === 3 && !knifeReady)) return;
-  knifeSwing = 0; knifeInspect = 0;
+  if (i === player.weapon || !hasWeapon(i)) return;
+  recent = [player.weapon, ...recent.filter(w => w !== player.weapon && w !== i)];
+  knifeSwing = 0; knifeInspect = 0; quickKnife = 0; knifeBlend = 0;
   if (i === 3) { knifeDraw = 1; fireSound('swish', 0.6); }
   aiming = false;
   player.weapon = i;
@@ -731,11 +759,15 @@ function selectWeapon(i) {
   document.querySelectorAll('#weapons div[data-w]').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === i));
   if (ammoReady) updateAmmoHud();
 }
-selectWeapon(0); player.weapon = 0; swapAnim = 0;
+selectWeapon(0); player.weapon = 0; swapAnim = 0; recent = [1];
 document.querySelectorAll('#weapons div[data-w]').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === 0));
 
 function updateGun(dt) {
-  gunParts.forEach((g, i) => { g.visible = i === player.weapon; });
+  if (quickKnife > 0) {
+    quickKnife -= dt;
+    if (quickKnife <= 0) swapAnim = Math.max(swapAnim, 0.3);     // l'arme tenue remonte
+  }
+  gunParts.forEach((g, i) => { g.visible = i === (quickKnife > 0 ? 3 : player.weapon); });
   gunRecoil *= Math.exp(-dt * 12);
   swapAnim = Math.max(0, swapAnim - dt * 5);
   const speed = Math.hypot(player.vel.x, player.vel.z);
@@ -819,9 +851,9 @@ function updateAmmoHud() {
 }
 function fire(now) {
   const p = player;
-  if (!p.alive || p.cooldown > 0 || swapAnim > 0.3) return;
+  if (!p.alive || p.cooldown > 0 || swapAnim > 0.3 || quickKnife > 0) return;
   if (p.weapon === 2) { fireSniper(); return; }
-  if (p.weapon === 3) { punch(now, true); return; }
+  if (p.weapon === 3) { punch(now); return; }
   if (EMBED) {
     if (ammo[p.weapon] <= 0) {
       const other = 1 - p.weapon;
@@ -917,13 +949,13 @@ function fireSniper() {
   if (!PVP && sniperAmmo <= 0) sniperBackAt = performance.now() + SNIPER.respawn;
   updateAmmoHud();
   // vide : on repasse à l'arbalète une fois le recul passé
-  if (sniperAmmo <= 0) setTimeout(() => { if (sniperAmmo <= 0 && player.weapon === 2) selectWeapon(0); }, 500);
+  if (sniperAmmo <= 0) setTimeout(() => { if (sniperAmmo <= 0 && player.weapon === 2) lastWeapon(); }, 500);
 }
 function setSniperAmmo(n) {
   const got = n > 0 && sniperAmmo <= 0;
   sniperAmmo = n;
   if (got) { banner('AWP !', '#e3c98f', 1500); sfx('parry'); selectWeapon(2); }
-  else if (n <= 0 && player.weapon === 2) { setTimeout(() => { if (sniperAmmo <= 0) selectWeapon(0); }, 500); }
+  else if (n <= 0 && player.weapon === 2) { setTimeout(() => { if (sniperAmmo <= 0 && player.weapon === 2) lastWeapon(); }, 500); }
   updateAmmoHud();
 }
 // le fusil posé au centre : tourne lentement, avec un halo doré au sol
@@ -952,7 +984,7 @@ function updateAds(dt) {
   ads = want ? Math.min(1, ads + dt / 0.16) : Math.max(0, ads - dt / 0.12);
   document.getElementById('scope').style.opacity = ads > 0.75 ? 1 : 0;
   document.getElementById('crosshair').style.opacity = player.weapon === 2 ? 0 : 1;
-  gunParts[2].visible = player.weapon === 2 && ads <= 0.75;
+  gunParts[2].visible = player.weapon === 2 && ads <= 0.75 && quickKnife <= 0;
 }
 
 // couronne d'or au-dessus du premier du classement
@@ -1785,12 +1817,12 @@ function aimKey(down) {
 }
 document.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimKey(false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('wheel', e => { if (wheelOpen) turnPage(e.deltaY < 0 ? -1 : 1); else if (locked) nextWeapon(true); });
-// arme suivante : l'AWP seulement si on l'a ramassé, le karambit seulement à la molette (Q reste rapide)
-function nextWeapon(withKnife = false) {
+document.addEventListener('wheel', e => { if (wheelOpen) turnPage(e.deltaY < 0 ? -1 : 1); else if (locked) nextWeapon(); });
+// molette : arme suivante
+function nextWeapon() {
   const list = [0, 1];
   if (sniperAmmo > 0) list.push(2);
-  if (withKnife && knifeReady) list.push(3);
+  if (knifeReady) list.push(3);
   selectWeapon(list[(list.indexOf(player.weapon) + 1) % list.length]);
 }
 const paused = () => !menu.classList.contains('hidden') || embedPaused;
@@ -1812,7 +1844,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Digit3' || e.code === 'Numpad3') selectWeapon(2);
   if (e.code === 'Digit4' || e.code === 'Numpad4') selectWeapon(3);
   if (e.code === 'KeyV' && !e.repeat) aimKey(true);
-  if (e.code === 'KeyQ') nextWeapon();
+  if (e.code === 'KeyQ' && !e.repeat) lastWeapon();
   if (e.code === 'KeyC' && !e.repeat && !player.onGround && player.alive && player.dashT <= 0) player.slamming = true;
   if (e.code === 'KeyR' && !player.alive && !EMBED) restart();
   if (e.code === 'KeyR' && EMBED && player.alive) toParent({ t: 'reload' });
@@ -1873,6 +1905,16 @@ function updateEmote(now, dt) {
   avatar.root.position.copy(p.pos);
   if (emote) avatar.root.rotation.y = emote.yaw;
   avatar.update(dt);
+  // premier du classement : on voit aussi sa propre couronne
+  const lead = !document.getElementById('lead').classList.contains('hidden');
+  if (lead && !avatar.crown) { avatar.crown = makeCrown(); avatar.root.add(avatar.crown); }
+  if (avatar.crown) {
+    avatar.crown.visible = lead;
+    avatar.danseur.headShift(shiftTmp);
+    // la tête est mesurée dans le modèle, tourné d'un demi-tour par rapport à root
+    avatar.crown.position.set(-shiftTmp.x * 0.75, 2 + shiftTmp.y * 0.75, -shiftTmp.z * 0.75);
+    avatar.crown.rotation.y = now / 1200;
+  }
   // caméra : 3,6 m en arrière du regard, plus près s'il y a un mur
   headTmp.set(p.pos.x, p.pos.y + 1.25, p.pos.z);
   const pitch = Math.max(-1.1, Math.min(0.35, p.pitch - 0.12));
@@ -2062,7 +2104,7 @@ function updateRemotes(now, dt) {
       r.crown.visible = r.lead && s.h > 0;
       r.crown.position.y = (s.sl ? 1.5 : 2.0) + Math.sin(now / 400) * 0.03;
       r.crown.rotation.y = now / 1200;
-      if (r.ch) { r.ch.danseur.headShift(shiftTmp); r.crown.position.x = shiftTmp.x * 0.75; r.crown.position.y += shiftTmp.y * 0.75; r.crown.position.z = shiftTmp.z * 0.75; }
+      if (r.ch) { r.ch.danseur.headShift(shiftTmp); r.crown.position.x = -shiftTmp.x * 0.75; r.crown.position.y += shiftTmp.y * 0.75; r.crown.position.z = -shiftTmp.z * 0.75; }
     }
     playAir(r.id, r.visible && r.ch && !embedPaused ? r.ch.danseur.cur : -1, Math.max(0, 1 - r.pos.distanceTo(player.pos) / 22) * 0.8);
     r.g.visible = r.visible && !(SPEC && director.hide === r.id);

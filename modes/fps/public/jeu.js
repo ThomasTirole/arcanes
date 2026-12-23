@@ -144,6 +144,7 @@
     const g = canvas.getContext('2d');
     const players = new Map();          // id → { name, color }
     let snaps = [];                      // derniers états pour interpoler la carte
+    let awp = { available: true, by: 0, backAt: 0 };   // l'AWP : à sa place, portée par un joueur, ou de retour bientôt
     const fx = [];                       // explosions et tirs à dessiner
     let ready = false, bigMap = false, spec = { mode: 'auto', view: '3p', target: null };
     let drawn = [];                      // positions dessinées (pour cliquer un joueur sur la carte)
@@ -209,6 +210,7 @@
     });
     socket.on('fps:rocket', m => send({ t: 'rocket', ...m }));
     socket.on('fps:sniper', m => send({ t: 'sniper', ...m }));
+    socket.on('fps:sniperInfo', m => { awp = { ...m, backAt: performance.now() + m.back }; });
     socket.on('fps:boom', m => { send({ t: 'boom', ...m }); fx.push({ kind: 'boom', x: m.p[0], z: m.p[2], t: performance.now() }); });
     socket.on('host:stats', rows => {
       let changed = false;
@@ -234,6 +236,25 @@
       for (const d of drawn) { const dd = Math.hypot(d.x - x, d.y - y); if (dd < bestD) { bestD = dd; best = d.id; } }
       if (best != null) follow(best);
     });
+
+    // repère de l'AWP : pastille blanche cerclée de rouge, avec un viseur
+    function awpMark(x, y, r, u, on = true) {
+      g.globalAlpha = on ? 1 : 0.55;
+      g.fillStyle = '#f7ecd0'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (on) g.fill();
+      g.strokeStyle = '#1a120b'; g.lineWidth = 5 * u; g.stroke();
+      g.strokeStyle = on ? '#c4271a' : '#f7ecd0'; g.lineWidth = 2.5 * u; g.stroke();
+      if (on) {
+        g.beginPath();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + dx * r * 0.3, y + dy * r * 0.3); g.lineTo(x + dx * r * 1.45, y + dy * r * 1.45); }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    function awpLabel(text, x, y, u) {
+      g.font = `bold ${13 * u}px system-ui, sans-serif`; g.textAlign = 'center';
+      g.strokeStyle = '#1a120b'; g.lineWidth = 4 * u; g.lineJoin = 'round'; g.strokeText(text, x, y);
+      g.fillStyle = '#f7ecd0'; g.fillText(text, x, y);
+    }
 
     function frame() {
       const box = canvas.getBoundingClientRect();
@@ -272,6 +293,11 @@
           g.beginPath(); g.moveTo(X(f.x), Z(f.z)); g.lineTo(X(f.x2), Z(f.z2)); g.stroke();
         }
       }
+      if (!awp.by) {
+        const x = X(map.sniper[0]), y = Z(map.sniper[2]), left = Math.ceil((awp.backAt - now) / 1000);
+        awpMark(x, y, (8 + (awp.available ? Math.sin(now / 300) : 0)) * u, u, awp.available);
+        awpLabel(awp.available ? 'AWP' : left > 0 ? `AWP ${left} s` : 'AWP', x, y - 15 * u, u);
+      }
       drawn = [];
       const a = snaps[snaps.length - 2], b = snaps[snaps.length - 1];
       if (!b) return;
@@ -282,7 +308,7 @@
         const q = prev.get(p.i) || p;
         const x = q.x + (p.x - q.x) * t, z = q.z + (p.z - q.z) * t;
         const info = players.get(p.i) || { name: '?', color: '#fff' };
-        const r = 7 * u + Math.max(0, p.y) * 1.2 * u;
+        const r = 7 * u + Math.max(0, p.y) * 0.45 * u;
         drawn.push({ id: p.i, x: X(x), y: Z(z) });
         g.globalAlpha = p.v ? 0.5 : 1;
         if (p.i === spec.target) {         // joueur filmé : cercle doré
@@ -297,7 +323,11 @@
         g.fillStyle = '#111'; g.fillRect(X(x) - 14 * u, Z(z) + r + 3 * u, 28 * u, 4 * u);
         g.fillStyle = p.h > 50 ? '#22c55e' : p.h > 25 ? '#eab308' : '#ef4444';
         g.fillRect(X(x) - 14 * u, Z(z) + r + 3 * u, 28 * u * (p.h / 100), 4 * u);
-        if (bigMap) { g.fillStyle = '#fff'; g.fillText(info.name, X(x), Z(z) - r - 5 * u); }
+        if (p.i === awp.by) {              // porteur de l'AWP
+          awpMark(X(x) + r + 8 * u, Z(z), 5 * u, u);
+          if (!bigMap) awpLabel('AWP', X(x), Z(z) - r - 8 * u, u);
+        }
+        if (bigMap) { g.fillStyle = '#fff'; g.fillText(info.name + (p.i === awp.by ? ' · AWP' : ''), X(x), Z(z) - r - 5 * u); }
         g.globalAlpha = 1;
       }
     }

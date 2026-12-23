@@ -74,7 +74,8 @@ class FpsSession extends Session {
       ['Espace', 'sauter'],
       ['Maj', 'dash'],
       ['C', 'glisser'],
-      ['Clic droit / F', 'épée'],
+      ['Clic droit / F', 'couteau'],
+      ['Q', 'dernière arme'],
       ['B', 'danser'],
     ],
   };
@@ -205,9 +206,16 @@ class FpsSession extends Session {
     p.sniper = 0;
     this.emitTo(p, 'fps:sniperAmmo', { ammo: 0 });
     this.sniper = { available: false, holder: null, respawnAt: Date.now() + delay };
+    this.sniperChanged();
   }
 
   sniperState() { return { available: this.sniper.available }; }
+  // pour la mini-carte du prof seulement : qui la porte, ou dans combien de secondes elle revient
+  sniperChanged() {
+    const sn = this.sniper;
+    this.emitAll('fps:sniper', this.sniperState());
+    this.emitHost('fps:sniperInfo', { available: sn.available, by: sn.holder ? sn.holder.id : 0, back: sn.available || sn.holder ? 0 : Math.max(0, sn.respawnAt - Date.now()) });
+  }
 
   damage(target, amount, attacker, push) {
     if (!this.canHit(attacker, target) || amount <= 0) return;
@@ -267,7 +275,7 @@ class FpsSession extends Session {
       this.sniper = { available: false, holder: p, respawnAt: 0 };
       p.sniper = SNIPER.ammo;
       this.emitTo(p, 'fps:sniperAmmo', { ammo: p.sniper });
-      this.emitAll('fps:sniper', this.sniperState());
+      this.sniperChanged();
       return;
     }
     if (type === 'snipe') {
@@ -378,9 +386,9 @@ class FpsSession extends Session {
     if (this.pvp) {
       const sn = this.sniper, h = sn.holder;
       if (h && !h.connected) this.dropSniper(h, SNIPER.dropped);
-      else if (!sn.available && !h && now >= sn.respawnAt) { sn.available = true; this.emitAll('fps:sniper', this.sniperState()); }
+      else if (!sn.available && !h && now >= sn.respawnAt) { sn.available = true; this.sniperChanged(); }
       // rappel régulier : pour ceux qui viennent d'arriver
-      if (this.tickCount % 30 === 0) this.emitAll('fps:sniper', this.sniperState());
+      if (this.tickCount % 30 === 0) this.sniperChanged();
     }
     if (this.pvp && this.tickCount % 2 === 0) {
       // couronne : le premier du classement (au moins un étourdi)

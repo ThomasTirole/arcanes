@@ -14,7 +14,7 @@ Les plus récentes en haut.
   dépôt est public, même si la page affiche CC BY). À la place, une **arquebuse à lunette** originale, dans le thème.
 - Deuxième modèle fourni par Tirtho, adopté : « L11A3/AWP/AWM » d'Aronvctr, un vrai fusil modélisé par l'auteur, en
   CC BY-NC-SA 4.0. **À retirer si Arcanes devient un jour payant.** L'arquebuse reste en secours si le fichier ne charge pas.
-- Karambit en plus de l'épée (touche 4), pas à sa place : l'épée garde la parade.
+- Karambit en plus de l'épée (touche 4), pas à sa place : l'épée garde la parade. (Changé plus bas, v0.20.1.)
 - Visée maintenue par défaut, bascule en réglage : Tirtho veut tester les deux.
 - Les points du viseur sont visuels seulement, pour ne pas changer le classement.
 - Danses **inventées et calculées par le code** (aucune copie de Fortnite, aucun fichier d'animation) : on décrit la
@@ -22,6 +22,7 @@ Les plus récentes en haut.
 - Danser ne protège pas : on peut être touché, et ça coupe la danse.
 - Cartes du FPS dans **un seul fichier** lu par le serveur, le jeu et la mini-carte (avant : trois copies à la main).
 - La place du village reste la carte par défaut.
+- Demande de Tirtho : le karambit **remplace l'épée** au clic droit (il reprend la parade, pour ne pas perdre le renvoi des sorts).
 
 **Réalisé**
 - Suggestions du 23 déc. notées dans la roadmap (sniper, cartes, emotes, couronne, CTF, couteau).
@@ -40,6 +41,9 @@ Les plus récentes en haut.
   invisibles au-dessus des toits.
 - Vérifié avec une vraie partie (prof + élève dans le navigateur, 5 robots qui dansent) ; tests unitaires ajoutés
   (points d'apparition libres sur chaque carte, danse arrêtée quand on bouge ou qu'on tire).
+- `Q` façon CS:GO, coup de couteau rapide au clic droit, inspection relançable, repère de l'AWP sur la mini-carte (info
+  envoyée au prof seulement). Pastilles des joueurs moins grosses en hauteur. Couronne vérifiée :
+  elle suit la tête pendant les danses, et on voit la sienne quand on danse. v0.20.1.
 - Menu du FPS : débordait sur les écrans bas (600 px de haut) ; il défile et le bouton Jouer reste visible. v0.19.1.
 
 **Reste ouvert**

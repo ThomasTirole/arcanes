@@ -170,6 +170,7 @@ façon e-sport** en 3D + classement en direct :
 - **Suivre un joueur** : cliquer sur lui dans la vue 3D, sur la mini-carte ou sur son nom (en haut à gauche) ;
   boutons « 3e personne » / « 1re personne » ; « Caméra auto » rend la main à la régie. Tant qu'il répond aux
   questions, vue d'ensemble.
+- **AWP sur la mini-carte** : à sa place (pastille à viseur), à côté du joueur qui la porte, ou secondes avant son retour ;
 - **Carte** : la carte de l'arène vue du dessus en grand (joueurs, regard, énergie, tirs, explosions).
 
 La régie est le jeu lui-même dans une iframe (`index.html?embed=1&mode=pvp&spectate=1`) : aucun joueur local,
@@ -184,8 +185,8 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   complet en l'air (gauche / droite en sautant), **dash** (Maj, 3 charges), **glissade** (C maintenu au sol)
   et **glissade-saut** qui garde toute la vitesse, **piqué** (C en l'air) avec onde de choc et rebond si on
   saute juste après
-- **Coup d'épée** (clic droit ou F) : l'épée se lève puis taille en diagonale avec un arc lumineux, petit
-  roulis de caméra, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
+- **Coup de couteau** (clic droit ou F, quelle que soit l'arme tenue ; avec l'AWP le clic droit vise, donc F) : le
+  karambit entaille un instant puis l'arme revient, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
   (parade : soin + arrêt sur image) ; étourdir un brigand au contact soigne un peu
 - **Compteur de style** D → C → B → A → S (variété et prise de risque : en l'air, tête, poing, parade…)
 - **AWP** (arme bonus, robots et PvP) : posé sur la plateforme centrale (ou en haut du beffroi), on le ramasse en passant
@@ -194,9 +195,11 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   dispersée à la hanche. Vidé, il revient à sa place après 30 s ; après 5 s si le porteur est étourdi. En PvP le
   serveur décide de tout (`SNIPER` dans `server.js`). Sons faits maison ; si le modèle ne charge
   pas, un fusil dessiné par le code le remplace.
-- **Karambit** (touche `4` ou molette) : clic = frapper (mêmes dégâts et portée que l'épée, sans parade), `F` =
-  l'inspecter (il tourne autour de l'index). L'épée reste au clic droit. En PvP, les autres ne voient pas encore
+- **Karambit** (touche `4` ou molette) : clic = frapper, `F` = l'inspecter (il tourne autour
+  de l'index), autant de fois qu'on veut. L'épée ne sert plus que de secours si le modèle ne charge pas. En PvP, les autres ne voient pas encore
   quelle arme on tient.
+- **`Q` : dernière arme tenue**, comme sur CS (karambit et AWP compris ; si l'AWP est vide, celle d'avant). La molette
+  fait défiler toutes les armes.
 - **Danses et gestes** (touche `B`) : maintenir `B`, viser une case, relâcher ; ou appui bref puis clic / `1` à `8`.
   `Q` ou la molette change de page (12 danses, 4 gestes). On se voit en 3e personne, la souris tourne autour ; bouger,
   sauter ou cliquer arrête. Danser ne protège pas. Les autres joueurs et la régie du prof voient la danse, et on entend

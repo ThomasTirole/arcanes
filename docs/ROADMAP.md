@@ -48,6 +48,10 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
         lancement. **À tester en classe** : taille avec 20 élèves, avantage de l'AWP en haut du beffroi
   - [x] **[fait]** (session 14) **Emotes** : roue façon Fortnite (touche `B`), 12 danses et 4 gestes originaux, avec
         petites musiques maison. **À vérifier en classe** : le son des danses, à plusieurs dans la même salle
+  - [x] **[fait]** (session 14) **`Q` = dernière arme tenue** comme sur CS:GO, couteau compris
+  - [x] **[fait]** (session 14) **Clic droit = coup de couteau** (karambit) à la place de l'épée
+  - [x] **[fait]** (session 14) **Inspection du karambit relançable** autant qu'on veut
+  - [x] **[fait]** (session 14) **AWP visible sur la mini-carte du prof** (à sa place, porteur, temps avant retour)
   - [ ] **[idée]** D'autres cartes FPS (une fonction dans `modes/fps/public/maps.js` + un habillage)
   - [ ] **[idée]** Réglage prof pour couper les danses ou leur musique si ça dissipe trop la classe
   - [x] **[fait]** (session 14) **Couronne au-dessus du premier** du classement pendant la partie
