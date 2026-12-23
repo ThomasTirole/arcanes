@@ -5,6 +5,22 @@ Les plus récentes en haut.
 
 ---
 
+## Session 14 — 23 décembre 2026 · Suggestions, lettrine, armes Sketchfab
+
+**Décisions**
+- Lettrine des questions en gothique (UnifrakturMaguntia) jugée « affreuse » par Tirtho : remplacée par **Cinzel**
+  (capitales romaines gravées, OFL), plus classique mais encore médiévale. Aussi pour « Nota ». Les titres
+  restent en gothique.
+
+**Réalisé**
+- Suggestions du 23 déc. notées dans la roadmap (sniper, cartes, emotes, couronne, CTF, couteau).
+- Lettrine et « Nota » en Cinzel (fenêtre de questions et diaporama).
+
+**Reste ouvert**
+- Voir ci-dessous au fil de la session.
+
+---
+
 ## Session 13 — 3 décembre 2026 · Rapport d'erreurs, régie e-sport du FPS
 
 **Décisions**

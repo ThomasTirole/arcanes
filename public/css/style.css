@@ -39,6 +39,8 @@
 
   --gothic: 'UnifrakturMaguntia', 'Old English Text MT', 'Times New Roman', serif;
   --title: var(--gothic);
+  /* capitales romaines gravées (lettrines, « Nota ») : médiéval mais lisible */
+  --initial: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --serif: 'Alegreya', Georgia, 'Times New Roman', serif;
   font-family: var(--serif);
 }
@@ -183,13 +185,13 @@ kbd { background: var(--bg2); border: 1px solid var(--muted); border-bottom-widt
 #quizHeader { display: flex; gap: 8px; text-transform: none; letter-spacing: 0; }
 .qtext { font-size: 31px; font-weight: 500; line-height: 1.25; text-align: left; margin: 0; white-space: pre-wrap; min-height: 2.5em; }
 /* lettrine enluminée : première lettre de la question */
-.qtext .initial { float: left; font-family: var(--gothic); font-size: 2.3em; line-height: .95; color: #e9cf8e;
+.qtext .initial { float: left; font-family: var(--initial); font-weight: 700; font-size: 2em; line-height: 1; color: #e9cf8e;
   background: var(--lapis); border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6);
-  padding: 8px 13px 4px; margin: 2px 18px 0 0; }
+  padding: 8px 14px 6px; margin: 2px 18px 0 0; min-width: 1em; text-align: center; }
 .qhint { color: var(--vermilion); font-style: italic; font-size: 18px; margin: 12px 0 0; clear: both; }
 /* explication, écrite comme une glose dans la marge (après la réponse) */
 .qgloss { clear: both; display: flex; gap: 14px; align-items: baseline; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(143, 35, 20, .35); animation: qfade .3s; }
-.qgloss .nota { font-family: var(--gothic); font-size: 30px; line-height: 1; color: var(--vermilion); }
+.qgloss .nota { font-family: var(--initial); font-weight: 700; letter-spacing: .06em; font-size: 20px; line-height: 1; color: var(--vermilion); }
 .qgloss p { margin: 0; font-size: 21px; line-height: 1.35; font-style: italic; }
 /* la mèche : une ligne qui se consume, avec une braise au bout */
 .qtimer { width: 100%; height: 2px; background: rgba(239, 226, 196, .18); position: relative; }
@@ -298,7 +300,7 @@ table.board tr.me td { background: rgba(176, 131, 42, .18); }
 .sl-page::after { inset: 12px; border: 1px solid rgba(143, 35, 20, .3); }
 .sl-q { display: flow-root; }
 .sl-q p { margin: 0; font-size: clamp(26px, 3.1vw, 46px); line-height: 1.22; }
-.sl-q .initial { float: left; font-family: var(--gothic); font-size: clamp(56px, 6.4vw, 96px); line-height: .95; color: #e9cf8e; background: var(--lapis);
+.sl-q .initial { float: left; font-family: var(--initial); font-weight: 700; font-size: clamp(48px, 5.4vw, 82px); line-height: 1; text-align: center; min-width: 1em; color: #e9cf8e; background: var(--lapis);
   border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px var(--lapis), inset 0 0 0 4px rgba(233, 207, 142, .6); padding: 10px 16px 4px; margin: 4px 22px 4px 0; }
 .sl-multi { margin-top: 10px; font-style: italic; color: var(--vermilion); font-size: 20px; }
 .sl-answers { margin-top: 2.4vh; display: flex; flex-direction: column; clear: both; }
@@ -317,7 +319,7 @@ table.board tr.me td { background: rgba(176, 131, 42, .18); }
 .sl-ans.ko .bar i { background: #8f2314; }
 .sl-ans.ko .txt { color: var(--ink-soft); }
 .sl-nota { display: flex; gap: 16px; align-items: baseline; margin-top: 2.2vh; animation: qfade .4s; }
-.sl-nota .nota { font-family: var(--gothic); font-size: clamp(26px, 2.4vw, 36px); color: var(--vermilion); }
+.sl-nota .nota { font-family: var(--initial); font-weight: 700; letter-spacing: .06em; font-size: clamp(18px, 1.6vw, 24px); color: var(--vermilion); }
 .sl-nota p { margin: 0; font-size: clamp(18px, 1.7vw, 26px); line-height: 1.35; font-style: italic; }
 .sl-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .sl-score { font-size: 20px; color: #cdb88f; }

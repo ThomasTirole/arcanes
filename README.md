@@ -119,7 +119,8 @@ Images de la carte : pack **Medieval RTS de Kenney** (www.kenney.nl), licence CC
 Thème **manuscrit enluminé**, revu en v0.14 **façon Kingdom Come: Deliverance** (`public/css/style.css`) :
 **sobre pendant le jeu, parchemin pour lire.** Des feuillets de **vélin** sur un **mur de pierre** sombre, encre
 brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rouges autour des feuillets. Titres en
-écriture gothique (**UnifrakturMaguntia**), texte en **Alegreya** ; polices embarquées dans `public/fonts/`
+écriture gothique (**UnifrakturMaguntia**), lettrines et « Nota » en capitales romaines (**Cinzel**), texte en
+**Alegreya** ; polices embarquées dans `public/fonts/`
 (licence OFL, pas de Google Fonts). Boutons : des **bandeaux entre deux filets d'or** (principal : vermillon).
 
 - **HUD en jeu** (FPS) : pas de cadres, texte crème avec ombre et filets fins ; compteurs en haut au centre sur un
