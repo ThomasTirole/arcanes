@@ -5,7 +5,7 @@ Les plus récentes en haut.
 
 ---
 
-## Session 14 — 23 décembre 2026 · Suggestions, lettrine, armes Sketchfab
+## Session 14 — 23 décembre 2026 · Armes Sketchfab, danses, citadelle
 
 **Décisions**
 - Plus de lettrine du tout dans les questions et le diaporama (gothique jugée « affreuse », puis Cinzel essayée :
@@ -17,6 +17,11 @@ Les plus récentes en haut.
 - Karambit en plus de l'épée (touche 4), pas à sa place : l'épée garde la parade.
 - Visée maintenue par défaut, bascule en réglage : Tirtho veut tester les deux.
 - Les points du viseur sont visuels seulement, pour ne pas changer le classement.
+- Danses **inventées et calculées par le code** (aucune copie de Fortnite, aucun fichier d'animation) : on décrit la
+  position des mains, des pieds et du bassin, le code en déduit les articulations. Ajouter une danse = une fonction.
+- Danser ne protège pas : on peut être touché, et ça coupe la danse.
+- Cartes du FPS dans **un seul fichier** lu par le serveur, le jeu et la mini-carte (avant : trois copies à la main).
+- La place du village reste la carte par défaut.
 
 **Réalisé**
 - Suggestions du 23 déc. notées dans la roadmap (sniper, cartes, emotes, couronne, CTF, couteau).
@@ -26,11 +31,20 @@ Les plus récentes en haut.
 - AWP (23 000 → 10 650 triangles) et karambit (1,5 million → 6 000 triangles, 93 Mo → 74 Ko ; textures remplacées par
   deux matières unies, elles cassaient à l'allègement). Animations du karambit par le code : sortie, coups
   alternés, inspection. Bruit de culasse de l'AWP. v0.19.0.
+- **Roue des danses** (`B`) : 2 pages de 8, vignettes = vraie pose du personnage. On se voit en 3e personne, la souris
+  tourne autour, bouger ou cliquer arrête. Visible par les autres joueurs et dans la régie du prof. v0.20.0.
+- **La citadelle** : cour, chemin de ronde et donjon à 4 m reliés par deux ponts, tours d'angle, beffroi (AWP), quatre
+  grands tambours qui propulsent. Un peu moins de triangles que la place (196 000 contre 222 000). v0.20.0.
+- Corrigé au passage : les **escaliers de la place étaient montés à l'envers** (la marche haute du côté opposé à la
+  plateforme) ; deux points d'apparition de brigands tombaient dans une tour ; les tirs s'arrêtaient sur les murs
+  invisibles au-dessus des toits.
+- Vérifié avec une vraie partie (prof + élève dans le navigateur, 5 robots qui dansent) ; tests unitaires ajoutés
+  (points d'apparition libres sur chaque carte, danse arrêtée quand on bouge ou qu'on tire).
 - Menu du FPS : débordait sur les écrans bas (600 px de haut) ; il défile et le bouton Jouer reste visible. v0.19.1.
 
 **Reste ouvert**
 - L'arme tenue n'est pas visible dans la main des autres joueurs.
-- Emotes, autres cartes, CTF.
+- CTF. Sons des danses et équilibre de la citadelle jamais testés en classe.
 
 ---
 

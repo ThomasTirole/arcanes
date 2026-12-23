@@ -84,6 +84,17 @@
     #weapons div.on { opacity: 1; color: #efe2c4; }
     #weapons kbd { background: none; border: 1px solid rgba(227,201,143,.7); border-radius: 0; padding: 0 5px; font-size: 12px; color: #efe2c4; text-shadow: none; }
     #speedBox { font-size: 13px; color: rgba(205,184,143,.7); }
+    /* roue des danses (touche B) : disque sombre, filets dorés, poses réelles des personnages */
+    #wheel { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; color: #efe2c4; text-shadow: 0 1px 3px #000;
+      background: radial-gradient(circle, rgba(12,8,4,.5) 0, rgba(12,8,4,.2) 55vh, transparent 80vh); }
+    #wheel svg { width: min(78vh, 78vw); height: min(78vh, 78vw); }
+    #wheel path { fill: rgba(16,11,7,.74); stroke: rgba(227,201,143,.45); stroke-width: 1; }
+    #wheel path.on { fill: rgba(143,35,20,.86); stroke: #f3d79a; stroke-width: 2; }
+    #wheel .f { fill: none; stroke: #c9a865; stroke-width: 1.5; }
+    #wheel text { font: 700 15px 'Alegreya', Georgia, serif; fill: #cdb88f; text-anchor: middle; }
+    #wheel .mid { position: absolute; width: min(24vh, 24vw); text-align: center; display: grid; gap: 6px; pointer-events: none; }
+    #wheel b { font-size: 21px; font-style: italic; line-height: 1.15; }
+    #wheel .p { font-size: 13px; color: #cdb88f; }
     #damage { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px rgba(220,38,38,0); transition: box-shadow .25s; }
     #protect { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); padding: 5px 60px; font-size: 17px; font-style: italic; color: #d9e4f5; background: linear-gradient(90deg, rgba(14,10,6,0), rgba(20,32,56,.75) 25%, rgba(20,32,56,.75) 75%, rgba(14,10,6,0)); }
     #relock { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7vh; background: rgba(16,11,7,.25); cursor: pointer; }
@@ -147,11 +158,12 @@
   <div id="bottomRight">
     <div class="wpn"><span id="weaponName">Arbalète</span><span id="ammoBig"></span></div>
     <div class="rule"></div>
-    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div><div data-w="2" class="hidden"></div><div data-w="3" class="hidden"></div></div>
+    <div id="weapons"><div data-w="0"><kbd>1</kbd> Arbalète</div><div data-w="1"><kbd>2</kbd> Bâton de feu</div><div data-w="2" class="hidden"></div><div data-w="3" class="hidden"></div><div class="b"><kbd>B</kbd> Danser</div></div>
     <div id="speedBox"><span id="speed">0</span> m/s</div>
   </div>
 </div>
 <div id="damage"></div>
+<div id="wheel" class="hidden"><svg viewBox="-260 -260 520 520"></svg><div class="mid"><b></b><span class="p"></span></div></div>
 
 <div id="relock" class="hidden">
   <div class="card"><b>Clique dans le jeu (ou Entrée) pour reprendre</b>
@@ -160,7 +172,7 @@
 </div>
 <div id="menu" class="overlay">
   <div class="card">
-    <h1>La place du village</h1>
+    <h1 id="mapName">La place du village</h1>
     <div class="muted" id="menuText">Entraînement libre contre des vagues de brigands, sans questions.</div>
     <div class="keys">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer (aussi en l'air)</span>
@@ -171,7 +183,8 @@
       <span><kbd>C</kbd> au sol : glissade (maintenir) · en l'air : piqué</span>
       <span><kbd>Flèches</kbd> viser au clavier · <kbd>Entrée</kbd> tirer</span>
       <span><kbd>1</kbd> <kbd>2</kbd> <kbd>Q</kbd> molette : changer d'arme</span>
-      <span>AWP (plateforme centrale) : <kbd>clic droit</kbd> ou <kbd>V</kbd> viser</span>
+      <span><kbd>B</kbd> maintenu : roue des danses · bouger arrête</span>
+      <span>AWP (au centre de la carte) : <kbd>clic droit</kbd> ou <kbd>V</kbd> viser</span>
       <span><kbd>4</kbd> karambit : <kbd>clic</kbd> frapper · <kbd>F</kbd> inspecter</span>
     </div>
     <div class="muted" style="font-size:14px;margin-bottom:6px">Astuces : sauter pendant une glissade garde toute la vitesse · sauter juste après un piqué = rebond plus haut ·
@@ -186,6 +199,7 @@
           <option value="toggle">Un clic pour viser, un clic pour quitter</option>
         </select>
       </label>
+      <label>Carte <select id="map"></select></label>
       <label>Qualité
         <select id="quality">
           <option value="0.5">Basse (PC lent)</option>
@@ -201,6 +215,7 @@
   </div>
 </div>
 
+<script src="./maps.js"></script>
 <script type="module" src="./game.js"></script>
 </body>
 </html>

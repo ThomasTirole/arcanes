@@ -11,6 +11,7 @@
 //   - étourdi → 1 question pour revenir ; plus de munitions → 2 questions
 // ---------------------------------------------------------------------------
 const { Session } = require('../../lib/session');
+const MAPS = require('./public/maps.js');   // cartes : même fichier que le jeu
 
 // munitions gagnées par réponse : [balles, roquettes]
 const GAIN = { correct: [12, 2], wrongAcc: [5, 0], wrong: [2, 0] };
@@ -20,18 +21,14 @@ const MAX_KILLS_PER_SEC = 6;     // mode robots : garde-fou sur les robots annon
 // PvP
 const HP = 100;
 const DMG = { body: 34, head: 68, punch: 40, rocketMax: 90 };
-// AWP (arme bonus) : posé sur la plateforme centrale, un tir = étourdi, 5 balles.
-// Vidée : elle revient au centre après 30 s ; porteur étourdi, parti ou déconnecté : après 5 s.
-const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, dmg: 100, rate: 1200, respawn: 30000, dropped: 5000, range: 90 };
+// AWP (arme bonus) : posé au point le plus en vue de la carte (maps.js), un tir = étourdi, 5 balles.
+// Vidé : il revient à sa place après 30 s ; porteur étourdi, parti ou déconnecté : après 5 s.
+const SNIPER = { ammo: 5, dmg: 100, rate: 1200, respawn: 30000, dropped: 5000, range: 90 };
 const RATE = { revolver: 280, rocket: 800, punch: 400 };   // ms minimum entre deux actions (≈ cadence du jeu)
-const ARENA = 30;                // demi-taille de l'arène (m), identique à game.js
+const EMOTES = 16;               // nombre de danses et gestes (danses.js)
 const PROTECT_MS = 4000;         // protection après chaque retour dans l'arène (finit dès qu'on attaque)
 const MENU_PROTECT_MAX = 30000;  // réglages ouverts pendant la protection : invisible, au plus 30 s
 const STUN_DELAY = 1500;         // temps entre « Étourdi » et la question (évite les clics réflexes)
-// points d'apparition dégagés (pas collés aux passerelles des coins (-22,-22) et (22,22))
-const SPAWNS = [[26, -26], [-26, 26], [0, -26], [0, 26], [-26, 0], [26, 0],
-  [-12, -27], [12, 27], [-27, -10], [27, 10], [-24, 18], [24, -18]];
-
 const FREQ = {
   low: { burst: 2, every: 90000 },
   med: { burst: 3, every: 70000 },
@@ -44,9 +41,9 @@ const dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 class FpsSession extends Session {
   static id = 'fps';
   static meta = {
-    name: 'FPS — place du village',
+    name: 'FPS — tournoi médiéval',
     icon: 'castle',
-    description: 'Combat à l\'arbalète et au bâton de feu, à la première personne, dans une place de village : les bonnes réponses rechargent les armes. Contre des brigands, ou chacun pour soi entre élèves. Sur PC, souris conseillée.',
+    description: 'Combat à l\'arbalète et au bâton de feu, à la première personne, sur la place du village ou dans une citadelle : les bonnes réponses rechargent les armes. Contre des brigands, ou chacun pour soi entre élèves. Sur PC, souris conseillée.',
   };
   static accommodationsHint = 'les mauvaises réponses donnent aussi quelques carreaux';
   static settings = [
@@ -54,6 +51,11 @@ class FpsSession extends Session {
       options: [
         { value: 'robots', label: 'Contre des brigands (chacun dans son arène)' },
         { value: 'pvp', label: 'Chacun pour soi (les élèves s\'affrontent)' },
+      ] },
+    { key: 'map', label: 'Carte', type: 'select', default: 'place',
+      options: [
+        { value: 'place', label: 'La place du village' },
+        { value: 'citadelle', label: 'La citadelle (sur plusieurs étages)' },
       ] },
     { key: 'frequency', label: 'Fréquence des questions', type: 'select', default: 'med',
       options: [
@@ -73,6 +75,7 @@ class FpsSession extends Session {
       ['Maj', 'dash'],
       ['C', 'glisser'],
       ['Clic droit / F', 'épée'],
+      ['B', 'danser'],
     ],
   };
   static columns = [
@@ -83,13 +86,16 @@ class FpsSession extends Session {
   get freq() { return FREQ[this.settings.frequency]; }
   get pvp() { return this.settings.variant === 'pvp'; }
 
-  clientInfo() { return { variant: this.settings.variant }; }
+  get map() { return MAPS.get(this.settings.map); }
+
+  clientInfo() { return { variant: this.settings.variant, map: this.map.id }; }
 
   initPlayer(p) {
     Object.assign(p, {
       ammo: [0, 0], kills: 0, downs: 0, killTimes: [],
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0, sl: 0, hp: HP, invulnUntil: 0,
       last: { shoot: 0, rocket: 0, punch: 0, snipe: 0 }, sniper: 0, pendingRevive: false, spawned: false,
+      em: 0, emX: 0, emZ: 0,
     });
   }
 
@@ -131,28 +137,30 @@ class FpsSession extends Session {
 
   // choisit le point d'apparition le plus éloigné des joueurs en jeu
   spawnPoint(p) {
-    let best = SPAWNS[0], bestD = -1;
-    for (const [x, z] of SPAWNS) {
+    const list = this.map.spawns;
+    let best = list[0], bestD = -1;
+    for (const [x, y, z] of list) {
       let d = Infinity;
       for (const o of this.players.values()) {
         if (o === p || o.state !== 'play') continue;
-        d = Math.min(d, Math.hypot(o.x - x, o.z - z));
+        d = Math.min(d, Math.hypot(o.x - x, o.y - y, o.z - z));
       }
       d += Math.random() * 4;
-      if (d > bestD) { bestD = d; best = [x, z]; }
+      if (d > bestD) { bestD = d; best = [x, y, z]; }
     }
     return best;
   }
 
   onQuizDone(p) {
     p.state = 'play';
+    p.em = 0;
     const out = { ammo: p.ammo.slice() };
     if (this.pvp) {
       // en PvP : réapparition après un étourdissement (ou à la première entrée)
       if (p.pendingRevive || !p.spawned) {
-        const [x, z] = this.spawnPoint(p);
-        Object.assign(p, { x, y: 0, z, yaw: Math.atan2(x, z), hp: HP, spawned: true });
-        out.spawn = { x, y: 0, z, yaw: p.yaw };
+        const [x, y, z] = this.spawnPoint(p);
+        Object.assign(p, { x, y, z, yaw: Math.atan2(x, z), hp: HP, spawned: true });
+        out.spawn = { x, y, z, yaw: p.yaw };
         out.revive = true;
       }
       // après chaque série de questions : quelques secondes protégé (le temps de se repérer / régler la souris)
@@ -183,11 +191,12 @@ class FpsSession extends Session {
   }
 
   // attaquer met fin à sa propre protection
-  attacked(p) { p.invulnUntil = 0; p.guard = false; }
+  attacked(p) { p.invulnUntil = 0; p.guard = false; p.em = 0; }
 
   // étourdi : la question arrive un peu plus tard (update)
   stun(p) {
     p.reviveAt = Date.now() + STUN_DELAY;
+    p.em = 0;
     if (p.sniper) this.dropSniper(p, SNIPER.dropped);
   }
 
@@ -223,14 +232,23 @@ class FpsSession extends Session {
       return;
     }
     if (type === 'pos') {
+      const ARENA = this.map.arena;
       const x = Math.max(-ARENA, Math.min(ARENA, num(data.x, p.x)));
       const z = Math.max(-ARENA, Math.min(ARENA, num(data.z, p.z)));
-      const y = Math.max(-1, Math.min(14, num(data.y, p.y)));
+      const y = Math.max(-1, Math.min(24, num(data.y, p.y)));
       // pas de téléportation : au plus 6 m par message (≈ 120 m/s à 20 envois par seconde)
       const d = Math.hypot(x - p.x, y - p.y, z - p.z);
       const k = d > 6 ? 6 / d : 1;
       p.x += (x - p.x) * k; p.y += (y - p.y) * k; p.z += (z - p.z) * k;
       p.yaw = num(data.yaw, p.yaw); p.pitch = num(data.pitch, p.pitch); p.sl = data.sl ? 1 : 0;
+      if (p.em && Math.hypot(p.x - p.emX, p.z - p.emZ) > 1) p.em = 0;   // on bouge : la danse s'arrête
+      return;
+    }
+    if (type === 'emote') {
+      // danse ou geste (roue, touche B) : 0 à 15, -1 = arrêt ; les autres le voient dans fps:state
+      const i = Math.floor(num(data.id, -1));
+      p.em = i >= 0 && i < EMOTES && p.hp > 0 && !p.reviveAt ? i + 1 : 0;
+      p.emX = p.x; p.emZ = p.z;
       return;
     }
     if (type === 'shoot') {
@@ -245,7 +263,7 @@ class FpsSession extends Session {
       return;
     }
     if (type === 'pickup') {
-      if (!this.sniper.available || p.hp <= 0 || p.reviveAt || dist3(p, SNIPER) > 3) return;
+      if (!this.sniper.available || p.hp <= 0 || p.reviveAt || dist3(p, { x: this.map.sniper[0], y: this.map.sniper[1], z: this.map.sniper[2] }) > 3) return;
       this.sniper = { available: false, holder: p, respawnAt: 0 };
       p.sniper = SNIPER.ammo;
       this.emitTo(p, 'fps:sniperAmmo', { ammo: p.sniper });
@@ -374,7 +392,7 @@ class FpsSession extends Session {
         ps.push({
           i: p.id, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
           w: +p.yaw.toFixed(3), t: +p.pitch.toFixed(2), sl: p.sl, h: Math.round(p.hp), v: now < p.invulnUntil ? 1 : 0,
-          c: p === lead ? 1 : 0,
+          c: p === lead ? 1 : 0, e: p.em,
         });
       }
       this.emitAll('fps:state', ps);

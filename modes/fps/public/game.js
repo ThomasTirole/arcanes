@@ -9,6 +9,7 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 const toParent = msg => { if (EMBED) window.parent.postMessage({ arcanesFps: true, ...msg }, location.origin); };
 const PVP = EMBED && new URLSearchParams(location.search).get('mode') === 'pvp';   // chacun pour soi entre élèves
 // &spectate=1 : vue du prof, caméra « régie e-sport » (aucun joueur local)
+const MAP = window.FpsMaps.get(new URLSearchParams(location.search).get('map'));   // carte choisie par le prof (maps.js)
 const SPEC = PVP && new URLSearchParams(location.search).has('spectate');
 let embedPaused = EMBED;     // en partie : pause tant que la page parente ne donne pas le départ
 
@@ -47,8 +48,8 @@ const WEAPONS = [
   { name: 'AWP', rate: 1.2, dmg: 1000, kick: 0.09, color: 0xffd9a0 },   // arme bonus, 5 balles
   { name: 'Karambit', rate: 0.45, kick: 0, color: 0xffffff },   // corps à corps, sans munitions
 ];
-// AWP : posé sur la plateforme centrale (mêmes valeurs que SNIPER dans server.js)
-const SNIPER = { x: 0, y: 2.4, z: -3, ammo: 5, respawn: 30000, fov: 22, spread: 0.09 };
+// AWP : sa place est dans maps.js, le reste comme SNIPER dans server.js
+const SNIPER = { x: MAP.sniper[0], y: MAP.sniper[1], z: MAP.sniper[2], ammo: 5, respawn: 30000, fov: 22, spread: 0.09 };
 let sniperAmmo = 0, sniperHere = true, sniperBackAt = 0, pickupAskedAt = 0;
 let ads = 0, aiming = false;     // ads : 0 = à la hanche, 1 = œil dans la lunette
 
@@ -110,24 +111,17 @@ const mats = {
 
 let levelFloor = null;
 const levelParts = [];   // pour l'habillage médiéval
-function addBox(x, y, z, w, h, d, mat = mats.stone) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+function addBox(part) {
+  const { x, y, z, w, h, d, kind } = part;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats[kind]);
   mesh.position.set(x, y + h / 2, z);
+  mesh.visible = part.skin !== 'none';
   scene.add(mesh);
-  levelParts.push({ x, y, z, w, h, d, mesh, kind: Object.keys(mats).find(k => mats[k] === mat) || 'stone' });
-  boxes.push({ min: new THREE.Vector3(x - w / 2, y, z - d / 2), max: new THREE.Vector3(x + w / 2, y + h, z + d / 2) });
-  return mesh;
+  levelParts.push({ ...part, mesh });
+  boxes.push({ min: new THREE.Vector3(x - w / 2, y, z - d / 2), max: new THREE.Vector3(x + w / 2, y + h, z + d / 2), bounce: part.bounce || 0 });
 }
 
-function addStairs(x, z, dirX, dirZ, steps, stepH, stepD, width) {
-  for (let i = 0; i < steps; i++) {
-    const cx = x + dirX * (i * stepD + stepD / 2), cz = z + dirZ * (i * stepD + stepD / 2);
-    const w = dirX ? stepD : width, d = dirZ ? stepD : width;
-    addBox(cx, 0, cz, w, (i + 1) * stepH, d, mats.stone);
-  }
-}
-
-const ARENA = 30;   // demi-taille de l'arène
+const ARENA = MAP.arena;   // demi-taille de l'arène
 (function buildLevel() {
   const floorTex = checker('#3b2f6b', '#46397d', 2);
   floorTex.repeat.set(ARENA, ARENA);
@@ -136,44 +130,17 @@ const ARENA = 30;   // demi-taille de l'arène
   scene.add(floor);
   levelFloor = floor;
   boxes.push({ min: new THREE.Vector3(-ARENA - 5, -5, -ARENA - 5), max: new THREE.Vector3(ARENA + 5, 0, ARENA + 5) });
-
-  // murs d'enceinte
-  const H = 8;
-  addBox(0, 0, -ARENA - 0.5, ARENA * 2 + 2, H, 1, mats.wall);
-  addBox(0, 0, ARENA + 0.5, ARENA * 2 + 2, H, 1, mats.wall);
-  addBox(-ARENA - 0.5, 0, 0, 1, H, ARENA * 2, mats.wall);
-  addBox(ARENA + 0.5, 0, 0, 1, H, ARENA * 2, mats.wall);
+  for (const p of MAP.parts) addBox(p);
   // murs invisibles au-dessus de l'enceinte : impossible d'en sortir en enchaînant les sauts muraux
+  // (`ghost` : les tirs et la caméra passent au travers)
   for (const [x, z, w, d] of [[0, -ARENA - 0.5, ARENA * 2 + 2, 1], [0, ARENA + 0.5, ARENA * 2 + 2, 1], [-ARENA - 0.5, 0, 1, ARENA * 2], [ARENA + 0.5, 0, 1, ARENA * 2]]) {
-    boxes.push({ min: new THREE.Vector3(x - w / 2, H, z - d / 2), max: new THREE.Vector3(x + w / 2, 200, z + d / 2) });
+    boxes.push({ min: new THREE.Vector3(x - w / 2, MAP.edge, z - d / 2), max: new THREE.Vector3(x + w / 2, 200, z + d / 2), ghost: true });
   }
-
-  // plateforme centrale + escaliers
-  addBox(0, 0, 0, 10, 2.4, 10, mats.stone);
-  addStairs(-5, -1.5, -1, 0, 6, 0.4, 0.9, 3);
-  addStairs(5, 1.5, 1, 0, 6, 0.4, 0.9, 3);
-  addBox(0, 2.4, 0, 2, 0.12, 2, mats.pad).position.y = 2.46;
-
-  // piliers et caisses
-  for (const [x, z] of [[-14, -14], [14, -14], [-14, 14], [14, 14]]) addBox(x, 0, z, 2.2, 7, 2.2, mats.wall);
-  for (const [x, z, s] of [[-8, -20, 1.6], [-6.5, -20, 1.2], [9, 19, 1.6], [20, -6, 1.6], [-21, 7, 1.6], [-20, 8.6, 1.1], [22, 10, 1.2]]) {
-    addBox(x, 0, z, s, s, s, mats.wood);
-  }
-  // passerelles hautes
-  addBox(-22, 0, -22, 6, 3.6, 6, mats.stone);
-  addStairs(-22, -19, 0, 1, 9, 0.4, 0.8, 2.4);
-  addBox(22, 0, 22, 6, 3.6, 6, mats.stone);
-  addStairs(22, 19, 0, -1, 9, 0.4, 0.8, 2.4);
-  // murets de couverture
-  addBox(0, 0, -16, 8, 1.3, 0.8, mats.stone);
-  addBox(0, 0, 16, 8, 1.3, 0.8, mats.stone);
-  addBox(-16, 0, 0, 0.8, 1.3, 8, mats.stone);
-  addBox(16, 0, 0, 0.8, 1.3, 8, mats.stone);
 })();
 
 // ------------------------------------------------------------------ joueur
 const player = {
-  pos: new THREE.Vector3(0, 2.5, 10), vel: new THREE.Vector3(), yaw: 0, pitch: 0,
+  pos: new THREE.Vector3(...MAP.start), vel: new THREE.Vector3(), yaw: 0, pitch: 0,
   onGround: false, hp: 100, lastHurt: 0, dash: P.dashCharges, dashT: 0, dashDir: new THREE.Vector3(),
   weapon: 0, cooldown: 0, alive: true, bob: 0, kick: 0, slamming: false, fovKick: 0,
   airJumps: 1, wallJumps: P.wallJumps, lastGround: 0, jumpQueued: -1, slamLanded: -1,
@@ -363,7 +330,13 @@ function updatePlayer(dt, now) {
     if (p.onGround) p.vel.y = 0;
   }
   if (p.onGround) { p.lastGround = t; p.airJumps = 1; p.wallJumps = P.wallJumps; }
-  if (p.pos.y < -10) { p.pos.set(0, 3, 10); p.vel.set(0, 0, 0); }
+  // grand tambour : renvoie en l'air
+  const under = p.onGround && aabbHit(p.pos.x, p.pos.y - 0.04, p.pos.z);
+  if (under && under.bounce) {
+    p.vel.y = under.bounce; p.onGround = false; p.lastGround = -1; p.sliding = false; p.slamming = false;
+    ring(p.pos.clone(), 1.6, 0xf0e2c0); fireSound('boom', 0.35); addStyle(0, 'TAMBOUR');
+  }
+  if (p.pos.y < -10) { p.pos.set(...MAP.start); p.vel.set(0, 0, 0); }
 
   // régénération lente
   if (p.alive && now - p.lastHurt > 3000) p.hp = Math.min(100, p.hp + 10 * dt);
@@ -382,7 +355,7 @@ function updatePlayer(dt, now) {
   const lim = ARENA - P.radius;
   if (Math.abs(p.pos.x) > lim) { p.pos.x = Math.sign(p.pos.x) * lim; p.vel.x = 0; }
   if (Math.abs(p.pos.z) > lim) { p.pos.z = Math.sign(p.pos.z) * lim; p.vel.z = 0; }
-  if (p.pos.y < -3) { p.pos.set(0, 2.5, 10); p.vel.set(0, 0, 0); }
+  if (p.pos.y < -3) { p.pos.set(...MAP.start); p.vel.set(0, 0, 0); }
   camera.position.set(p.pos.x, p.pos.y + p.eyeH + bobY, p.pos.z);
   camera.rotation.set(0, 0, 0);
   camera.rotateY(p.yaw);
@@ -755,11 +728,11 @@ function selectWeapon(i) {
   player.weapon = i;
   swapAnim = 1;
   document.getElementById('weaponName').textContent = WEAPONS[i].name;
-  document.querySelectorAll('#weapons div').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === i));
+  document.querySelectorAll('#weapons div[data-w]').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === i));
   if (ammoReady) updateAmmoHud();
 }
 selectWeapon(0); player.weapon = 0; swapAnim = 0;
-document.querySelectorAll('#weapons div').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === 0));
+document.querySelectorAll('#weapons div[data-w]').forEach(d => d.classList.toggle('on', Number(d.dataset.w) === 0));
 
 function updateGun(dt) {
   gunParts.forEach((g, i) => { g.visible = i === player.weapon; });
@@ -808,6 +781,7 @@ function aimDir() { return new THREE.Vector3(0, 0, -1).applyQuaternion(camera.qu
 function rayBoxes(origin, dir, maxD) {
   let best = maxD;
   for (const b of boxes) {
+    if (b.ghost) continue;
     let tmin = 0, tmax = best;
     let ok = true;
     for (const a of ['x', 'y', 'z']) {
@@ -827,7 +801,7 @@ const ammo = [0, 0];
 ammoReady = true;
 let emptySent = false;
 function updateAmmoHud() {
-  document.querySelectorAll('#weapons div').forEach(d => {
+  document.querySelectorAll('#weapons div[data-w]').forEach(d => {
     const i = Number(d.dataset.w);
     if (i === 2) {
       d.classList.toggle('hidden', sniperAmmo <= 0);
@@ -1065,7 +1039,6 @@ const robotMats = {
   eye: new THREE.MeshBasicMaterial({ color: 0xf87171 }),
   drone: new THREE.MeshLambertMaterial({ color: 0x60a5fa }),
 };
-const SPAWNS = [[-26, -26], [26, -26], [-26, 26], [26, 26], [0, -27], [0, 27], [-27, 0], [27, 0]];
 
 let enemyCount = 0;
 function makeRobot(x, z, flying) {
@@ -1106,7 +1079,7 @@ function startWave() {
   banner(`Vague ${wave}`);
   const n = 3 + wave * 2;
   for (let i = 0; i < n; i++) {
-    const [x, z] = SPAWNS[i % SPAWNS.length];
+    const [x, z] = MAP.robots[i % MAP.robots.length];
     setTimeout(() => makeRobot(x + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 3, wave >= 2 && i % 3 === 2), i * 350);
   }
 }
@@ -1160,7 +1133,7 @@ function updateEnemies(dt, now) {
       const desired = target.clone().add(new THREE.Vector3(Math.sin(now / 1500 + e.r * 10) * 9, 3 + Math.sin(now / 900) * 1.5, Math.cos(now / 1500 + e.r * 10) * 9));
       e.vel.lerp(desired.sub(pos).multiplyScalar(0.8), Math.min(1, dt * 2));
       pos.addScaledVector(e.vel, dt);
-      pos.y = Math.max(1.5, Math.min(7, pos.y));
+      pos.y = Math.max(1.5, Math.min(Math.max(7, player.pos.y + 5), pos.y));
     } else if (e.kb && e.kb.lengthSq() > 0.5) {
       const nx = pos.x + e.kb.x * dt, nz = pos.z + e.kb.z * dt;
       if (!blocked(nx, pos.z)) pos.x = nx;
@@ -1276,7 +1249,7 @@ function restart() {
   enemyShots.length = 0; rockets.length = 0;
   Object.assign(player, { hp: 100, alive: true, dash: P.dashCharges, slamming: false, sliding: false, airJumps: 1, wallJumps: P.wallJumps });
   style = 0; styleFeed.length = 0;
-  player.pos.set(0, 2.5, 10); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
+  player.pos.set(...MAP.start); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
   if (PVP && lastSpawn) { player.pos.set(lastSpawn.x, lastSpawn.y + 0.5, lastSpawn.z); player.yaw = lastSpawn.yaw || 0; }
   wave = 0; score = 0; waveTimer = 0;
   document.getElementById('score').textContent = '0';
@@ -1751,6 +1724,15 @@ for (const id of ['sens', 'keyTurn', 'fov', 'quality']) {
   });
 }
 
+// titre du menu ; à l'entraînement libre (hors partie), la carte se choisit ici
+document.getElementById('mapName').textContent = MAP.name;
+{
+  const sel = document.getElementById('map');
+  sel.closest('label').classList.toggle('hidden', EMBED);
+  for (const id of window.FpsMaps.ids) sel.append(new Option(window.FpsMaps.get(id).name, id, false, id === MAP.id));
+  sel.addEventListener('change', () => { const q = new URLSearchParams(location.search); q.set('map', sel.value); location.search = q; });
+}
+
 function requestLock() { try { canvas.requestPointerLock(); } catch (e) { /* rien */ } }
 document.getElementById('play').addEventListener('click', () => {
   if (EMBED && embedPaused) return;
@@ -1779,19 +1761,31 @@ relock.addEventListener('click', e => {
   } else { showRelock(false); requestLock(); }
 });
 document.addEventListener('mousemove', e => {
+  if (wheelOpen) {
+    if (locked) {
+      wheelV.x += e.movementX; wheelV.y += e.movementY;
+      const r = Math.hypot(wheelV.x, wheelV.y);
+      if (r > 110) { wheelV.x *= 110 / r; wheelV.y *= 110 / r; }
+      wheelPoint(wheelV.x, wheelV.y);
+    } else wheelPoint(e.clientX - window.innerWidth / 2, e.clientY - window.innerHeight / 2);
+    return;
+  }
   if (!locked) return;
   const k = 0.0022 * settings.sens * (1 - ads * 0.72);      // visée plus fine dans la lunette
   player.yaw -= e.movementX * k;
   player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - e.movementY * k));
 });
-document.addEventListener('mousedown', e => { if (locked && e.button === 0) mouseDown = true; if (locked && e.button === 2) { if (player.weapon === 2) aimKey(true); else punch(performance.now()); } });
+document.addEventListener('mousedown', e => {
+  if (wheelOpen) { closeWheel(e.button === 0); return; }
+  if (emote && locked) { stopEmote(); return; }
+  if (locked && e.button === 0) mouseDown = true; if (locked && e.button === 2) { if (player.weapon === 2) aimKey(true); else punch(performance.now()); } });
 // visée : maintenue (par défaut) ou à bascule, au choix dans les réglages
 function aimKey(down) {
   if (settings.aim === 'toggle') { if (down) aiming = !aiming; } else aiming = down;
 }
 document.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimKey(false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('wheel', () => { if (locked) nextWeapon(true); });
+document.addEventListener('wheel', e => { if (wheelOpen) turnPage(e.deltaY < 0 ? -1 : 1); else if (locked) nextWeapon(true); });
 // arme suivante : l'AWP seulement si on l'a ramassé, le karambit seulement à la molette (Q reste rapide)
 function nextWeapon(withKnife = false) {
   const list = [0, 1];
@@ -1805,6 +1799,9 @@ document.addEventListener('keydown', e => {
     if (e.code === 'Escape' && started) { menu.classList.add('hidden'); requestLock(); }
     return;
   }
+  if (e.code === 'KeyB' && !e.repeat) { if (wheelOpen) closeWheel(false); else openWheel(); return; }
+  if (wheelOpen && !e.repeat && wheelKey(e.code)) { e.preventDefault(); return; }
+  if (emote && /^(Digit[1-4]|Numpad[1-4]|Key[FQVR]|Enter|NumpadEnter)$/.test(e.code)) { stopEmote(); if (!e.code.startsWith('Digit')) return; }
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code)) e.preventDefault();
   if (e.code === 'Space' && !e.repeat) player.jumpQueued = performance.now() / 1000;
@@ -1821,8 +1818,132 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyR' && EMBED && player.alive) toParent({ t: 'reload' });
   if (e.code === 'Escape' && !locked && started) { showRelock(false); menu.classList.remove('hidden'); document.getElementById('play').textContent = 'Reprendre'; }
 });
-document.addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyV') aimKey(false); });
+document.addEventListener('keyup', e => {
+  // B maintenu : la case visée part au relâchement ; appui bref : la roue reste ouverte, un clic choisit
+  if (e.code === 'KeyB' && wheelOpen && (wheelSel >= 0 || performance.now() - wheelAt > 350)) closeWheel(true);
+  keys[e.code] = false; if (e.code === 'KeyV') aimKey(false); });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; aiming = false; });
+
+// ------------------------------------------------------------------ danses et gestes (touche B : roue)
+// Pendant une danse on se voit de dos puis on tourne autour de soi à la souris ; bouger, sauter ou cliquer arrête.
+let emote = null, emoteK = 0, avatar = null, wheelOpen = false, wheelSel = -1, wheelPage = 0, wheelAt = 0, thumbs = null;
+const wheelV = { x: 0, y: 0 };
+const wheelEl = document.getElementById('wheel');
+const airs = new Map();        // musiques en cours : id du joueur (ou 'moi') → Air
+const myClass = () => (Med.CLASSES ? Med.CLASSES[(PVP ? myId : 3) % Med.CLASSES.length] : 'Ranger');
+
+function startEmote(i) {
+  if (!Med.ready || !Med.ready.chars || !player.alive || !started) return;
+  if (avatar && avatar.cls !== myClass()) { scene.remove(avatar.root); avatar.dispose(); avatar = null; }
+  if (!avatar) { avatar = Med.createCharacter(myClass()); scene.add(avatar.root); }
+  if (airs.has('moi')) { airs.get('moi').stop(); airs.delete('moi'); }
+  aiming = false; ads = 0; mouseDown = false;
+  // le personnage se tourne vers la caméra, qui reste derrière notre regard d'avant
+  const yaw = emote ? emote.yaw : player.yaw + Math.PI;
+  emote = { i, yaw };
+  if (avatar.danseur.cur === i) avatar.emote(-1);
+  avatar.emote(i);
+  sfx('dash');
+  if (PVP) { lastPosSent = 0; sendPos(performance.now()); toParent({ t: 'emote', id: i }); }
+}
+function stopEmote() {
+  if (!emote) return;
+  emote = null;
+  if (PVP) toParent({ t: 'emote', id: -1 });
+}
+function playAir(key, i, vol) {
+  if (!audio || SPEC) return;
+  let a = airs.get(key);
+  if (a && (i < 0 || a.i !== i)) { a.stop(); airs.delete(key); a = null; }
+  if (i < 0 || vol <= 0.01) { if (a) { a.stop(); airs.delete(key); } return; }
+  if (!a) { a = new Med.Air(audio, i); a.i = i; airs.set(key, a); }
+  a.update(vol);
+}
+const headTmp = new THREE.Vector3(), shiftTmp = new THREE.Vector3();
+function updateEmote(now, dt) {
+  const p = player;
+  if (emote && (wish.lengthSq() || !p.onGround || p.dashT > 0 || p.sliding || !p.alive)) stopEmote();
+  emoteK = emote ? Math.min(1, emoteK + dt / 0.28) : Math.max(0, emoteK - dt / 0.16);
+  playAir('moi', emote ? emote.i : -1, 1);
+  if (!avatar) return;
+  avatar.root.visible = emoteK > 0.3;
+  document.getElementById('crosshair').style.visibility = emoteK > 0.05 ? 'hidden' : '';
+  if (emoteK <= 0) { if (avatar.danseur.cur >= 0) avatar.emote(-1); gun.visible = true; return; }
+  gun.visible = false; arm.visible = false;
+  avatar.root.position.copy(p.pos);
+  if (emote) avatar.root.rotation.y = emote.yaw;
+  avatar.update(dt);
+  // caméra : 3,6 m en arrière du regard, plus près s'il y a un mur
+  headTmp.set(p.pos.x, p.pos.y + 1.25, p.pos.z);
+  const pitch = Math.max(-1.1, Math.min(0.35, p.pitch - 0.12));
+  const back = shiftTmp.set(Math.sin(p.yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(p.yaw) * Math.cos(pitch));
+  const dist = Math.max(0.9, Math.min(3.6, rayBoxes(headTmp, back, 4) - 0.3));
+  const k = emoteK * emoteK * (3 - 2 * emoteK);
+  headTmp.addScaledVector(back, dist);
+  if (headTmp.y < p.pos.y + 0.25) headTmp.y = p.pos.y + 0.25;
+  const lim = ARENA - 0.4;      // jamais derrière le parapet
+  headTmp.x = Math.max(-lim, Math.min(lim, headTmp.x)); headTmp.z = Math.max(-lim, Math.min(lim, headTmp.z));
+  camera.position.lerp(headTmp, k);
+  camera.rotation.set(0, 0, 0); camera.rotateY(p.yaw); camera.rotateX(p.pitch + (pitch - p.pitch) * k);
+}
+
+// la roue : 8 cases par page, dessinée une fois par page
+function drawWheel() {
+  const n = Med.PAR_PAGE, pages = Math.ceil(Med.EMOTES.length / n);
+  const pt = (r, a) => `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
+  const step = Math.PI * 2 / n;
+  let svg = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i - 0.5) * step, a1 = (i + 0.5) * step, e = Med.EMOTES[wheelPage * n + i];
+    svg += `<path data-i="${i}" d="M${pt(98, a0)} L${pt(248, a0)} A248 248 0 0 1 ${pt(248, a1)} L${pt(98, a1)} A98 98 0 0 0 ${pt(98, a0)}Z"/>`;
+    if (!e) continue;
+    const x = 176 * Math.sin(i * step), y = -176 * Math.cos(i * step);
+    svg += `<image href="${thumbs[wheelPage * n + i]}" x="${x - 72}" y="${y - 72}" width="144" height="144"/>`;
+    svg += `<text class="n" x="${(232 * Math.sin(i * step)).toFixed(1)}" y="${(-232 * Math.cos(i * step) + 5).toFixed(1)}">${i + 1}</text>`;
+  }
+  svg += '<circle r="254" class="f"/><circle r="92" class="f"/>';
+  wheelEl.querySelector('svg').innerHTML = svg;
+  wheelEl.querySelector('.p').textContent = `Page ${wheelPage + 1} / ${pages} · Q ou molette`;
+  selectSlot(-1);
+}
+function selectSlot(i) {
+  wheelSel = i;
+  wheelEl.querySelectorAll('path').forEach(p => p.classList.toggle('on', Number(p.dataset.i) === i));
+  const e = i >= 0 && Med.EMOTES[wheelPage * Med.PAR_PAGE + i];
+  wheelEl.querySelector('b').textContent = e ? e.name : 'Choisis une danse';
+}
+function turnPage(d = 1) {
+  const pages = Math.ceil(Med.EMOTES.length / Med.PAR_PAGE);
+  wheelPage = (wheelPage + d + pages) % pages; wheelV.x = wheelV.y = 0;
+  drawWheel();
+}
+function openWheel() {
+  if (wheelOpen || !Med.ready || !Med.ready.chars || !player.alive || !started) return;
+  if (!thumbs) thumbs = Med.vignettes(renderer, () => Med.createCharacter(myClass()));
+  wheelOpen = true; wheelAt = performance.now(); wheelV.x = wheelV.y = 0; mouseDown = false; aiming = false;
+  drawWheel();
+  wheelEl.classList.remove('hidden');
+}
+function closeWheel(play) {
+  if (!wheelOpen) return;
+  wheelOpen = false; wheelEl.classList.add('hidden');
+  const i = wheelPage * Med.PAR_PAGE + wheelSel;
+  if (play && wheelSel >= 0 && Med.EMOTES[i]) startEmote(i);
+}
+function wheelPoint(x, y) {
+  const r = Math.hypot(x, y);
+  selectSlot(r < 34 ? -1 : Math.round((Math.atan2(x, -y) / (Math.PI * 2)) * Med.PAR_PAGE + Med.PAR_PAGE) % Med.PAR_PAGE);
+}
+// touches pendant que la roue est ouverte ; renvoie true si la touche est pour elle
+function wheelKey(code) {
+  const digit = /^(Digit|Numpad)([1-8])$/.exec(code);
+  if (digit) { selectSlot(Number(digit[2]) - 1); closeWheel(true); return true; }
+  if (code === 'KeyQ') { turnPage(); return true; }
+  if (code === 'Enter' || code === 'NumpadEnter') { closeWheel(true); return true; }
+  if (code === 'ArrowRight' || code === 'ArrowDown') { selectSlot((wheelSel + 1) % Med.PAR_PAGE); return true; }
+  if (code === 'ArrowLeft' || code === 'ArrowUp') { selectSlot((wheelSel + Med.PAR_PAGE - (wheelSel < 0 ? 0 : 1)) % Med.PAR_PAGE); return true; }
+  return false;
+}
 
 // ------------------------------------------------------------------ PvP : les autres joueurs
 // Le serveur envoie la position de tout le monde ~15 fois par seconde ; on affiche les autres
@@ -1891,6 +2012,7 @@ function makeRemote(id) {
 }
 
 function removeRemote(r) {
+  playAir(r.id, -1, 0);
   scene.remove(r.g);
   if (r.ch) r.ch.dispose();
   r.g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
@@ -1923,6 +2045,7 @@ function updateRemotes(now, dt) {
       if (s.h <= 0) { if (!r.dead) { r.dead = true; r.ch.once('Death'); } }
       else {
         if (r.dead) { r.dead = false; r.ch.play('Idle', 0); }
+        r.ch.emote(r.em == null ? -1 : r.em);
         r.ch.play(s.sl ? 'Roll' : r.speed > 1.5 ? 'Run' : 'Idle');
       }
       r.ch.opacity(op);
@@ -1939,7 +2062,9 @@ function updateRemotes(now, dt) {
       r.crown.visible = r.lead && s.h > 0;
       r.crown.position.y = (s.sl ? 1.5 : 2.0) + Math.sin(now / 400) * 0.03;
       r.crown.rotation.y = now / 1200;
+      if (r.ch) { r.ch.danseur.headShift(shiftTmp); r.crown.position.x = shiftTmp.x * 0.75; r.crown.position.y += shiftTmp.y * 0.75; r.crown.position.z = shiftTmp.z * 0.75; }
     }
+    playAir(r.id, r.visible && r.ch && !embedPaused ? r.ch.danseur.cur : -1, Math.max(0, 1 - r.pos.distanceTo(player.pos) / 22) * 0.8);
     r.g.visible = r.visible && !(SPEC && director.hide === r.id);
     // régie : pas d'étiquette sur le joueur filmé de près (son nom est déjà dans le bandeau)
     if (SPEC) r.label.visible = !(director.target === r.id && director.shot !== 'orbit');
@@ -1955,7 +2080,7 @@ function onState(ps) {
     const r = remotes.get(s.i) || makeRemote(s.i);
     if (!r.visible) r.buf.length = 0;   // réapparition : pas d'interpolation depuis l'ancienne place
     r.visible = true;
-    r.lead = !!s.c;
+    r.lead = !!s.c; r.em = s.h > 0 && s.e ? s.e - 1 : -1;
     r.buf.push({ t, x: s.x, y: s.y, z: s.z, w: s.w, p: s.t || 0, sl: s.sl, v: s.v, h: s.h });
     if (r.buf.length > 12) r.buf.shift();
   }
@@ -2005,7 +2130,7 @@ function sendPos(now) {
   if (!player.alive || now - lastPosSent < 50) return;
   lastPosSent = now;
   toParent({ t: 'pos', x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
-    yaw: +player.yaw.toFixed(3), pitch: +player.pitch.toFixed(2), sl: player.sliding ? 1 : 0 });
+    yaw: +(emote ? emote.yaw : player.yaw).toFixed(3), pitch: +player.pitch.toFixed(2), sl: player.sliding ? 1 : 0 });
 }
 
 function remoteRocket(m) {
@@ -2055,6 +2180,7 @@ function onPvpMessage(m) {
     // touché : le serveur donne les points de vie restants
     player.hp = m.hp;
     player.lastHurt = performance.now();
+    closeWheel(false); stopEmote();
     document.getElementById('damage').style.boxShadow = 'inset 0 0 160px rgba(220,38,38,0.7)';
     setTimeout(() => { document.getElementById('damage').style.boxShadow = 'inset 0 0 160px rgba(220,38,38,0)'; }, 120);
     shake(0.25);
@@ -2164,7 +2290,9 @@ function updateDirector(now, dt) {
   } else {
     director.shot = here ? director.view : 'orbit';    // en manuel, vue d'ensemble tant qu'il répond
   }
-  const shot = director.shot;
+  // un joueur qui danse se regarde de l'extérieur, de face
+  const dancing = here && r.ch && r.ch.danseur.cur >= 0;
+  const shot = dancing && director.shot === '1p' ? '3p' : director.shot;
   const snap = director.snap;
   const k = snap ? 1 : 1 - Math.exp(-dt * (shot === '3p' ? 8 : 5));
   director.snap = false;
@@ -2182,13 +2310,14 @@ function updateDirector(now, dt) {
     const head = r.headPos();
     const back = new THREE.Vector3(Math.sin(r.yaw), 0, Math.cos(r.yaw));
     const side = new THREE.Vector3(Math.cos(r.yaw), 0, -Math.sin(r.yaw));
-    const want = tmpCam.copy(head).addScaledVector(back, 4).addScaledVector(side, 0.7).add(new THREE.Vector3(0, 0.9 - r.pitch * 1.5, 0));
+    const want = tmpCam.copy(head).addScaledVector(back, dancing ? -3.6 : 4).addScaledVector(side, 0.7).add(new THREE.Vector3(0, 0.9 - r.pitch * 1.5, 0));
     const dir = want.clone().sub(head); const dist = dir.length(); dir.divideScalar(dist);
     const wall = rayBoxes(head, dir, dist);
     if (wall < dist) want.copy(head).addScaledVector(dir, Math.max(0.6, wall - 0.3));
     camera.position.lerp(want, k);
     const fwd = new THREE.Vector3(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
     tmpLook.copy(head).addScaledVector(fwd, 6 * Math.cos(r.pitch)).add(new THREE.Vector3(0, Math.sin(r.pitch) * 6, 0));
+    if (dancing) tmpLook.copy(r.pos).setY(r.pos.y + 1);
     director.look.lerp(tmpLook, k);
     camera.lookAt(director.look);
   } else {
@@ -2199,7 +2328,8 @@ function updateDirector(now, dt) {
     if (vis.length) { for (const o of vis) c.add(o.pos.clone().multiplyScalar(0.5 / vis.length)); }
     director.focus.lerp(c, snap ? 1 : 1 - Math.exp(-dt * 1.5));
     const a = director.orbitA;
-    tmpCam.set(Math.sin(a) * 24, 10 + Math.sin(a * 1.7) * 2.5, Math.cos(a) * 24);
+    const [cr, ch] = MAP.camera;
+    tmpCam.set(Math.sin(a) * cr, ch - 4 + Math.sin(a * 1.7) * 2.5, Math.cos(a) * cr);
     camera.position.lerp(tmpCam, k);
     camera.lookAt(director.focus);
   }
@@ -2259,6 +2389,7 @@ if (SPEC) {
 // ------------------------------------------------------------------ intégration dans une partie Arcanes
 let lastSpawn = null, protectedUntil = 0;
 function revive(spawn) {
+  closeWheel(false); stopEmote();
   aiming = false; ads = 0;
   if (!PVP && sniperAmmo > 0) { setSniperAmmo(0); sniperBackAt = performance.now() + 5000; }
   if (spawn) lastSpawn = spawn;
@@ -2266,7 +2397,7 @@ function revive(spawn) {
   enemyShots.length = 0;
   Object.assign(player, { hp: 100, alive: true, slamming: false, sliding: false, lastHurt: 0 });
   if (spawn) { player.pos.set(spawn.x, spawn.y + 0.5, spawn.z); player.yaw = spawn.yaw || 0; player.pitch = 0; }
-  else player.pos.set(0, 2.5, 10);
+  else player.pos.set(...MAP.start);
   player.vel.set(0, 0, 0);
   // les robots trop proches reculent un peu
   for (const e of enemies) if (e.mesh.position.distanceTo(player.pos) < 8) e.mesh.position.add(e.mesh.position.clone().sub(player.pos).setY(0).normalize().multiplyScalar(8));
@@ -2290,6 +2421,8 @@ if (EMBED) {
     const m = ev.data;
     if (m.t === 'pause') {
       embedPaused = true;
+      closeWheel(false); stopEmote();
+      for (const k of [...airs.keys()]) playAir(k, -1, 0);
       showRelock(false);
       for (const k in keys) keys[k] = false;
       mouseDown = false; aiming = false;
@@ -2353,7 +2486,7 @@ import('./medieval.js').then(mod => {
   Med = mod;
   if (audio && !soundsLoading) { soundsLoading = true; Med.loadSounds(audio).catch(() => {}); }
   Med.loadLevelAssets()
-    .then(() => { Med.dressLevel(scene, levelParts, levelFloor, ARENA); })
+    .then(() => { Med.dressLevel(scene, levelParts, levelFloor, ARENA, MAP.style); })
     .catch(e => console.warn('Décor médiéval indisponible', e));
   Med.loadArms().then(setArms).catch(e => console.warn('Armes indisponibles', e));
   Med.loadCharacters()
@@ -2388,9 +2521,10 @@ function loop(now) {
         stepT -= dt * sp;
         if (stepT <= 0) { stepT = 3.2; sfx('step'); }
       } else stepT = 0.5;
-      if (mouseDown || keys.Enter || keys.NumpadEnter) fire(now);
+      if (!emote && !wheelOpen && (mouseDown || keys.Enter || keys.NumpadEnter)) fire(now);
     }
     updateGun(dt);
+    updateEmote(now, dt);
     updateRockets(dt, now);
     if (!PVP) {
       updateEnemies(dt, now);
@@ -2408,7 +2542,7 @@ function loop(now) {
     updateFx(dt);
   } else if (!started) {
     // menu : la caméra tourne lentement au-dessus de l'arène
-    camera.position.set(Math.sin(now / 6000) * 24, 14, Math.cos(now / 6000) * 24);
+    camera.position.set(Math.sin(now / 6000) * MAP.camera[0], MAP.camera[1], Math.cos(now / 6000) * MAP.camera[0]);
     camera.lookAt(0, 2, 0);
   }
   if (PVP) updateRemotes(now, dt);
@@ -2419,4 +2553,4 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // outils de test (captures automatiques) : ?debug
-if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, select: selectWeapon, inspect: inspectKnife, knife: (t, s) => { knifeInspect = t; knifeSwing = s; }, aim: aimKey, give: setSniperAmmo, sniperProp, onPvpMessage, get ads() { return ads; }, get sniperAmmo() { return sniperAmmo; }, get weapon() { return player.weapon; }, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };
+if (new URLSearchParams(location.search).has('debug')) window.__fps = { player, scene, camera, enemies, remotes: () => remotes, get Med() { return Med; }, fire: () => fire(performance.now()), punch: () => punch(performance.now()), rockets, director, spec: specCommand, crossbow, select: selectWeapon, inspect: inspectKnife, knife: (t, s) => { knifeInspect = t; knifeSwing = s; }, aim: aimKey, give: setSniperAmmo, sniperProp, onPvpMessage, MAP, startEmote, stopEmote, openWheel, closeWheel, selectSlot, turnPage, get avatar() { return avatar; }, get emote() { return emote; }, get ads() { return ads; }, get sniperAmmo() { return sniperAmmo; }, get weapon() { return player.weapon; }, dbg: () => ({ alive: player.alive, started, stop: stopUntil - performance.now(), menu: !menu.classList.contains('hidden'), embedPaused }) };

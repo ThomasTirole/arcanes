@@ -6,6 +6,8 @@ import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
+import { Danseur } from './danses.js';
+export { EMOTES, PAR_PAGE, Air, vignettes } from './danses.js';
 
 const BASE = './assets/';
 export const CLASSES = ['Warrior', 'Wizard', 'Rogue', 'Ranger', 'Cleric', 'Monk'];
@@ -145,7 +147,8 @@ function texturedBox(w, h, d, tile) {
 
 // ------------------------------------------------------------------ le village
 // parts : les boîtes du niveau { x, y, z, w, h, d, kind, mesh } (y = bas de la boîte)
-export function dressLevel(scene, parts, floor, ARENA) {
+export function dressLevel(scene, parts, floor, ARENA, style) {
+  if (style === 'citadelle') return dressCitadelle(scene, parts, floor, ARENA);
   const batch = new Batch();
   const put = (name, x, y, z, ry = 0, s = 1) => {
     const o = piece(name);
@@ -240,6 +243,158 @@ export function dressLevel(scene, parts, floor, ARENA) {
   return batch.build(scene);
 }
 
+// ------------------------------------------------------------------ la citadelle
+// Cour de château : maisons adossées sous le chemin de ronde, donjon au milieu, toits de la ville tout autour.
+const CLOTH = {};
+function cloth(color) {
+  if (!CLOTH[color]) CLOTH[color] = new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide });
+  return CLOTH[color];
+}
+// bannière en queue d'aronde, bordée d'or, dans le plan xy
+function bannerGeo(w, h, z = 0) {
+  const g = new THREE.BufferGeometry();
+  const x = w / 2, b = -h, n = -h + w * 0.45;
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-x, 0, z, 0, n, z, x, 0, z, -x, 0, z, -x, b, z, 0, n, z, x, 0, z, 0, n, z, x, b, z], 3));
+  g.computeVertexNormals();
+  return g;
+}
+function dressCitadelle(scene, parts, floor, ARENA) {
+  const batch = new Batch();
+  const at = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
+  const put = (name, x, y, z, ry = 0, s = 1) => {
+    const o = piece(name);
+    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+    batch.addObject(o);
+  };
+  const box = (t, x, y, z, w, h, d, tile = 2) => batch.push(typeof t === 'string' ? tex(t) : t, texturedBox(w, h, d, tile), at(x, y + h / 2, z));
+  const dark = new THREE.MeshBasicMaterial({ color: 0x2a1d14 });
+  const banner = (x, y, z, ry, color, w = 1.1, h = 2.4) => {
+    batch.push(cloth(0xd9a63a), bannerGeo(w, h), at(x, y, z, ry));
+    batch.push(cloth(color), bannerGeo(w * 0.8, h * 0.9), at(x + Math.sin(ry) * 0.03, y - 0.05, z + Math.cos(ry) * 0.03, ry));
+    box(BOIS, x, y - 0.03, z, Math.abs(Math.cos(ry)) * (w + 0.2) + 0.08, 0.08, Math.abs(Math.sin(ry)) * (w + 0.2) + 0.08, 1);
+  };
+  const RED = 0x8f2314, BLUE = 0x1e3c6e, BOIS = cloth(0x5f3c20), PLANCHES = [0x8a5f37, 0x7c5430, 0x946a40].map(cloth);
+  // plancher : des planches de trois teintes, en travers du sens de la marche
+  const planks = (x, y, z, w, h, d) => {
+    const alongX = w >= d, L = alongX ? w : d, n = Math.max(1, Math.round(L / 0.42)), s = L / n;
+    for (let i = 0; i < n; i++) {
+      const o = -L / 2 + (i + 0.5) * s, m = PLANCHES[(i * 7 + (i >> 1)) % 3];
+      box(m, x + (alongX ? o : 0), y, z + (alongX ? 0 : o), alongX ? s - 0.03 : w, h, alongX ? d : s - 0.03);
+    }
+  };
+
+  floor.material = tex('brick').clone();
+  floor.material.map = floor.material.map.clone();
+  floor.material.map.repeat.set(ARENA, ARENA);
+
+  let crate = 0;
+  for (const p of parts) {
+    if (p.bord) { p.mesh.visible = false; continue; }
+    p.mesh.visible = false;
+    const { x, y, z, w, h, d } = p;
+    if (p.skin === 'none') continue;
+    if (p.skin === 'rempart') {
+      box(dark, x, y, z, w, 3.12, d);
+      box('unevenbrick', x, 3.12, z, w + 0.3 * (w < d ? 1 : 0), h - 3.12, d + 0.3 * (w < d ? 0 : 1));
+      box('rocktrim', x, h - 0.02, z, w, 0.03, d, 2);
+    } else if (p.skin === 'tour') {
+      box('unevenbrick', x, y, z, w, h, d, 2);
+      box('rocktrim', x, h - 0.3, z, w + 0.24, 0.31, d + 0.24, 1.5);
+      if (h < 6) box('rocktrim', x, h - 0.02, z, w + 0.3, 0.07, d + 0.3, 2);   // un peu plus haut que le chemin de ronde (pas de scintillement)
+    } else if (p.skin === 'mur') {
+      box('unevenbrick', x, y, z, w, h, d, 1.8);
+    } else if (p.skin === 'dalle') {
+      box('rocktrim', x, y, z, w + 0.2, h, d + 0.2, 2.2);
+    } else if (p.skin === 'marche') {
+      box('rocktrim', x, y, z, w, h, d, 1.4);
+    } else if (p.skin === 'beffroi') {
+      box(dark, x, y, z, w - 0.3, 3.1, d - 0.3);
+      box('rocktrim', x, y + 3.12, z, w, h - 3.12, d, 2);
+      const F = 3 - 0.02;
+      ['Window_Wide_Round', 'Door_Round', 'Window_Wide_Round'].forEach((k, i) => {
+        const t = -2 + i * 2;
+        put(`Wall_Plaster_${k}`, x + t, y, z + F, 0); put(`Wall_Plaster_${k}`, x - t, y, z - F, Math.PI);
+        put('Wall_Plaster_WoodGrid', x + F, y, z - t, Math.PI / 2); put('Wall_Plaster_WoodGrid', x - F, y, z + t, -Math.PI / 2);
+      });
+      for (const [a, b] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) box(BOIS, x + a, y, z + b, 0.28, h, 0.28, 1);
+    } else if (p.skin === 'poteau') {
+      box(BOIS, x, y, z, w, h, d, 1);
+      if (p.toit) put('Roof_Tower_RoundTiles', x, y + h, z, 0, p.toit / 5.66);
+    } else if (p.skin === 'pont') {
+      planks(x, y + 0.02, z, w, h - 0.02, d);
+      for (const s of [-1, 1]) box(BOIS, x, y - 0.18, z + s * (d / 2 - 0.15), w, 0.2, 0.22, 1);
+    } else if (p.skin === 'etal') {
+      // échoppe : plateau de bois, tissu rayé sur le devant
+      box(PLANCHES[1], x, y, z, w - 0.3, h - 0.2, d - 0.3);
+      planks(x, h - 0.14, z, w, 0.14, d);
+      for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+        const c = cloth(i % 2 ? 0xe7d6ae : crate % 2 ? BLUE : RED), o = -w / 2 + (i + 0.5) * w / 6;
+        batch.push(c, new THREE.PlaneGeometry(w / 6, 0.55), at(x + o, h - 0.4, z + s * (d / 2 + 0.01)));
+        batch.push(c, new THREE.PlaneGeometry(d / 6, 0.55), at(x + s * (w / 2 + 0.01), h - 0.4, z + o, Math.PI / 2));
+      }
+      crate++;
+    } else if (p.skin === 'tambour') {
+      // grand tambour couché : fût rouge, cercles de bois, peau claire
+      const r = w / 2 + 0.08;
+      batch.push(cloth(RED), new THREE.CylinderGeometry(r - 0.06, r - 0.06, h - 0.1, 20), at(x, y + h / 2 - 0.03, z));
+      for (const v of [0.05, h - 0.09]) batch.push(tex('woodtrim'), new THREE.CylinderGeometry(r, r, 0.12, 20, 1, false), at(x, y + v, z));
+      batch.push(cloth(0xf0e2c0), new THREE.CircleGeometry(r - 0.1, 24).rotateX(-Math.PI / 2), at(x, y + h - 0.02, z));
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2;
+        batch.push(cloth(0xf0e2c0), new THREE.BoxGeometry(0.035, h - 0.1, 0.035), at(x + Math.cos(a) * (r - 0.04), y + h / 2, z + Math.sin(a) * (r - 0.04)));
+      }
+    } else if (p.kind === 'wood') put('Prop_Crate', x, y, z, (crate++ % 4) * Math.PI / 2, w / 1.08);
+    else box('unevenbrick', x, y, z, w, h, d, 1.6);
+  }
+
+  // façades des maisons sous le chemin de ronde, parapet crénelé au-dessus
+  const IN = ARENA - 3.4, F = IN - 0.08, kinds = ['Window_Wide_Round', 'Door_Round', 'Window_Thin_Round', 'WoodGrid', 'Window_Wide_Round'];
+  [[0, t => [t, -F]], [-Math.PI / 2, t => [F, t]], [Math.PI, t => [-t, F]], [Math.PI / 2, t => [-F, -t]]].forEach(([ry, pos], side) => {
+    const out = [-Math.sin(ry), -Math.cos(ry)];
+    for (let i = 0; i < 18; i++) {
+      const t = -17 + i * 2, [x, z] = pos(t), house = Math.floor((i + side) / 3);
+      const k = kinds[(i * 2 + side + house) % 5];
+      const wall = house % 2 ? 'Wall_Plaster' : 'Wall_UnevenBrick';
+      put(`${wall}_${wall === 'Wall_UnevenBrick' && k === 'WoodGrid' ? 'Straight' : k}`, x, 0, z, ry);
+      if ((i + side) % 3 === 0) put('Corner_Exterior_Wood', pos(t - 1)[0], 0, pos(t - 1)[1], ry);
+    }
+    // parapet : muret puis un merlon sur deux
+    const L = ARENA * 2, along = Math.abs(out[0]) < 0.5;
+    const cx = out[0] * (ARENA + 0.3), cz = out[1] * (ARENA + 0.3);
+    box('unevenbrick', cx, 0, cz, along ? L + 1.2 : 0.6, 4.95, along ? 0.6 : L + 1.2, 2);
+    box('rocktrim', cx, 4.95, cz, along ? L + 1.3 : 0.7, 0.12, along ? 0.7 : L + 1.3, 1.5);
+    for (let t = -ARENA + 0.8; t <= ARENA - 0.6; t += 2.2) box('unevenbrick', cx + (along ? t : 0), 5.07, cz + (along ? 0 : t), along ? 1.2 : 0.55, 0.75, along ? 0.55 : 1.2, 1.4);
+    // bannières au-dessus de la cour
+    for (const t of [-13.5, 13.5]) { const [x, z] = pos(t); banner(x - out[0] * 0.2, 3.95, z - out[1] * 0.2, ry, (side + (t > 0)) % 2 ? RED : BLUE); }
+  });
+  // bannières du donjon et drapeaux des deux tours hautes
+  for (const s of [-1, 1]) {
+    for (const a of [-1, 1]) banner(a * 4.6 * s, 3.3, s * 6.15, s > 0 ? 0 : Math.PI, a > 0 ? RED : BLUE, 1.2, 2.2);
+    banner(s * 6.15, 3.3, 4.2, s > 0 ? Math.PI / 2 : -Math.PI / 2, RED, 1.2, 2.2);
+    banner(s * 6.15, 3.3, -4.2, s > 0 ? Math.PI / 2 : -Math.PI / 2, BLUE, 1.2, 2.2);
+    const fx = s * (ARENA - 0.4), fz = s * (ARENA - 0.4);
+    box(BOIS, fx, 7.2, fz, 0.14, 4.2, 0.14, 1);
+    batch.push(cloth(s > 0 ? RED : BLUE), new THREE.PlaneGeometry(1.9, 1.1), at(fx - 0.7, 10.7, fz - 0.7, Math.PI / 4));
+  }
+
+  // la ville autour, en contrebas : on la voit par-dessus les créneaux
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x7d8a55 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.4;
+  scene.add(ground);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 30; i++) {
+    const a = i / 30 * Math.PI * 2 + rnd() * 0.12, far = i % 2 ? 41 : 54, r = far + rnd() * 5;
+    // rayon pris sur un carré, pour rester derrière les remparts dans les coins
+    const q = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+    const x = Math.cos(a) * r * Math.min(q, 1.25), z = Math.sin(a) * r * Math.min(q, 1.25), h = 2 + rnd() * 2.6, ry = Math.floor(rnd() * 4) * Math.PI / 2;
+    box(i % 3 ? 'plaster' : 'unevenbrick', x, -0.4, z, 7, h + 0.8, 7, 2.4);
+    if (i % 7 === 3) { box('unevenbrick', x, h, z, 4, 5, 4, 2); put('Roof_Tower_RoundTiles', x, h + 5, z, 0, 0.85); }
+    put('Roof_RoundTiles_8x8', x, h, z, ry, 0.95);
+  }
+  return batch.build(scene);
+}
+
 // ------------------------------------------------------------------ personnages
 const ATTACK = { Warrior: 'Sword_Attack', Wizard: 'Staff_Attack', Rogue: 'Punch', Ranger: 'Punch', Cleric: 'Staff_Attack', Monk: 'Punch' };
 
@@ -250,6 +405,7 @@ export function createCharacter(cls) {
   model.rotation.y = Math.PI;              // le modèle regarde +z, le jeu vise -z
   const root = new THREE.Group();
   root.add(model);
+  const danseur = new Danseur(model);      // danses et gestes (retient la pose de repos)
   const mixer = new THREE.AnimationMixer(model);
   const actions = {};
   for (const clip of c.clips) actions[clip.name] = mixer.clipAction(clip);
@@ -262,8 +418,18 @@ export function createCharacter(cls) {
     }
   });
   const ch = {
-    root, mixer, cls,
+    root, mixer, cls, danseur,
+    // danse n° i (danses.js), ou -1 pour revenir aux animations normales
+    emote(i) {
+      if (!danseur.ok || i === danseur.cur) return;
+      if (i >= 0) {
+        if (danseur.cur >= 0) danseur.stop();
+        danseur.start(i);              // part de la position actuelle (fondu)
+        mixer.stopAllAction(); current = null;
+      } else { danseur.stop(); ch.play('Idle', 0); }
+    },
     play(name, fade = 0.15) {
+      if (danseur.cur >= 0) return;
       const a = actions[name] || actions.Idle;
       if (!a || a === current) return;
       a.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(fade).play();
@@ -271,6 +437,7 @@ export function createCharacter(cls) {
       current = a;
     },
     once(name, after = 'Idle') {
+      if (danseur.cur >= 0) ch.emote(-1);
       const a = actions[name] || actions[ATTACK[cls]];
       if (!a) return;
       a.reset().setLoop(THREE.LoopOnce, 1);
@@ -286,8 +453,8 @@ export function createCharacter(cls) {
     attack() { ch.once(ATTACK[cls]); },
     flash(on) { for (const m of flashMats) m.color.setHex(on ? 0xff9a9a : 0xffffff); },
     opacity(v) { for (const m of flashMats) { m.transparent = v < 1; m.opacity = v; } },
-    update(dt) { mixer.update(dt); },
-    dispose() { root.traverse(o => { if (o.isMesh) o.material.dispose(); }); },
+    update(dt) { if (danseur.cur >= 0) danseur.update(dt); else mixer.update(dt); },
+    dispose() { danseur.stopProps(); root.traverse(o => { if (o.isMesh) o.material.dispose(); }); },
   };
   ch.play('Idle', 0);
   return ch;

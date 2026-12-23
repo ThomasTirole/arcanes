@@ -3,12 +3,16 @@
 (function () {
   'use strict';
 
+  // plan des cartes (partagé avec le jeu et le serveur), pour la mini-carte du prof
+  if (!window.FpsMaps) { const sc = document.createElement('script'); sc.src = '/modes/fps/maps.js'; document.head.append(sc); }
+  const mapParam = ctx => '&map=' + encodeURIComponent((ctx.info && ctx.info.map) || 'place');
+
   function createPlayer(ctx) {
     const { socket, root } = ctx;
     const { el } = ctx.ui;
     const pvp = ctx.info && ctx.info.variant === 'pvp';
     const frame = el('iframe', {
-      src: '/modes/fps/index.html?embed=1' + (pvp ? '&mode=pvp' : ''), class: 'fps-frame', allow: 'fullscreen; pointer-lock', title: 'Jeu FPS',
+      src: '/modes/fps/index.html?embed=1' + (pvp ? '&mode=pvp' : '') + mapParam(ctx), class: 'fps-frame', allow: 'fullscreen; pointer-lock', title: 'Jeu FPS',
     });
     root.replaceChildren(frame);
     let ready = false, kills = 0, ammoTimer = 0, lastAmmo = null;
@@ -90,7 +94,7 @@
     };
   }
 
-  const PVP_ACTIONS = ['pos', 'shoot', 'rocket', 'boom', 'punch', 'guard', 'pickup', 'snipe'];
+  const PVP_ACTIONS = ['pos', 'shoot', 'rocket', 'boom', 'punch', 'guard', 'pickup', 'snipe', 'emote'];
 
   // Vue du prof : grand classement en direct (+ carte vue du dessus en PvP)
   function createSpectator(ctx) {
@@ -119,24 +123,13 @@
   }
 
   // ---------------------------------------------------------------- spectateur PvP
-  // Plan de l'arène (mêmes boîtes que game.js, vues du dessus) : x, z, largeur, profondeur, hauteur
-  const ARENA = 30;
-  const LEVEL = [
-    [0, 0, 10, 10, 2.4], [-7.7, -1.5, 5.4, 3, 1.6], [7.7, 1.5, 5.4, 3, 1.6],
-    [-14, -14, 2.2, 2.2, 7], [14, -14, 2.2, 2.2, 7], [-14, 14, 2.2, 2.2, 7], [14, 14, 2.2, 2.2, 7],
-    [-8, -20, 1.6, 1.6, 1.6], [-6.5, -20, 1.2, 1.2, 1.2], [9, 19, 1.6, 1.6, 1.6], [20, -6, 1.6, 1.6, 1.6],
-    [-21, 7, 1.6, 1.6, 1.6], [-20, 8.6, 1.1, 1.1, 1.1], [22, 10, 1.2, 1.2, 1.2],
-    [-22, -22, 6, 6, 3.6], [-22, -15.4, 2.4, 7.2, 2], [22, 22, 6, 6, 3.6], [22, 15.4, 2.4, 7.2, 2],
-    [0, -16, 8, 0.8, 1.3], [0, 16, 8, 0.8, 1.3], [-16, 0, 0.8, 8, 1.3], [16, 0, 0.8, 8, 1.3],
-  ];
-
   // Vue du prof en PvP : la partie en 3D filmée par une « régie » (iframe du jeu en &spectate=1),
   // avec une petite carte vue du dessus et la liste des joueurs. Cliquer un joueur (dans la vue, sur la
   // carte ou sur son nom) le suit ; « Caméra auto » rend la main à la régie. « Carte » : la carte en grand.
   function createPvpSpectator(ctx) {
     const { socket, root } = ctx;
     const { el } = ctx.ui;
-    const frameEl = el('iframe', { src: '/modes/fps/index.html?embed=1&mode=pvp&spectate=1', class: 'fps-frame', title: 'Régie du FPS' });
+    const frameEl = el('iframe', { src: '/modes/fps/index.html?embed=1&mode=pvp&spectate=1' + mapParam(ctx), class: 'fps-frame', title: 'Régie du FPS' });
     const canvas = el('canvas', { class: 'fps-map' });
     const mapBox = el('div', { class: 'fps-minimap', title: 'Clique un joueur pour le suivre' }, canvas);
     const feed = el('div', { class: 'feed', style: 'top:12px' });
@@ -248,6 +241,9 @@
       const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
       if (!W || !H) return;
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const map = window.FpsMaps && window.FpsMaps.get(ctx.info && ctx.info.map);
+      if (!map) return;
+      const ARENA = map.arena;
       const size = Math.min(W, H) * 0.94;
       const k = size / (ARENA * 2);
       const ox = W / 2, oz = H / 2;
@@ -256,9 +252,13 @@
       g.clearRect(0, 0, W, H);
       g.fillStyle = '#6b5a45'; g.fillRect(X(-ARENA), Z(-ARENA), size, size);
       g.strokeStyle = '#b4492f'; g.lineWidth = 5 * u; g.strokeRect(X(-ARENA), Z(-ARENA), size, size);
-      for (const [x, z, w, d, h] of LEVEL) {
-        g.fillStyle = h > 5 ? '#3d2f24' : h > 2 ? '#8a7258' : '#7a6650';
-        g.fillRect(X(x - w / 2), Z(z - d / 2), w * k, d * k);
+      // vu du dessus : du plus bas au plus haut, plus clair en montant (les toits en sombre)
+      if (!map.plan) map.plan = map.parts.filter(b => !b.bord && b.skin !== 'none' && !(b.kind === 'pad' && !b.bounce)).sort((a, b) => a.y + a.h - b.y - b.h);
+      for (const b of map.plan) {
+        const top = b.y + b.h;
+        g.fillStyle = b.toit ? 'rgba(61,47,36,.55)' : b.bounce ? '#b4492f' : b.kind === 'wall' ? '#3d2f24'
+          : top > 7.5 ? '#c9ab7c' : top > 5 ? '#b2946a' : top > 3.5 ? '#9c815d' : top > 2 ? '#8a7258' : '#7a6650';
+        g.fillRect(X(b.x - b.w / 2), Z(b.z - b.d / 2), b.w * k, b.d * k);
       }
       const now = performance.now();
       for (let i = fx.length - 1; i >= 0; i--) {

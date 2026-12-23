@@ -142,8 +142,8 @@ brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rou
 
 ## Le jeu « FPS — place du village »
 
-Combat de magie à la première personne dans une **place de village médiévale** (maisons à colombages,
-tours, caisses). Choisi au lancement comme l'Arène (`modes/fps/`), avec un réglage **« Mode de jeu »** :
+Combat de magie à la première personne, sur l'une des deux **cartes** (réglage « Carte » au lancement) : la
+**place du village** (maisons à colombages, tours, caisses) ou **la citadelle**, plus verticale. Choisi au lancement comme l'Arène (`modes/fps/`), avec un réglage **« Mode de jeu »** :
 
 - **Contre des brigands** : chaque élève joue dans sa propre arène 3D contre des vagues de brigands ;
 - **Chacun pour soi** (PvP) : tous les élèves dans la **même arène**, on s'étourdit entre joueurs.
@@ -188,15 +188,24 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
   roulis de caméra, étincelles et arrêt sur image à l'impact ; repousse les brigands et **renvoie leurs sorts**
   (parade : soin + arrêt sur image) ; étourdir un brigand au contact soigne un peu
 - **Compteur de style** D → C → B → A → S (variété et prise de risque : en l'air, tête, poing, parade…)
-- **AWP** (arme bonus, robots et PvP) : posé sur la plateforme centrale, on le ramasse en passant
+- **AWP** (arme bonus, robots et PvP) : posé sur la plateforme centrale (ou en haut du beffroi), on le ramasse en passant
   dessus. **5 balles, un tir = étourdi**. Visée au **clic droit maintenu** (ou `V`) ; réglage « Visée à la lunette »
   dans le menu pour passer en bascule. Précise dès que la visée est à moitié levée (le quickscope marche),
-  dispersée à la hanche. Vidé, il revient au centre après 30 s ; après 5 s si le porteur est étourdi. En PvP le
+  dispersée à la hanche. Vidé, il revient à sa place après 30 s ; après 5 s si le porteur est étourdi. En PvP le
   serveur décide de tout (`SNIPER` dans `server.js`). Sons faits maison ; si le modèle ne charge
   pas, un fusil dessiné par le code le remplace.
 - **Karambit** (touche `4` ou molette) : clic = frapper (mêmes dégâts et portée que l'épée, sans parade), `F` =
   l'inspecter (il tourne autour de l'index). L'épée reste au clic droit. En PvP, les autres ne voient pas encore
   quelle arme on tient.
+- **Danses et gestes** (touche `B`) : maintenir `B`, viser une case, relâcher ; ou appui bref puis clic / `1` à `8`.
+  `Q` ou la molette change de page (12 danses, 4 gestes). On se voit en 3e personne, la souris tourne autour ; bouger,
+  sauter ou cliquer arrête. Danser ne protège pas. Les autres joueurs et la régie du prof voient la danse, et on entend
+  sa petite musique jusqu'à une vingtaine de mètres. Tout est dans `modes/fps/public/danses.js` : une danse = une fonction (`pose`) et
+  une mélodie (`air`) ; en ajouter une demande aussi d'augmenter `EMOTES` dans `server.js`.
+- **Cartes** (`modes/fps/public/maps.js`, lu par le serveur, le jeu et la mini-carte) : boîtes, points d'apparition,
+  place de l'AWP. L'habillage est dans `medieval.js` (`dressLevel`). **La citadelle** : cour au sol, chemin de ronde et
+  donjon à 4 m reliés par deux ponts, tours d'angle à 7 m, beffroi à 8 m avec l'AWP, et quatre grands **tambours** dans
+  la cour qui propulsent en l'air. À l'entraînement libre, la carte se choisit dans le menu.
 - Modèles Sketchfab allégés par `scripts/assets/prepare-armes-sketchfab.mjs` : AWP d'**Aronvctr**
   (**CC BY-NC-SA 4.0 : usage non commercial seulement**), karambit de **Quantek Studio** (CC BY 4.0). Crédits dans
   `modes/fps/public/assets/LICENSE-*.txt`.
@@ -297,6 +306,8 @@ modes/<id>/           3. LES JEUX — un dossier par jeu, chargé automatiquemen
   public/jeu.js          affichage élève + vue spectateur du prof
 modes/arena/          l'Arène : server.js (règles), maps.js (cartes), public/physics.js (collisions partagées),
                       public/render.js (dessin, particules), public/jeu.js (contrôles, prédiction)
+modes/fps/            le FPS : server.js (règles), public/maps.js (cartes), public/game.js (jeu 3D), public/medieval.js
+                      (décor, personnages, sons), public/danses.js (danses), public/jeu.js (lien avec la partie, vue prof)
 modes/_modele/        modèle commenté pour créer un nouveau jeu (ignoré tant qu'il commence par « _ »)
 
 server.js             HTTP + API + Socket.io (générique)
@@ -305,7 +316,7 @@ public/               pages communes : élève (index.html), prof (prof.html), f
                       rapport d'erreurs du navigateur (js/erreurs.js, chargé en premier partout),
                       icônes SVG maison (js/icons.js — pas d'emoji dans l'appli),
                       import/export Excel (js/import.js, vendor/xlsx.full.min.js = SheetJS, licence Apache 2.0)
-test/                 unit.js (correction, import) et simulation.js (partie complète) — npm test
+test/                 unit.js (correction, import, cartes et danses du FPS) et simulation.js (partie complète) — npm test
 docs/                 JOURNAL.md (journal de travail), ROADMAP.md (idées et prochaines étapes)
 .github/workflows/    deploy.yml (déploiement SSH, lancement manuel seulement — la mise à jour passe par « Build »)
 scripts/              remote-deploy.sh (ancien déploiement SSH, inutilisé) ; assets/build-fps-assets.mjs

@@ -44,8 +44,12 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
   - [x] **[fait]** (session 14) **Fusil de précision au milieu de la carte** : AWP, un tir = étourdi,
         5 balles, quickscope ; visée maintenue ou à bascule (**à tester en classe pour choisir**)
   - [x] **[fait]** (session 14) **Hitmarker + points** qui s'affichent au viseur
-  - [ ] **Autres cartes / autres dispositions** du village
-  - [ ] **Emotes** (danses façon Fortnite) : animations originales, pas celles de Fortnite
+  - [x] **[fait]** (session 14) **Autre carte, plus verticale** : « La citadelle », quatre étages, réglage « Carte » au
+        lancement. **À tester en classe** : taille avec 20 élèves, avantage de l'AWP en haut du beffroi
+  - [x] **[fait]** (session 14) **Emotes** : roue façon Fortnite (touche `B`), 12 danses et 4 gestes originaux, avec
+        petites musiques maison. **À vérifier en classe** : le son des danses, à plusieurs dans la même salle
+  - [ ] **[idée]** D'autres cartes FPS (une fonction dans `modes/fps/public/maps.js` + un habillage)
+  - [ ] **[idée]** Réglage prof pour couper les danses ou leur musique si ça dissipe trop la classe
   - [x] **[fait]** (session 14) **Couronne au-dessus du premier** du classement pendant la partie
   - [ ] **Mode CTF** (capture du drapeau) avec une carte spécifique
   - [ ] Montrer l'arme tenue (AWP, karambit) dans la main des autres joueurs en PvP
