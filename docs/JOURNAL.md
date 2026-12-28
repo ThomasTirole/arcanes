@@ -5,6 +5,19 @@ Les plus récentes en haut.
 
 ---
 
+## Session 15 — 28 décembre 2026 · Portage PC mis en attente
+
+**Décisions**
+- Portage PC / Unity / Steam : « on verra encore », on n'y touche pas pour l'instant.
+
+**Réalisé**
+- Les questions à poser à la reprise sont gardées dans la roadmap (« TODO ultime »).
+
+**Reste ouvert**
+- Entraînement libre jouable sans compte à toute heure (étape 1 de la TODO ultime).
+
+---
+
 ## Session 14 — 23 décembre 2026 · Armes Sketchfab, danses, citadelle
 
 **Décisions**

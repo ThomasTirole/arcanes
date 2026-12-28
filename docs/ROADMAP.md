@@ -9,6 +9,9 @@ Légende : **[fait]** réalisé (avec le numéro de session) · **[idée]** à c
 
 ## TODO ultime — Arcanes en jeu PC (demande du 23 déc. 2026)
 
+**En attente** : Tirtho y reviendra quand le moment sera venu (28 déc. 2026). Ne pas commencer ni relancer d'ici là ;
+à la reprise, poser d'abord les questions ci-dessous.
+
 **But de Tirtho** : un client à installer (ou une publication Steam), éventuellement un portage Unity, pour se séparer
 de la version web et de son hébergement. Connexion au serveur **obligatoire** pour jouer, et **c'est lui qui ouvre et
 ferme** : le jeu n'est jouable que pendant ses périodes de cours.
@@ -18,12 +21,19 @@ ferme** : le jeu n'est jouable que pendant ses périodes de cours.
   - horaires de cours (jours et heures), avec ouverture et fermeture à la main par-dessus
   - contrôle **côté serveur** : pas de partie créée ni rejointe quand c'est fermé ; fermer ne coupe pas net une partie en cours
   - [ ] trou actuel : l'entraînement libre `/modes/fps/index.html` (et `/proto/fps`) se joue **sans compte ni partie, à toute heure**
-  - à décider : les collègues invités peuvent-ils ouvrir eux-mêmes, ou seulement Tirtho ?
 - [ ] **Étape 2 — Client PC installable** : le jeu actuel emballé (Electron ou Tauri), connecté au serveur, qui refuse de
       démarrer si les serveurs sont fermés ou si la version est trop vieille. Presque tout le code est réutilisé
 - [ ] **Étape 3 — Portage Unity** (gros chantier) : client à refaire en C# (FPS, puis Arène, questions, HUD, régie) ;
       le serveur Node peut rester le même au début, ce qui permet d'avancer mode par mode
 - [ ] **Étape 4 — Steam** : 100 $ par jeu, plusieurs semaines de délai la première fois
+- **Questions à poser à Tirtho à la reprise** :
+  1. Qui ouvre les serveurs : lui seul, ou aussi les collègues invités pour leurs propres cours ?
+  2. Ouverture à la main, selon un horaire de cours, ou les deux ?
+  3. Où tourne le serveur : Infomaniak, ou son PC sur le réseau de l'école ?
+  4. Peut-on installer un programme sur les PC de l'école, et sous quel système ?
+  5. Steam pour qui : ses élèves, ou le public ? Gratuit ou payant ?
+  6. Client installable d'abord (code actuel emballé), ou directement Unity ?
+  7. La version web disparaît-elle, ou reste-t-elle en secours ?
 - **À vérifier avant** :
   - il faudra toujours un serveur quelque part : Infomaniak, ou le PC de Tirtho sur le réseau de l'école (à tester : pare-feu, Wi-Fi)
   - droits d'installation sur les PC de l'école ; Steam y est-il autorisé, et faut-il un compte Steam par élève ?
