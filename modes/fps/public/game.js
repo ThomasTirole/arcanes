@@ -75,10 +75,18 @@ function applyQuality() {
 window.addEventListener('resize', applyQuality);
 applyQuality();
 
-scene.add(new THREE.HemisphereLight(0xfff1dc, 0x5b4a3a, 1.5));
+const hemi = new THREE.HemisphereLight(0xfff1dc, 0x5b4a3a, 1.5);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe7c2, 1.9);
 sun.position.set(20, 40, 12);
 scene.add(sun);
+// certaines cartes ont leur propre ciel (maps.js)
+if (MAP.ciel) {
+  const c = MAP.ciel;
+  scene.background.setHex(c.fond); scene.fog = new THREE.Fog(c.brume, c.pres, c.loin);
+  sun.color.setHex(c.soleil); sun.intensity = c.force; sun.position.set(...c.pos);
+  hemi.color.setHex(c.haut); hemi.groundColor.setHex(c.bas); hemi.intensity = c.ambiance;
+}
 
 // texture en damier (sensation de vitesse au sol)
 function checker(c1, c2, n = 8) {
@@ -129,7 +137,10 @@ const ARENA = MAP.arena;   // demi-taille de l'arène
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
   levelFloor = floor;
-  boxes.push({ min: new THREE.Vector3(-ARENA - 5, -5, -ARENA - 5), max: new THREE.Vector3(ARENA + 5, 0, ARENA + 5) });
+  const ground = (z0, z1, top) => boxes.push({ min: new THREE.Vector3(-ARENA - 5, -5, z0), max: new THREE.Vector3(ARENA + 5, top, z1) });
+  const eau = MAP.water;
+  if (eau) { ground(-ARENA - 5, -eau.z, 0); ground(eau.z, ARENA + 5, 0); ground(-eau.z, eau.z, eau.bed); }   // deux rives et le lit
+  else ground(-ARENA - 5, ARENA + 5, 0);
   for (const p of MAP.parts) addBox(p);
   // murs invisibles au-dessus de l'enceinte : impossible d'en sortir en enchaînant les sauts muraux
   // (`ghost` : les tirs et la caméra passent au travers)
@@ -248,6 +259,27 @@ function tryJump(now) {
   return false;
 }
 
+// carte avec une rivière : les pieds sont-ils sous la surface ?
+const inWater = pos => !!MAP.water && Math.abs(pos.z) < MAP.water.z && pos.y < MAP.water.level;
+let wetAt = 0, wasWet = false;
+function updateWater(now) {
+  if (!MAP.water) return;
+  const p = player, wet = inWater(p.pos), speed = Math.hypot(p.vel.x, p.vel.z);
+  if ((wet && !wasWet) || (wet && speed > 3 && now > wetAt)) {
+    wetAt = now + 260;
+    const at = new THREE.Vector3(p.pos.x, MAP.water.level + 0.03, p.pos.z);
+    ring(at, wasWet ? 0.9 : 1.8, 0xe6f3ee);
+    burst(at, 0xd9ede9, wasWet ? 4 : 12, wasWet ? 2.5 : 5);
+    fireSound('eau', wasWet ? 0.35 : 0.8);
+  }
+  wasWet = wet;
+}
+// hauteur du sol pour les brigands (rive, lit de la rivière, passerelle)
+function groundAt(x, z) {
+  let y = -5;
+  for (const b of boxes) if (b.max.y <= 0.3 && b.max.y > y && x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) y = b.max.y;
+  return y;
+}
 function updatePlayer(dt, now) {
   const p = player;
   const t = now / 1000;
@@ -304,7 +336,7 @@ function updatePlayer(dt, now) {
       const k = Math.max(0, sp - drop) / sp;
       p.vel.x *= k; p.vel.z *= k;
     }
-    accelerate(wish, P.groundSpeed, P.groundAccel, dt);
+    accelerate(wish, P.groundSpeed * (inWater(p.pos) ? 0.68 : 1), P.groundAccel, dt);     // dans l'eau, on court moins vite
   } else {
     accelerate(wish, P.airSpeed, P.airAccel, dt);
     p.vel.y -= P.gravity * dt;
@@ -336,6 +368,7 @@ function updatePlayer(dt, now) {
     p.vel.y = under.bounce; p.onGround = false; p.lastGround = -1; p.sliding = false; p.slamming = false;
     ring(p.pos.clone(), 1.6, 0xf0e2c0); fireSound('boom', 0.35); addStyle(0, 'TAMBOUR');
   }
+  updateWater(now);
   if (p.pos.y < -10) { p.pos.set(...MAP.start); p.vel.set(0, 0, 0); }
 
   // régénération lente
@@ -1168,18 +1201,19 @@ function updateEnemies(dt, now) {
       pos.y = Math.max(1.5, Math.min(Math.max(7, player.pos.y + 5), pos.y));
     } else if (e.kb && e.kb.lengthSq() > 0.5) {
       const nx = pos.x + e.kb.x * dt, nz = pos.z + e.kb.z * dt;
-      if (!blocked(nx, pos.z)) pos.x = nx;
-      if (!blocked(pos.x, nz)) pos.z = nz;
+      if (!blocked(nx, pos.z, pos.y)) pos.x = nx;
+      if (!blocked(pos.x, nz, pos.y)) pos.z = nz;
       e.kb.multiplyScalar(Math.exp(-dt * 6));
     } else if (dist > 4) {
       const dir = new THREE.Vector3(to.x, 0, to.z).normalize();
       const sp = 3.6 + wave * 0.15;
       const nx = pos.x + dir.x * sp * dt, nz = pos.z + dir.z * sp * dt;
       // contourne grossièrement les obstacles
-      if (!blocked(nx, pos.z)) pos.x = nx; else if (!blocked(pos.x, pos.z + Math.sign(dir.z || 1) * sp * dt)) pos.z += Math.sign(dir.z || 1) * sp * dt;
-      if (!blocked(pos.x, nz)) pos.z = nz; else if (!blocked(pos.x + Math.sign(dir.x || 1) * sp * dt, pos.z)) pos.x += Math.sign(dir.x || 1) * sp * dt;
+      if (!blocked(nx, pos.z, pos.y)) pos.x = nx; else if (!blocked(pos.x, pos.z + Math.sign(dir.z || 1) * sp * dt, pos.y)) pos.z += Math.sign(dir.z || 1) * sp * dt;
+      if (!blocked(pos.x, nz, pos.y)) pos.z = nz; else if (!blocked(pos.x + Math.sign(dir.x || 1) * sp * dt, pos.z, pos.y)) pos.x += Math.sign(dir.x || 1) * sp * dt;
       e.mesh.children.forEach((c, i) => { if (i >= 3) c.position.z = Math.sin(now / 120 + i * Math.PI) * 0.15; });
     }
+    if (MAP.water && !e.flying) pos.y += (groundAt(pos.x, pos.z) - pos.y) * Math.min(1, dt * 10);
     if (e.flashT > 0) { e.flashT -= dt; e.mat.emissive.setHex(0xffffff); } else e.mat.emissive.setHex(0x000000);
     if (e.ch) {
       e.ch.flash(e.flashT > 0);
@@ -1212,10 +1246,10 @@ function updateEnemies(dt, now) {
   }
 }
 
-function blocked(x, z) {
+function blocked(x, z, y = 0) {
   for (const b of boxes) {
     if (b.max.y <= 0.3) continue;
-    if (x + 0.5 > b.min.x && x - 0.5 < b.max.x && z + 0.5 > b.min.z && z - 0.5 < b.max.z && b.min.y < 1.8) return true;
+    if (x + 0.5 > b.min.x && x - 0.5 < b.max.x && z + 0.5 > b.min.z && z - 0.5 < b.max.z && b.min.y < y + 1.8) return true;
   }
   return false;
 }
@@ -1471,7 +1505,13 @@ function fireSound(kind, vol = 1) {
     const src = audio.createBufferSource(); src.buffer = noiseBuf;
     const f = audio.createBiquadFilter(), g = audio.createGain();
     src.connect(f); f.connect(g); g.connect(audio.destination);
-    if (kind === 'tick') {
+    if (kind === 'eau') {
+      // éclaboussure : bruit filtré qui descend
+      f.type = 'bandpass'; f.Q.value = 0.7;
+      f.frequency.setValueAtTime(1500 + Math.random() * 500, t); f.frequency.exponentialRampToValueAtTime(420, t + 0.24);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.28 * vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.3);
+      src.start(t, Math.random()); src.stop(t + 0.32);
+    } else if (kind === 'tick') {
       // toucher : petit claquement métallique double, très court
       f.type = 'highpass'; f.frequency.value = 5000;
       g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
@@ -2528,7 +2568,7 @@ import('./medieval.js').then(mod => {
   Med = mod;
   if (audio && !soundsLoading) { soundsLoading = true; Med.loadSounds(audio).catch(() => {}); }
   Med.loadLevelAssets()
-    .then(() => { Med.dressLevel(scene, levelParts, levelFloor, ARENA, MAP.style); })
+    .then(() => { Med.dressLevel(scene, levelParts, levelFloor, ARENA, MAP.style, MAP); })
     .catch(e => console.warn('Décor médiéval indisponible', e));
   Med.loadArms().then(setArms).catch(e => console.warn('Armes indisponibles', e));
   Med.loadCharacters()

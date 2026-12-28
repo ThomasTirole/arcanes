@@ -2,6 +2,7 @@
 // et par la mini-carte du prof. Une carte = des boîtes { x, y, z, w, h, d, kind } (y = bas de la boîte).
 //   kind   : wall / stone / wood / pad (couleur de secours et habillage)
 //   skin   : habillage précis (voir dressLevel dans medieval.js) ; 'none' = collision seule, invisible
+//   col    : couleur sur la mini-carte (sinon selon la hauteur)
 //   bounce : vitesse donnée vers le haut quand on marche dessus (grands tambours)
 // Pour ajouter une carte : une fonction de plus, une ligne dans CARTES, et son habillage dans medieval.js.
 (function (root) {
@@ -131,7 +132,93 @@
     };
   }
 
-  const CARTES = { place, citadelle };
+  // ---------------------------------------------------------------- le gué des deux forts
+  // Deux forts face à face, séparés par une rivière peu profonde. Tout est symétrique (demi-tour autour du centre) :
+  // la carte est prête pour un mode par équipes (`bases` = futurs drapeaux). Passages : le pont de pierre au milieu,
+  // une passerelle de chaque côté, ou l'eau (on y court moins vite). L'AWP attend en haut de la tour du pont.
+  function gue() {
+    const { parts, box, stairs } = atelier();
+    const A = 28, BED = -0.9;
+    const box2 = (x, y, z, w, h, d, kind, extra) => { for (const s of [1, -1]) box(s * x, y, s * z, w, h, d, kind, { ...extra, camp: s }); };
+    const stairs2 = (x, z, dx, dz, ...rest) => { for (const s of [1, -1]) stairs(s * x, s * z, s * dx, s * dz, ...rest); };
+
+    // palissade
+    box(0, -1, -A - 0.5, A * 2 + 2, 4.4, 1, 'wall', { bord: true });
+    box(0, -1, A + 0.5, A * 2 + 2, 4.4, 1, 'wall', { bord: true });
+    box(-A - 0.5, -1, 0, 1, 4.4, A * 2, 'wall', { bord: true });
+    box(A + 0.5, -1, 0, 1, 4.4, A * 2, 'wall', { bord: true });
+    // grève : une marche de galets le long de l'eau, pour en sortir partout sans sauter
+    box2(0, BED, 4.5, A * 2, 0.45, 1, 'stone', { skin: 'greve' });
+
+    // le pont de pierre et sa tour
+    box(0, 1.2, 0, 5, 0.4, 12, 'stone', { skin: 'dalle' });
+    stairs2(0, 6, 0, 1, 4, 0.4, 0.7, 5);
+    box2(2.35, 1.6, 4.6, 0.3, 0.9, 2.8, 'stone', { skin: 'mur' });
+    box2(-2.35, 1.6, 4.6, 0.3, 0.9, 2.8, 'stone', { skin: 'mur' });
+    box2(3.1, BED, 2, 1.2, 6.1, 1.2, 'stone', { skin: 'mur' });
+    box2(-3.1, BED, 2, 1.2, 6.1, 1.2, 'stone', { skin: 'mur' });
+    const TOP = 5.6;
+    box(0, 5.2, 0, 7.4, 0.4, 5.6, 'stone', { skin: 'dalle' });
+    box2(0, TOP, 2.65, 7.4, 0.8, 0.3, 'stone', { skin: 'mur' });
+    for (const [x, z] of [[-3.4, -2.5], [3.4, -2.5], [-3.4, 2.5], [3.4, 2.5]]) box(x, TOP, z, 0.4, 2.9, 0.4, 'wood', { skin: 'poteau' });
+    box(0, TOP + 2.9, 0, 8, 0.35, 6.4, 'wood', { skin: 'poteau', toit: 7.2 });
+    for (const [y, w] of [[3.25, 5], [4.6, 3], [6, 1.4]]) box(0, TOP + y, 0, w, 1.4, w, 'stone', { skin: 'none' });
+    stairs2(4.6, -1.5, 0, 1, 14, 0.4, 0.6, 1.8);         // escalier de la tour, un par rive
+    box2(4.6, BED, 2.7, 1.8, 0.9, 8.4, 'stone', { skin: 'mur' });
+
+    // passerelles
+    box2(17, -0.2, 0, 1.9, 0.2, 10.4, 'wood', { skin: 'pont' });
+
+    // les forts : courtine percée d'une porte, deux tours, chemin de ronde
+    const W = 3.6, Z = 16.75;
+    for (const s of [-1, 1]) box2(s * 7, 0, Z, 10, W, 2.5, 'stone', { skin: 'courtine' });
+    box2(0, 3, Z, 4, 0.6, 2.5, 'stone', { skin: 'dalle' });
+    for (const s of [-1, 1]) {
+      box2(s * 14.5, 0, Z, 5, 6, 5, 'stone', { skin: 'tour' });
+      stairs2(s * 12, Z + 0.7, -s, 0, 6, 0.4, 0.6, 1.1, W);
+      stairs2(s * 9, 18, 0, 1, 9, 0.4, 0.7, 2.2);
+    }
+    // tour de droite couverte, tour de gauche ouverte
+    for (const [a, b] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) box2(14.5 + a, 6, Z + b, 0.4, 2.8, 0.4, 'wood', { skin: 'poteau' });
+    box2(14.5, 8.8, Z, 5.4, 0.3, 5.4, 'wood', { skin: 'poteau', toit: 5.7 });
+    for (const [y, w] of [[9.1, 4.2], [10.4, 2.4], [11.6, 1.2]]) box2(14.5, y, Z, w, 1.3, w, 'stone', { skin: 'none' });
+    // la cour : estrade (futur drapeau), logis au fond
+    box2(0, 0, 21.6, 3, 0.4, 3, 'stone', { skin: 'dalle' });
+    box2(0, 0, 26.1, 10, 3.2, 3.8, 'stone', { skin: 'logis' });
+    box2(0, 3.2, 26.4, 8.4, 1.4, 3.2, 'stone', { skin: 'none' });
+    box2(0, 4.6, 26.9, 6, 1.4, 2.2, 'stone', { skin: 'none' });
+    box2(5.2, 0, 21.4, 1.4, 1.4, 1.4, 'wood');
+    box2(-5.6, 0, 22.4, 1.2, 1.2, 1.2, 'wood');
+
+    // la rive : moulin et sa roue, ruine, foin, murets, pins, un tambour pour sauter sur la courtine
+    box2(22.6, 0, 9.4, 5.6, 5, 5.6, 'stone', { skin: 'moulin' });
+    box2(22.6, 5, 9.4, 4.6, 1.5, 4.6, 'stone', { skin: 'none' });
+    box2(22.6, 6.5, 9.4, 2.4, 1.6, 2.4, 'stone', { skin: 'none' });
+    box2(22.6, BED, 5.9, 4.2, 4, 0.9, 'wood', { skin: 'roue' });
+    box2(-21.5, 0, 8.2, 6, 2.4, 0.8, 'stone', { skin: 'ruine' });
+    box2(-24.6, 0, 11.6, 0.8, 1.4, 5.2, 'stone', { skin: 'ruine' });
+    box2(-18.6, 0, 11.8, 1.2, 3.6, 1.2, 'stone', { skin: 'ruine' });
+    box2(9, 0, 11.6, 2.2, 1.5, 1.8, 'wood', { skin: 'foin' });
+    box2(10.6, 0, 12.6, 1.2, 0.8, 1.6, 'wood', { skin: 'foin' });
+    box2(-5.2, 0, 11, 4, 1.3, 0.8, 'stone', { skin: 'mur' });
+    box2(-12.5, 0, 8.6, 1.9, 0.5, 1.9, 'pad', { skin: 'tambour', bounce: 15.5 });
+    for (const [x, z, t] of [[13.4, 8.8, 1], [20.5, 17.5, 1.15], [25.4, 23.5, 1.25], [19.5, 25, 0.95], [-20.5, 19, 1.1], [-25, 22.6, 1.2], [-15.8, 24.6, 1], [-9.2, 13, 0.9]]) {
+      box2(x, 0, z, 0.8, 5 * t, 0.8, 'wood', { skin: 'pin', taille: t, col: '#3f5a34' });
+    }
+
+    const deux = list => list.flatMap(([x, y, z]) => [[x, y, z], [-x, y, -z]]);
+    return {
+      name: 'Le gué des deux forts', arena: A, edge: 3.4, parts, style: 'gue',
+      water: { z: 5, bed: BED, level: -0.42 },
+      start: [0, 0.05, 18.9], sniper: [0, TOP, 0], camera: [25, 17],
+      ciel: { fond: 0xe8b98f, brume: 0xe9c7a3, pres: 38, loin: 118, soleil: 0xffc58a, force: 2.3, pos: [-30, 17, 14], haut: 0xffe6cc, bas: 0x4d4a34, ambiance: 1.35 },
+      bases: [[0, 0.4, 21.6], [0, 0.4, -21.6]],
+      spawns: deux([[3.6, 0, 20.4], [-3.4, 0, 20.4], [6, 3.6, 16.3], [22.5, 0, 20.5], [-22.5, 0, 15.5], [-12.4, 0, 22.2]]),
+      robots: [[0, -12.5], [-15.5, -12], [15.5, -11], [21.5, -15], [-23, -21.5], [23, 14.6], [-15.4, 11.8], [15.8, 11.5]],
+    };
+  }
+
+  const CARTES = { place, citadelle, gue };
   const cache = {};
   const FpsMaps = {
     ids: Object.keys(CARTES),

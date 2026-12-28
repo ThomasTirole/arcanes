@@ -1,4 +1,4 @@
-Musiques de la vue prof — toutes sous licence CC0 (domaine public), par RandomMind (OpenGameArt.org).
+Musiques de la vue prof. Les trois premières sont sous licence CC0 (domaine public), par RandomMind (OpenGameArt.org).
 Crédit non obligatoire, mais apprécié par l'auteur.
 
 exploration.mp3     « Medieval: Exploration »       https://opengameart.org/content/medieval-exploration
@@ -6,3 +6,8 @@ old-tower-inn.mp3   « Medieval: The Old Tower Inn » https://opengameart.org/co
 victory.mp3         « Medieval: Victory Theme »     https://opengameart.org/content/medieval-victory-theme
 
 exploration.mp3 et old-tower-inn.mp3 ont été réencodés en MP3 128 kb/s (plus légers à charger).
+
+Musiques originales d'Arcanes (composées et mixées par Claude pour Tirtho ; partition : scripts/musique/composer.py) :
+aube-sur-le-village.mp3 (attente), charge-du-pont.mp3 et foire-aux-tambours.mp3 (partie), triomphe.mp3 (podium).
+Sons d'instruments : FluidR3_GM (Frank Wen), licence CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+version mp3 par Benjamin Gleitzman, https://github.com/gleitz/midi-js-soundfonts

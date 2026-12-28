@@ -147,7 +147,8 @@ function texturedBox(w, h, d, tile) {
 
 // ------------------------------------------------------------------ le village
 // parts : les boîtes du niveau { x, y, z, w, h, d, kind, mesh } (y = bas de la boîte)
-export function dressLevel(scene, parts, floor, ARENA, style) {
+export function dressLevel(scene, parts, floor, ARENA, style, map) {
+  if (style === 'gue') return dressGue(scene, parts, floor, ARENA, map);
   if (style === 'citadelle') return dressCitadelle(scene, parts, floor, ARENA);
   const batch = new Batch();
   const put = (name, x, y, z, ry = 0, s = 1) => {
@@ -258,8 +259,8 @@ function bannerGeo(w, h, z = 0) {
   g.computeVertexNormals();
   return g;
 }
-function dressCitadelle(scene, parts, floor, ARENA) {
-  const batch = new Batch();
+// outils communs aux habillages (tout part dans le même lot de maillages)
+function outils(batch) {
   const at = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
   const put = (name, x, y, z, ry = 0, s = 1) => {
     const o = piece(name);
@@ -282,6 +283,22 @@ function dressCitadelle(scene, parts, floor, ARENA) {
       box(m, x + (alongX ? o : 0), y, z + (alongX ? 0 : o), alongX ? s - 0.03 : w, h, alongX ? d : s - 0.03);
     }
   };
+  return { at, put, box, dark, banner, planks, RED, BLUE, BOIS, PLANCHES };
+}
+// grand tambour couché : fût rouge, cercles de bois, peau claire
+function tambour(batch, at, { x, y, z, w, h }, color) {
+  const r = w / 2 + 0.08;
+  batch.push(cloth(color), new THREE.CylinderGeometry(r - 0.06, r - 0.06, h - 0.1, 20), at(x, y + h / 2 - 0.03, z));
+  for (const v of [0.05, h - 0.09]) batch.push(tex('woodtrim'), new THREE.CylinderGeometry(r, r, 0.12, 20, 1, false), at(x, y + v, z));
+  batch.push(cloth(0xf0e2c0), new THREE.CircleGeometry(r - 0.1, 24).rotateX(-Math.PI / 2), at(x, y + h - 0.02, z));
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    batch.push(cloth(0xf0e2c0), new THREE.BoxGeometry(0.035, h - 0.1, 0.035), at(x + Math.cos(a) * (r - 0.04), y + h / 2, z + Math.sin(a) * (r - 0.04)));
+  }
+}
+function dressCitadelle(scene, parts, floor, ARENA) {
+  const batch = new Batch();
+  const { at, put, box, dark, banner, planks, RED, BLUE, BOIS, PLANCHES } = outils(batch);
 
   floor.material = tex('brick').clone();
   floor.material.map = floor.material.map.clone();
@@ -334,15 +351,7 @@ function dressCitadelle(scene, parts, floor, ARENA) {
       }
       crate++;
     } else if (p.skin === 'tambour') {
-      // grand tambour couché : fût rouge, cercles de bois, peau claire
-      const r = w / 2 + 0.08;
-      batch.push(cloth(RED), new THREE.CylinderGeometry(r - 0.06, r - 0.06, h - 0.1, 20), at(x, y + h / 2 - 0.03, z));
-      for (const v of [0.05, h - 0.09]) batch.push(tex('woodtrim'), new THREE.CylinderGeometry(r, r, 0.12, 20, 1, false), at(x, y + v, z));
-      batch.push(cloth(0xf0e2c0), new THREE.CircleGeometry(r - 0.1, 24).rotateX(-Math.PI / 2), at(x, y + h - 0.02, z));
-      for (let i = 0; i < 10; i++) {
-        const a = i / 10 * Math.PI * 2;
-        batch.push(cloth(0xf0e2c0), new THREE.BoxGeometry(0.035, h - 0.1, 0.035), at(x + Math.cos(a) * (r - 0.04), y + h / 2, z + Math.sin(a) * (r - 0.04)));
-      }
+      tambour(batch, at, p, RED);
     } else if (p.kind === 'wood') put('Prop_Crate', x, y, z, (crate++ % 4) * Math.PI / 2, w / 1.08);
     else box('unevenbrick', x, y, z, w, h, d, 1.6);
   }
@@ -391,6 +400,187 @@ function dressCitadelle(scene, parts, floor, ARENA) {
     box(i % 3 ? 'plaster' : 'unevenbrick', x, -0.4, z, 7, h + 0.8, 7, 2.4);
     if (i % 7 === 3) { box('unevenbrick', x, h, z, 4, 5, 4, 2); put('Roof_Tower_RoundTiles', x, h + 5, z, 0, 0.85); }
     put('Roof_RoundTiles_8x8', x, h, z, ry, 0.95);
+  }
+  return batch.build(scene);
+}
+
+// ------------------------------------------------------------------ le gué des deux forts
+// Fin de journée d'automne : herbe, rivière, palissade de rondins, forêt autour. Camp rouge (z > 0) et camp bleu.
+// texture d'herbe ou de terre dessinée ici : petites taches de teintes voisines
+function taches(base, tons, n = 900, size = 256) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, size, size);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = tons[i % tons.length]; g.globalAlpha = 0.35 + rnd() * 0.4;
+    const x = rnd() * size, y = rnd() * size, r = 2 + rnd() * 7;
+    for (const [dx, dy] of [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * (0.4 + rnd() * 0.01), 0.5, 0, 7); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshLambertMaterial({ map: t });
+}
+function dressGue(scene, parts, floor, ARENA, map) {
+  const batch = new Batch();
+  const { at, put, box, dark, banner, planks, RED, BLUE, BOIS, PLANCHES } = outils(batch);
+  const eau = map.water, camp = s => (s > 0 ? RED : BLUE);
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const herbe = taches('#74813f', ['#6a783a', '#808a48', '#8d8c4a', '#64723a']), terre = taches('#94764f', ['#8a6c47', '#a08359', '#7f6340']);
+  const galets = taches('#8f8a78', ['#a39d8a', '#7b7667', '#b1aa95', '#6d695c'], 1400);
+  const VERT = [0x3f5a34, 0x4a6638, 0x557040].map(cloth), OR = [0xb8742c, 0xc98d35, 0xa8532a].map(cloth), ECORCE = cloth(0x54402c), FOIN = cloth(0xcfa850);
+  const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); return m; };
+
+  // sol : deux rives qui continuent sous la forêt, le lit, l'eau
+  floor.visible = false;
+  for (const s of [-1, 1]) box(herbe, 0, -3, s * (eau.z + 75), 300, 3, 150, 9);
+  box(galets, 0, eau.bed - 0.5, 0, 300, 0.5, eau.z * 2, 5);
+  const water = mesh(new THREE.PlaneGeometry(300, eau.z * 2).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x4f8f94, specular: 0x4a3b2a, shininess: 30, transparent: true, opacity: 0.72 }), 0, eau.level, 0);
+  water.renderOrder = -1;
+  // reflets qui dérivent avec le courant
+  const reflets = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.6, 0.07).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf6e3c4, transparent: true, opacity: 0.4, depthWrite: false }), 90);
+  const R = Array.from({ length: 90 }, () => [rnd() * 80 - 40, (rnd() * 2 - 1) * (eau.z - 0.6), 0.5 + rnd(), 0.7 + rnd() * 0.6]), mat = new THREE.Matrix4();
+  reflets.frustumCulled = false;
+  scene.add(reflets);
+  const roues = [];
+  let last = 0;
+  water.onBeforeRender = () => {
+    const t = performance.now() / 1000; if (t - last < 0.015) return; last = t;
+    R.forEach(([x, z, w, v], i) => { mat.makeScale(w, 1, 1).setPosition(((x + t * v + 40) % 80 + 80) % 80 - 40, eau.level + 0.015 + Math.sin(t * 2 + i) * 0.004, z); reflets.setMatrixAt(i, mat); });
+    reflets.instanceMatrix.needsUpdate = true;
+    for (const r of roues) r.rotation.z = t * 0.55;
+  };
+
+  // un pin (ou un feuillu d'automne) : tronc et trois étages
+  const arbre = (x, y, z, k, roux) => {
+    const tons = roux ? OR : VERT;
+    batch.push(ECORCE, new THREE.CylinderGeometry(0.22 * k, 0.36 * k, 3 * k, 7), at(x, y + 1.5 * k, z));
+    if (roux) for (const [dx, dy, dz, r] of [[0, 4.2, 0, 1.7], [0.9, 3.5, 0.5, 1.2], [-0.8, 3.7, -0.6, 1.25]]) batch.push(tons[(r * 10 | 0) % 3], new THREE.IcosahedronGeometry(r * k, 1), at(x + dx * k, y + dy * k, z + dz * k, x));
+    else for (let i = 0; i < 4; i++) batch.push(tons[i % 3], new THREE.ConeGeometry((2 - i * 0.42) * k, 2.1 * k, 8), at(x, y + (2.9 + i * 1.15) * k, z, i + x));
+  };
+
+  // pignon enduit sous un toit à deux pans (faîte dans l'axe z), avec un poinçon et un entrait de bois
+  const pignon = (x, y, z, demi, bord, haut) => {
+    const sh = new THREE.Shape([[-demi, 0], [demi, 0], [demi, bord], [0, haut], [-demi, bord]].map(q => new THREE.Vector2(...q)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false }), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.4, uv.getY(i) / 2.4);
+    batch.push(tex('plaster'), g, at(x, y, z - 0.06));
+    box(BOIS, x, y, z, 0.24, haut - 0.1, 0.26); box(BOIS, x, y - 0.05, z, demi * 2, 0.24, 0.28);
+  };
+
+  let crate = 0;
+  for (const p of parts) {
+    p.mesh.visible = false;
+    const { x, y, z, w, h, d, camp: c = 1 } = p;
+    if (p.bord || p.skin === 'none') continue;
+    if (p.skin === 'greve') box(galets, x, y, z, 300, h, d, 4);
+    else if (p.skin === 'courtine') {
+      box('unevenbrick', x, y, z, w, h, d, 2);
+      box('rocktrim', x, h - 0.28, z, w, 0.3, d + 0.2, 1.6);
+      // créneaux côté rivière
+      const f = z - c * (d / 2 - 0.2);
+      for (let t = -w / 2 + 0.7; t < w / 2 - 0.3; t += 1.9) box('unevenbrick', x + t, h, f, 1.05, 0.7, 0.4, 1.4);
+      banner(x, h - 0.5, z - c * (d / 2 + 0.12), c > 0 ? Math.PI : 0, camp(c), 1.3, 2.3);
+    } else if (p.skin === 'tour') {
+      box('unevenbrick', x, y, z, w, h, d, 2);
+      box('rocktrim', x, h - 0.3, z, w + 0.24, 0.32, d + 0.24, 1.5);
+      banner(x, h - 0.7, z - c * (d / 2 + 0.05), c > 0 ? Math.PI : 0, camp(c), 1.5, 3);
+      if (x * c < 0) {                        // tour ouverte : grand drapeau du camp
+        box(BOIS, x - c * 2.2, h, z + c * 2.2, 0.16, 5, 0.16);
+        batch.push(cloth(camp(c)), new THREE.PlaneGeometry(2.6, 1.5), at(x - c * 0.85, h + 4.2, z + c * 2.2));
+      }
+    } else if (p.skin === 'mur' || p.skin === 'ruine') box('unevenbrick', x, y, z, w, h, d, 1.8);
+    else if (p.skin === 'dalle') box('rocktrim', x, y, z, w + 0.1, h, d + 0.1, 2.2);
+    else if (p.skin === 'marche') box('rocktrim', x, y, z, w, h, d, 1.4);
+    else if (p.skin === 'poteau') {
+      box(BOIS, x, y, z, w, h, d);
+      if (p.toit) put('Roof_Tower_RoundTiles', x, y + h, z, 0, p.toit / 5.66);
+    } else if (p.skin === 'pont') {
+      planks(x, y, z, w, h, d);
+      for (const s of [-1, 1]) box(BOIS, x + s * (w / 2 - 0.15), y - 0.18, z, 0.2, 0.2, d);
+      for (const s of [-1, 0, 1]) for (const e of [-1, 1]) box(BOIS, x + e * (w / 2 + 0.02), eau.bed, z + s * 3.2, 0.16, 1.7, 0.16);
+      for (const e of [-1, 1]) box(cloth(0xb79a6a), x + e * (w / 2 + 0.02), 0.62, z, 0.06, 0.06, 6.4);   // corde
+    } else if (p.skin === 'logis') {
+      // logis du fort : façade à colombages côté cour, toit de tuiles
+      box(dark, x, y, z + c * 0.15, w - 0.2, 3.1, d - 0.4);
+      const ry = c > 0 ? Math.PI : 0, f = z - c * (d / 2 - 0.05);
+      ['Window_Wide_Round', 'WoodGrid', 'Door_Round', 'WoodGrid', 'Window_Wide_Round'].forEach((k, i) => put(`Wall_Plaster_${k}`, x - 4 + i * 2, 0, f, ry));
+      for (const e of [-1, 1]) { box('plaster', x + e * (w / 2 - 0.1), 0, z, 0.2, h, d, 2); box(BOIS, x + e * w / 2, 0, f, 0.28, h, 0.28); }
+      const o = new THREE.Matrix4().makeScale(1.12, 0.72, 0.52).setPosition(x, h + 0.35, z);
+      for (const e of [-1, 1]) pignon(x, h, z + e * (d / 2 - 0.1), 4.95, 0.3, 4.2);
+      const g = piece('Roof_RoundTiles_8x8'); g.applyMatrix4(o); batch.addObject(g);
+    } else if (p.skin === 'moulin') {
+      const e = w / 2;
+      box('unevenbrick', x, y, z, w, 2.2, d, 2);
+      box('plaster', x, 2.2, z, w - 0.1, h - 2.2, d - 0.1, 2.4);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) box(BOIS, x + a * e, 0, z + b * e, 0.3, h, 0.3);
+      for (const a of [-1, 1]) { box(BOIS, x, 2.15, z + a * e, w, 0.22, 0.16); box(BOIS, x + a * e, 2.15, z, 0.16, 0.22, d); box(BOIS, x, h - 0.2, z + a * e, w, 0.22, 0.16); box(BOIS, x + a * e, h - 0.2, z, 0.16, 0.22, d); }
+      for (const s of [-1, 1]) pignon(x, h, z + s * (e - 0.1), 2.75, 0.7, 4);
+      const g = piece('Roof_RoundTiles_6x6'); g.applyMatrix4(new THREE.Matrix4().makeScale(0.88, 0.8, 0.88).setPosition(x, h + 0.5, z)); batch.addObject(g);
+    } else if (p.skin === 'roue') {
+      // roue à aubes, qui tourne
+      const g = new THREE.Group(), r = 2.05, n = 12;
+      for (const s of [-0.36, 0.36]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.12, 0.09, 5, 24), BOIS); t.position.z = s; g.add(t); }
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2;
+        const pale = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.86), PLANCHES[i % 3]); pale.position.set(Math.cos(a) * (r - 0.2), Math.sin(a) * (r - 0.2), 0); pale.rotation.z = a; g.add(pale);
+        if (i % 2 === 0) { const ray = new THREE.Mesh(new THREE.BoxGeometry(r, 0.11, 0.11), BOIS); ray.position.set(Math.cos(a) * r / 2, Math.sin(a) * r / 2, 0); ray.rotation.z = a; g.add(ray); }
+      }
+      const axe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.5, 8), BOIS); axe.rotation.x = Math.PI / 2; g.add(axe);
+      // une seule maille par matériau
+      const lot = new Batch(), roue = new THREE.Group();
+      lot.addObject(g); lot.build(roue);
+      roue.position.set(x, 1.12, z); scene.add(roue); roues.push(roue);
+    } else if (p.skin === 'foin') {
+      box(FOIN, x, y, z, w, h, d);
+      for (const t of [-0.28, 0.28]) box(cloth(0x8a6a35), x + t * w, y - 0.005, z, 0.07, h + 0.02, d + 0.02);
+    } else if (p.skin === 'pin') arbre(x, y, z, p.taille, false);
+    else if (p.skin === 'tambour') tambour(batch, at, p, camp(c));
+    else if (p.kind === 'wood') put('Prop_Crate', x, y, z, (crate++ % 4) * Math.PI / 2, w / 1.08);
+    else box('unevenbrick', x, y, z, w, h, d, 1.6);
+  }
+
+  // chemins de terre : du logis au pont, et le long des rives vers les passerelles
+  for (const s of [-1, 1]) {
+    const plan = (x, z, w, d) => batch.push(terre, new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), at(x, 0.015 + (w > d ? 0.004 : 0), z));
+    plan(0, s * 16.4, 4, 15.4);
+    plan(s * 8.5, s * 9.9, 18.8, 1.8); plan(s * 17, s * 8, 1.9, 5.6); plan(-s * 8.5, s * 9.6, 17, 1.6);
+  }
+  // touffes d'herbe et buissons, hors des chemins (décor seulement)
+  for (let i = 0; i < 260; i++) {
+    const x = (rnd() * 2 - 1) * (ARENA - 0.8), s = rnd() < 0.5 ? -1 : 1, z = s * (eau.z + 0.7 + rnd() * (ARENA - eau.z - 1.4)), k = 0.16 + rnd() * 0.2;
+    if (Math.abs(x) < 2.6 || (Math.abs(Math.abs(z) - 9.8) < 1.5 && Math.abs(x) < 18.5)) continue;
+    batch.push(cloth([0x5f6f34, 0x7d8440, 0x8f8a45][i % 3]), new THREE.ConeGeometry(k * 0.7, k * 2.2, 4), at(x, k, z, i));
+  }
+  // galets dans le lit et sur la grève
+  for (let i = 0; i < 90; i++) {
+    const k = 0.12 + rnd() * 0.28, z = (rnd() * 2 - 1) * eau.z;
+    batch.push(cloth([0x8f8a78, 0x777266, 0xa59f8c][i % 3]), new THREE.IcosahedronGeometry(k, 0), at((rnd() * 2 - 1) * 34, (Math.abs(z) > 4 ? -0.45 : eau.bed) + k * 0.1, z, i));
+  }
+
+  // palissade de rondins taillés en pointe
+  const L = ARENA + 0.35;
+  for (let i = 0, t = -L; t <= L; i++, t += 0.62) {
+    const h = 3.1 + ((i * 7) % 5) * 0.09;
+    for (const [x, z] of [[t, -L], [t, L], [-L, t], [L, t]]) {
+      const river = Math.abs(z) < eau.z, y0 = river ? eau.bed : 0, m = PLANCHES[(i * 5 + (x > 0 ? 1 : 0)) % 3];
+      batch.push(m, new THREE.CylinderGeometry(0.31, 0.33, h - y0, 7), at(x, (h + y0) / 2, z));
+      batch.push(PLANCHES[2], new THREE.ConeGeometry(0.31, 0.55, 7), at(x, h + 0.27, z));
+    }
+  }
+  for (const s of [-1, 1]) for (const y of [0.9, 2.3]) { box(BOIS, 0, y, s * (L - 0.36), L * 2, 0.16, 0.12); box(BOIS, s * (L - 0.36), y, 0, 0.12, 0.16, L * 2); }
+
+  // la forêt derrière la palissade, trouée par la rivière
+  for (let i = 0; i < 150; i++) {
+    const a = rnd() * Math.PI * 2, r = ARENA + 5 + Math.pow(rnd(), 1.4) * 38, q = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+    const x = Math.cos(a) * r * Math.min(q, 1.3), z = Math.sin(a) * r * Math.min(q, 1.3);
+    if (Math.abs(z) < eau.z + 2) continue;
+    arbre(x, 0, z, 1.2 + rnd() * 0.9, i % 4 === 0);
+  }
+  // collines au loin
+  for (let i = 0; i < 12; i++) {
+    const a = (i + 0.5) / 12 * Math.PI * 2;
+    if (Math.abs(Math.sin(a)) < 0.2) continue;
+    batch.push(cloth(i % 2 ? 0x7f7f4a : 0x8c8450), new THREE.ConeGeometry(34, 17 + (i % 3) * 5, 9), at(Math.cos(a) * 105, 4, Math.sin(a) * 105, i));
   }
   return batch.build(scene);
 }

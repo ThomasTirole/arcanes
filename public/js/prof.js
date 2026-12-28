@@ -17,8 +17,8 @@
 
   function go(id) {
     screen = id; show(id);
-    // musique de la vue prof : ambiance de partie pendant le jeu, calme ailleurs
-    if (window.Musique) window.Musique.setScene(id === 'live' ? 'partie' : 'attente');
+    // musique de la vue prof : ambiance de partie pendant le jeu, fanfare au podium, calme ailleurs
+    if (window.Musique) window.Musique.setScene(id === 'live' ? 'partie' : id === 'results' ? 'podium' : 'attente');
   }
 
   // ---------------------------------------------------------------- API

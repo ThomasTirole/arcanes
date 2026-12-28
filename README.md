@@ -142,8 +142,9 @@ brune, rubriques **vermillon**, **bleu lapis**, touches d'or, doubles filets rou
 
 ## Le jeu « FPS — place du village »
 
-Combat de magie à la première personne, sur l'une des deux **cartes** (réglage « Carte » au lancement) : la
-**place du village** (maisons à colombages, tours, caisses) ou **la citadelle**, plus verticale. Choisi au lancement comme l'Arène (`modes/fps/`), avec un réglage **« Mode de jeu »** :
+Combat de magie à la première personne, sur l'une des trois **cartes** (réglage « Carte » au lancement) : la
+**place du village** (maisons à colombages, tours, caisses), **la citadelle**, plus verticale, ou **le gué des deux forts**,
+en plein air. Choisi au lancement comme l'Arène (`modes/fps/`), avec un réglage **« Mode de jeu »** :
 
 - **Contre des brigands** : chaque élève joue dans sa propre arène 3D contre des vagues de brigands ;
 - **Chacun pour soi** (PvP) : tous les élèves dans la **même arène**, on s'étourdit entre joueurs.
@@ -208,7 +209,10 @@ Le prototype solo reste jouable sans questions sur `/proto/fps/` (mêmes fichier
 - **Cartes** (`modes/fps/public/maps.js`, lu par le serveur, le jeu et la mini-carte) : boîtes, points d'apparition,
   place de l'AWP. L'habillage est dans `medieval.js` (`dressLevel`). **La citadelle** : cour au sol, chemin de ronde et
   donjon à 4 m reliés par deux ponts, tours d'angle à 7 m, beffroi à 8 m avec l'AWP, et quatre grands **tambours** dans
-  la cour qui propulsent en l'air. À l'entraînement libre, la carte se choisit dans le menu.
+  la cour qui propulsent en l'air. **Le gué des deux forts** : deux forts symétriques (rouge et bleu) de part et d'autre
+  d'une rivière ; on passe par le pont, deux passerelles ou l'eau (on y court moins vite). AWP en haut de la tour du
+  pont. `bases` = emplacements prévus pour de futurs drapeaux. Une carte peut avoir son ciel (`ciel`) et sa rivière
+  (`water`). À l'entraînement libre, la carte se choisit dans le menu.
 - Modèles Sketchfab allégés par `scripts/assets/prepare-armes-sketchfab.mjs` : AWP d'**Aronvctr**
   (**CC BY-NC-SA 4.0 : usage non commercial seulement**), karambit de **Quantek Studio** (CC BY 4.0). Crédits dans
   `modes/fps/public/assets/LICENSE-*.txt`.
@@ -265,13 +269,17 @@ Tous les chiffres de déplacement sont en haut de `modes/fps/public/game.js` (ob
 
 ### Musique (vue prof)
 
-`public/js/musique.js` : la vue prof (projetée) joue une ambiance qui change toute seule — **attente** (menus,
-salle d'attente, résultats) : « Exploration » ; **partie** : « Victory Theme » puis « The Old Tower Inn », en
-boucle ; fondu entre les morceaux. Réglage **toujours visible en bas à droite** (comme sur Kahoot) : haut-parleur
-pour couper / remettre le son, curseur de volume ; le choix est gardé dans le navigateur. Le navigateur bloque
-le son tant qu'on n'a pas cliqué sur la page : la musique démarre au premier clic. Musiques CC0 de RandomMind
-(OpenGameArt), dans `public/audio/musique/` (voir `LICENCES.txt`). Pour en changer : remplacer les fichiers ou
-modifier `SCENES` en haut de `musique.js`.
+`public/js/musique.js` : la vue prof (projetée) joue une ambiance qui change toute seule. Réglage du volume et coupure du
+son en bas à droite. Le navigateur bloque le son tant qu'on n'a pas cliqué sur la page : la musique démarre au premier clic.
+
+- **Attente** (menus, salle d'attente) : « L'aube sur le village », « Exploration »
+- **Partie** : « La charge du pont », « Victory Theme », « La foire aux tambours », « The Old Tower Inn », mélangées à chaque partie
+- **Podium** : « Le triomphe », une fois, puis l'attente
+
+« L'aube », « La charge », « La foire » et « Le triomphe » sont **originales** : la partition est dans
+`scripts/musique/composer.py`, qui refabrique les mp3 (Python, numpy, scipy, ffmpeg ; sons FluidR3_GM, CC BY 3.0, à créditer).
+Les autres sont en CC0 (RandomMind, OpenGameArt). Tout est dans `public/audio/musique/` (voir `LICENCES.txt`). Pour en
+changer : modifier `SCENES` en haut de `musique.js`.
 
 ### Import / export
 

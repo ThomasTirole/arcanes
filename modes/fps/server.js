@@ -56,6 +56,7 @@ class FpsSession extends Session {
       options: [
         { value: 'place', label: 'La place du village' },
         { value: 'citadelle', label: 'La citadelle (sur plusieurs étages)' },
+        { value: 'gue', label: 'Le gué des deux forts (rivière et pont)' },
       ] },
     { key: 'frequency', label: 'Fréquence des questions', type: 'select', default: 'med',
       options: [

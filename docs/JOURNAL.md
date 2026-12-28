@@ -5,15 +5,25 @@ Les plus récentes en haut.
 
 ---
 
-## Session 15 — 28 décembre 2026 · Portage PC mis en attente
+## Session 15 — 28 décembre 2026 · Musiques originales, carte du gué, portage PC en attente
 
 **Décisions**
 - Portage PC / Unity / Steam : « on verra encore », on n'y touche pas pour l'instant.
+- Musiques composées par le code (partition + sons d'instruments libres) : pas de droits à payer, et modifiables morceau
+  par morceau. Les trois musiques CC0 restent, mélangées avec les nouvelles.
+- 3e carte **symétrique** exprès, pour servir au mode capture du drapeau.
 
 **Réalisé**
+- Quatre musiques : « L'aube sur le village », « La charge du pont », « La foire aux tambours », « Le triomphe » (nouvelle
+  ambiance au podium). Niveaux sonores égalisés entre morceaux. v0.21.0.
+- **Le gué des deux forts** : rivière où l'on court moins vite, pont à tour (AWP), passerelles, moulin à roue qui tourne,
+  forêt d'automne. Ciel propre à la carte. Les brigands descendent dans l'eau. v0.21.0.
+- Vérifié : parcours à pied, partie complète vue du prof avec 5 robots, enchaînement des musiques. Justesse et équilibre des
+  morceaux **mesurés seulement**, jamais écoutés.
 - Les questions à poser à la reprise sont gardées dans la roadmap (« TODO ultime »).
 
 **Reste ouvert**
+- Avis de Tirtho sur les musiques.
 - Entraînement libre jouable sans compte à toute heure (étape 1 de la TODO ultime).
 
 ---

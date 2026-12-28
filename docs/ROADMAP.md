@@ -55,7 +55,8 @@ ferme** : le jeu n'est jouable que pendant ses périodes de cours.
    « tout peut passer dans cette DA ») **Overhaul graphique** + **récap de quiz en diaporama** + **questions plus sobres et lisibles** (à faire ensemble)
 4. [x] **[fait]** (session 13) **Armes du FPS** : **arbalète** pour le tir instantané et **bâton** pour la boule de feu,
    à la place des deux bâtons (priorité avancée par Tirtho le 3 déc.)
-5. [ ] **Musique, sons et bruitages** (demande du 3 déc.) — session 13 : **musique de la vue prof** faite (CC0
+5. [ ] **Musique, sons et bruitages** (demande du 3 déc.) — session 15 : **quatre musiques originales** (attente, deux pour
+   la partie, fanfare du podium), à écouter et valider par Tirtho — session 13 : **musique de la vue prof** faite (CC0
    RandomMind : Exploration pour l'attente, Victory + The Old Tower Inn pendant la partie ; volume et coupure en
    bas à droite, comme sur Kahoot). Reste : bruitages de l'Arène, sons des questions, musique côté élève ? : musique d'ambiance (lobby, partie, podium), vrais
    sons pour les armes, les questions (bonne / mauvaise réponse), l'interface ; dans le thème médiéval
@@ -86,10 +87,13 @@ ferme** : le jeu n'est jouable que pendant ses périodes de cours.
   - [x] **[fait]** (session 14) **Clic droit = coup de couteau** (karambit) à la place de l'épée
   - [x] **[fait]** (session 14) **Inspection du karambit relançable** autant qu'on veut
   - [x] **[fait]** (session 14) **AWP visible sur la mini-carte du prof** (à sa place, porteur, temps avant retour)
+  - [x] **[fait]** (session 15) **3e carte, « Le gué des deux forts »** : rivière, pont, passerelles, deux forts symétriques.
+        **À tester en classe** : taille, vitesse dans l'eau
   - [ ] **[idée]** D'autres cartes FPS (une fonction dans `modes/fps/public/maps.js` + un habillage)
   - [ ] **[idée]** Réglage prof pour couper les danses ou leur musique si ça dissipe trop la classe
   - [x] **[fait]** (session 14) **Couronne au-dessus du premier** du classement pendant la partie
-  - [ ] **Mode CTF** (capture du drapeau) avec une carte spécifique
+  - [ ] **Mode CTF** (capture du drapeau) avec une carte spécifique → la carte est prête (« Le gué des deux forts », `bases`),
+        reste les équipes et les règles
   - [ ] Montrer l'arme tenue (AWP, karambit) dans la main des autres joueurs en PvP
   - [x] **[fait]** (session 14, touche 4, `F` pour inspecter) **Couteau en main** comme sur CS, avec des animations d'inspection (façon karambit : tourner, lancer)
 

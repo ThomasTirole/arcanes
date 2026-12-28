@@ -273,11 +273,12 @@
       g.clearRect(0, 0, W, H);
       g.fillStyle = '#6b5a45'; g.fillRect(X(-ARENA), Z(-ARENA), size, size);
       g.strokeStyle = '#b4492f'; g.lineWidth = 5 * u; g.strokeRect(X(-ARENA), Z(-ARENA), size, size);
+      if (map.water) { g.fillStyle = '#4d7f86'; g.fillRect(X(-ARENA), Z(-map.water.z), size, map.water.z * 2 * k); }
       // vu du dessus : du plus bas au plus haut, plus clair en montant (les toits en sombre)
       if (!map.plan) map.plan = map.parts.filter(b => !b.bord && b.skin !== 'none' && !(b.kind === 'pad' && !b.bounce)).sort((a, b) => a.y + a.h - b.y - b.h);
       for (const b of map.plan) {
         const top = b.y + b.h;
-        g.fillStyle = b.toit ? 'rgba(61,47,36,.55)' : b.bounce ? '#b4492f' : b.kind === 'wall' ? '#3d2f24'
+        g.fillStyle = b.col ? b.col : b.toit ? 'rgba(61,47,36,.55)' : b.bounce ? '#b4492f' : b.kind === 'wall' ? '#3d2f24'
           : top > 7.5 ? '#c9ab7c' : top > 5 ? '#b2946a' : top > 3.5 ? '#9c815d' : top > 2 ? '#8a7258' : '#7a6650';
         g.fillRect(X(b.x - b.w / 2), Z(b.z - b.d / 2), b.w * k, b.d * k);
       }
